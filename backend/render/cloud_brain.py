@@ -11,6 +11,10 @@ from app.config import Settings
 
 def create_render_app():
     settings = Settings(_env_file=None, app_env="production")
+    # A stable, operator-provided key preserves sessions across cloud restarts.
+    secret = os.environ.get("AUTH_SECRET", "")
+    if len(secret) < 32:
+        raise ValueError("Render requires AUTH_SECRET with at least 32 characters")
     return create_app(settings)
 
 

@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:render": "vite --mode render --host 127.0.0.1 --port 5173 --strictPort",
+    "build:render": "vite build --mode render",
     "build": "vite build",
     "preview": "vite preview",
     "format": "oxfmt",

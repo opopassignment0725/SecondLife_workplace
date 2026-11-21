@@ -1,5 +1,7 @@
-const BASE = (import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
-const KEY = "secondlife-access-token";
+const cloud = import.meta.env.MODE === "render";
+const BASE = (import.meta.env.VITE_API_BASE_URL || (cloud ? "https://secondlife-workplace.onrender.com" : "http://127.0.0.1:8000")).replace(/\/$/, "");
+// Local and cloud servers sign tokens independently; do not mix their sessions.
+const KEY = "secondlife-access-token:" + BASE;
 export const sessionToken = () => sessionStorage.getItem(KEY) || "";
 export const saveToken = (token: string) => token ? sessionStorage.setItem(KEY, token) : sessionStorage.removeItem(KEY);
 export class ApiError extends Error {
@@ -7,7 +9,7 @@ export class ApiError extends Error {
 }
 export async function api<T>(path: string, body?: unknown): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30000);
+  const timer = setTimeout(() => controller.abort(), cloud ? 120000 : 30000);
   try {
     const token = sessionToken();
     const response = await fetch(BASE + path, {

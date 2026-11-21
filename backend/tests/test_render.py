@@ -22,12 +22,26 @@ class RenderTests(unittest.TestCase):
         env = {
             'DATABASE_URL': 'postgresql+psycopg://demo:example@pooler.example.test:5432/postgres',
             'CORS_ALLOWED_ORIGINS': '["https://frontend.example.test"]',
+            'AUTH_SECRET': 'test-only-stable-secret-not-for-deployment',
+            'ENABLE_BACKGROUND_JOBS': 'true',
+            'ENABLE_SIMULATED_PAYMENTS': 'true',
         }
         with patch.dict(os.environ, env, clear=True):
             app = entry.create_render_app()
             self.assertEqual(app.state.engine.url, make_url(env['DATABASE_URL']))
             self.assertEqual(app.user_middleware[0].kwargs['allow_origins'], ['https://frontend.example.test'])
+            self.assertTrue(app.state.settings.enable_background_jobs)
+            self.assertTrue(app.state.settings.enable_simulated_payments)
             app.state.engine.dispose()
+
+    def test_cloud_requires_stable_secret(self):
+        for secret in ('', 'short'):
+            with patch.dict(os.environ, {
+                'DATABASE_URL': 'postgresql+psycopg://demo:example@pooler.example.test:5432/postgres',
+                'AUTH_SECRET': secret,
+            }, clear=True):
+                with self.assertRaisesRegex(ValueError, 'AUTH_SECRET'):
+                    entry.create_render_app()
 
     def test_render_listener_uses_port_and_one_worker(self):
         with patch.dict(os.environ, {'PORT': '12345'}, clear=True), \

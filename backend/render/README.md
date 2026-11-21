@@ -1,5 +1,7 @@
 # TASK 2: Render application layer
 
+TASK 4 update: use `../../frontend__render_backend__supabase.md` for current deployment and frontend integration. The cloud launcher now requires an environment-provided AUTH_SECRET of at least 32 characters. Enable ENABLE_BACKGROUND_JOBS and, for this academic demonstration, ENABLE_SIMULATED_PAYMENTS. `verify-cloud.ps1` checks the deployed endpoints without changing business records. The TASK 2 status notes below are historical; the local workspace now has a Git remote and branch main, but Render's binding and live deployment still need confirmation.
+
 The root `cloud_brain.py` starts `backend/render/cloud_brain.py`, which uses the shared FastAPI factory in `backend/app/application.py`. The local entry `app.main:app` remains supported. Business CRUD APIs and frontend integration belong to TASK 3 and TASK 4.
 
 ## Existing Render service settings
