@@ -1,0 +1,82 @@
+flowchart LR
+    B[Buyer]
+    S[Seller]
+
+    P51((5.1 Create Orders))
+    P52((5.2 View Orders))
+    P53((5.3 Process Payment))
+    P54((5.4 Cancel Order))
+    P55((5.5 Expire Order))
+    P56((5.6 Execute Refund))
+    P57((5.7 Complete Order))
+
+    D1[("D1 Accounts and Addresses")]
+    D2[("D2 Catalog")]
+    D4[("D4 Cart and Offers")]
+    D5[("D5 Orders and Payments")]
+    D6[("D6 Reviews and Cases")]
+    D7[("D7 Deliveries and Tracking")]
+    D8[("D8 Notifications")]
+    D9[("D9 PlatformSettings")]
+
+    B -->|"Authenticated checkout selection, cart revisions, offer and address references"| P51
+    D1 -->|"Account eligibility, address ownership and shipping address"| P51
+    D2 -->|"Listing ownership, eligibility, prices, on_hand_qty and reserved_qty"| P51
+    D4 -->|"Owned ACTIVE cart lines, current revisions and accepted unexpired offers"| P51
+    D5 -->|"Existing checkout records and prior offer redemptions"| P51
+    D9 -->|"Payment timeout settings"| P51
+    P51 -->|"Reservation updates: increased reserved_qty and derived product status"| D2
+    P51 -->|"PENDING seller orders, immutable item and shipping snapshots, deadlines and offer redemptions"| D5
+    P51 -->|"Order creation notifications"| D8
+    P51 -->|"Created orders, immutable totals, payment deadlines or validation errors"| B
+
+    B -->|"Authenticated order query"| P52
+    S -->|"Authenticated order query"| P52
+    D5 -->|"Order participants, item snapshots, status, deadlines and payment records"| P52
+    P52 -->|"Owned order and payment records"| B
+    P52 -->|"Owned order and payment records"| S
+
+    B -->|"Authenticated order reference and simulated payment details"| P53
+    D5 -->|"Order ownership, PENDING state, persisted deadline, item quantities and payment records"| P53
+    D2 -->|"Current on_hand_qty, reserved_qty and listing_enabled"| P53
+    D4 -->|"Current purchased cart line identities and revisions"| P53
+    P53 -->|"Successful settlement: reduced on_hand_qty and reserved_qty with derived product status"| D2
+    P53 -->|"Successful payment record and PAID order, or failed payment record"| D5
+    P53 -->|"Settled cart line removals matching purchased revisions after successful payment"| D4
+    P53 -->|"Payment outcome notifications"| D8
+    P53 -->|"Payment success, failure or expired-deadline validation result"| B
+
+    B -->|"Authenticated unpaid order cancellation request"| P54
+    S -->|"Authenticated unpaid order cancellation request"| P54
+    D5 -->|"Order participants, current unpaid state, item identities and reserved quantities"| P54
+    D2 -->|"Current on_hand_qty, reserved_qty and listing_enabled"| P54
+    P54 -->|"Cancellation release: reduced reserved_qty, unchanged on_hand_qty and derived status"| D2
+    P54 -->|"CANCELLED order with cancellation reason"| D5
+    P54 -->|"Order cancellation notifications"| D8
+    P54 -->|"Cancellation outcome or eligibility error"| B
+    P54 -->|"Cancellation outcome or eligibility error"| S
+
+    D5 -->|"PENDING orders, persisted deadlines, item identities and reserved quantities"| P55
+    D2 -->|"Current on_hand_qty, reserved_qty and listing_enabled"| P55
+    P55 -->|"Expiration release: reduced reserved_qty, unchanged on_hand_qty and derived status"| D2
+    P55 -->|"CANCELLED orders with payment-timeout reason"| D5
+    P55 -->|"Order expiration notifications"| D8
+
+    D6 -->|"Approved refund authorisations with case, order, amount and reason"| P56
+    D5 -->|"Order payment records, refundable amount and prior refund execution"| P56
+    P56 -->|"Authorised simulated refund outcome and refund execution reference"| D5
+    P56 -->|"Refund outcome notifications"| D8
+
+    D7 -->|"Order-linked DELIVERED state and persisted receipt_confirmed_at"| P57
+    D5 -->|"Order identity, participants, current status and completion eligibility"| P57
+    P57 -->|"COMPLETED order status after validated receipt acknowledgement"| D5
+    P57 -->|"Order completion notifications"| D8
+
+    %% P51 reserves inventory and creates order snapshots in one ACID transaction.
+    %% P53 settles only before the persisted payment deadline.
+    %% Successful settlement atomically updates D2, D5 and eligible purchased D4 lines.
+    %% P54 and P55 cancel only eligible unpaid orders.
+    %% Each cancellation and inventory release is atomic and idempotent.
+    %% P55 runs internally without requiring a payment attempt.
+    %% P56 does not automatically restock refunded items.
+    %% P57 alone writes COMPLETED and processes each receipt once.

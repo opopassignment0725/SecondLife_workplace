@@ -1,0 +1,47 @@
+flowchart LR
+    A[Admin]
+
+    P71((7.1 View Oversight and Statistics))
+    P72((7.2 Maintain Categories and Moderation))
+    P73((7.3 Authorise Case and Refund Actions))
+    P74((7.4 Maintain Platform Settings))
+
+    D1[("D1 Accounts and Addresses")]
+    D2[("D2 Catalog")]
+    D5[("D5 Orders and Payments")]
+    D6[("D6 Reviews and Cases")]
+    D7[("D7 Deliveries and Tracking")]
+    D8[("D8 Notifications")]
+    D9[("D9 PlatformSettings")]
+
+    A -->|"Authenticated oversight query and filters"| P71
+    D1 -->|"User account and reputation records"| P71
+    D2 -->|"Category, model, listing and inventory records"| P71
+    D5 -->|"Order, payment, completion and executed refund records"| P71
+    D6 -->|"Report, dispute, decision and resolution records"| P71
+    D7 -->|"Delivery states and tracking history"| P71
+    P71 -->|"Oversight records and aggregate statistics"| A
+
+    A -->|"Authenticated category changes or moderation decisions with target identities"| P72
+    D1 -->|"Target account identity and current status"| P72
+    D2 -->|"Category dependencies, listing ownership, listing_enabled and inventory"| P72
+    P72 -->|"Validated account suspension or restoration status"| D1
+    P72 -->|"Category changes and listing eligibility changes with derived product status"| D2
+    P72 -->|"Account or listing moderation notifications"| D8
+    P72 -->|"Administration outcomes or validation errors"| A
+
+    A -->|"Authenticated case decision or refund authorisation with case and order references"| P73
+    D6 -->|"Case evidence, current status, prior decisions and authorisations"| P73
+    D5 -->|"Order participants, payment evidence, refundable amount and executed refunds"| P73
+    P73 -->|"Authorised case decision, resolver and resolution note"| D6
+    P73 -->|"Approved refund authorisation with order, amount and reason"| D6
+    P73 -->|"Case decision, authorisation result and recorded refund execution outcome"| A
+
+    A -->|"Authenticated settings query or proposed setting changes"| P74
+    D9 -->|"Current payment timeout, offer expiration and delivery cooldown settings"| P74
+    P74 -->|"Validated setting values with administrator identity and update time"| D9
+    P74 -->|"Settings records, update outcomes or validation errors"| A
+
+    %% P73 records authorisation in D6; it does not execute refunds or write D5.
+    %% M5 reads D6 authorisations and records refund execution in D5.
+    %% Existing persisted deadlines are not silently recalculated after setting changes.

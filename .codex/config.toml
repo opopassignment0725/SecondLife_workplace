@@ -1,0 +1,14 @@
+default_permissions = "mini-project"
+
+[permissions.mini-project]
+extends = ":workspace"
+
+# 关键：显式声明目标路径为工作区根目录
+[permissions.mini-project.workspace_roots]
+"C:\\Users\\lcc0i\\Downloads\\AMCS2194_SecondLife" = true
+
+[permissions.mini-project.filesystem.":workspace_roots"]
+"." = "read"
+"workplace" = "write"
+"project_spec" = "read"
+"secret_data_for_env" = "deny"

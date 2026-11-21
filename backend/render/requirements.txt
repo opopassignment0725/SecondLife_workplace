@@ -1,0 +1,2 @@
+# Shared, pinned dependencies; paths are relative to this file.
+-r ../requirements.txt

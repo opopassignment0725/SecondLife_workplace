@@ -1,0 +1,10 @@
+{
+  "description": "A SecondLife admin dashboard for managing users, listings, orders, disputes, deliveries, and platform settings with clear oversight and simulated workflows.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

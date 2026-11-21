@@ -1,0 +1,22 @@
+flowchart LR
+    B[Buyer]
+
+    P31((3.1 Search Models and Listings))
+    P32((3.2 Maintain Wishlist))
+
+    D1[("D1 Accounts and Addresses")]
+    D2[("D2 Catalog")]
+    D3[("D3 Wishlist")]
+
+    B -->|"Keywords, category and model filters, sorting and listing selection"| P31
+    D2 -->|"Categories, product models, listings, prices and availability"| P31
+    D1 -->|"Seller reputation, review count and badge"| P31
+    P31 -->|"Matching models and listings with prices, availability and reputation"| B
+
+    B -->|"Authenticated wishlist query, selected product_id, note changes or removal"| P32
+    D2 -->|"Selected listing identity, eligibility and current availability"| P32
+    D3 -->|"Existing wishlist entries belonging to the buyer"| P32
+    P32 -->|"Unique buyer-product wishlist additions, note updates and removals"| D3
+    P32 -->|"Wishlist records, operation outcomes or validation errors"| B
+
+    %% Wishlist operations do not reserve or deduct inventory.

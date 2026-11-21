@@ -1,0 +1,10 @@
+{
+  "description": "A responsive Malaysian marketplace for buyers to discover secondhand goods, manage offers and orders, pay sellers, track delivery, and review purchases.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

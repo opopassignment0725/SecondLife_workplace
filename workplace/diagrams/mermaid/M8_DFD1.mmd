@@ -1,0 +1,72 @@
+flowchart LR
+    B[Buyer]
+    S[Seller]
+
+    P81((8.1 Establish and Register Delivery))
+    P82((8.2 View Delivery Tracking))
+    P83((8.3 Confirm Shipment))
+    P84((8.4 Advance to In Transit))
+    P85((8.5 Confirm Delivery and Receipt))
+    P86((8.6 Cancel Pre-shipment Delivery))
+
+    D5[("D5 Orders and Payments")]
+    D7[("D7 Deliveries and Tracking")]
+    D8[("D8 Notifications")]
+    D9[("D9 PlatformSettings")]
+
+    S -->|"Authenticated order reference and shipment registration details"| P81
+    D5 -->|"PAID orders, seller ownership and immutable shipping snapshots"| P81
+    D7 -->|"Existing order-linked delivery and registration state"| P81
+    P81 -->|"PENDING delivery record and validated shipment details"| D7
+    P81 -->|"Shipment registration outcome or eligibility error"| S
+
+    B -->|"Authenticated delivery tracking query"| P82
+    S -->|"Authenticated delivery tracking query"| P82
+    D5 -->|"Order participants and current order state"| P82
+    D7 -->|"Delivery records, milestone timestamps and tracking events"| P82
+    P82 -->|"Delivery history and buyer action eligibility"| B
+    P82 -->|"Delivery history and seller action eligibility"| S
+
+    S -->|"Shipment confirmation"| P83
+    D5 -->|"Current paid order eligibility and seller ownership"| P83
+    D7 -->|"Registered delivery details and current PENDING state"| P83
+    D9 -->|"Delivery cooldown settings"| P83
+    P83 -->|"SHIPPED status, shipped_at and persisted automatic advancement deadline"| D7
+    P83 -->|"SHIPPED tracking event with seller source and event time"| D7
+    P83 -->|"Shipment notification"| D8
+    P83 -->|"Shipment confirmation outcome"| S
+
+    D5 -->|"Current order eligibility for transit advancement"| P84
+    D7 -->|"SHIPPED deliveries, persisted advancement deadlines and existing transit events"| P84
+    P84 -->|"IN_TRANSIT status and transit timestamp for due eligible deliveries"| D7
+    P84 -->|"IN_TRANSIT tracking event with system source and event time"| D7
+    P84 -->|"Transit notification"| D8
+
+    B -->|"Delivery confirmation"| P85
+    D5 -->|"Buyer ownership, order eligibility and recorded completion state"| P85
+    D7 -->|"Current delivery_status, delivered_at and receipt_confirmed_at"| P85
+    P85 -->|"DELIVERED status and delivered_at after valid delivery confirmation"| D7
+    P85 -->|"DELIVERED tracking event with buyer source and event time"| D7
+    P85 -->|"Delivery confirmation notification"| D8
+    P85 -->|"Delivery confirmation outcome"| B
+
+    B -->|"Receipt acknowledgement"| P85
+    P85 -->|"receipt_confirmed_at after separate acknowledgement of a DELIVERED delivery"| D7
+    P85 -->|"Receipt and recorded order completion outcome"| B
+
+    S -->|"Authenticated pre-shipment delivery cancellation request"| P86
+    D5 -->|"Seller ownership and order cancellation eligibility"| P86
+    D7 -->|"Current delivery state and absence of shipment confirmation"| P86
+    P86 -->|"CANCELLED delivery status and cancellation tracking record"| D7
+    P86 -->|"Delivery cancellation notification"| D8
+    P86 -->|"Delivery cancellation outcome or eligibility error"| S
+
+    %% P83 is triggered by the seller's shipment confirmation button.
+    %% P83 calculates and persists the advancement deadline using D9 cooldown settings.
+    %% P84 runs internally and advances only eligible SHIPPED deliveries whose deadline is due.
+    %% P85 accepts delivery confirmation only for an eligible IN_TRANSIT delivery.
+    %% Receipt acknowledgement is a separate request after DELIVERED has been persisted.
+    %% Receipt acknowledgement records a timestamp, not a new RECEIPT delivery status.
+    %% M5 reads receipt_confirmed_at from D7 and alone records COMPLETED in D5.
+    %% P85 reports completion only when the corresponding D5 state is already COMPLETED.
+    %% Repeated actions preserve original timestamps and avoid duplicate events or notifications.

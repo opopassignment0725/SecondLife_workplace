@@ -1,0 +1,54 @@
+flowchart LR
+    B[Buyer]
+    S[Seller]
+    A[Admin]
+
+    P11((1.1 Register and Authenticate))
+    P12((1.2 Manage Profile))
+    P13((1.3 Manage Addresses))
+    P14((1.4 Deactivate Account))
+    P15((1.5 Manage Notification Inbox))
+
+    D1[("D1 Accounts and Addresses")]
+    D5[("D5 Orders and Payments")]
+    D8[("D8 Notifications")]
+
+    B -->|"Registration details or login credentials"| P11
+    S -->|"Registration details or login credentials"| P11
+    A -->|"Login credentials"| P11
+    P11 -->|"Registration result or authentication token and role"| B
+    P11 -->|"Registration result or authentication token and role"| S
+    P11 -->|"Authentication result and role routing"| A
+    D1 -->|"Existing identities, credentials, roles and account status"| P11
+    P11 -->|"Validated new account record"| D1
+
+    B -->|"Authenticated profile query or profile changes"| P12
+    S -->|"Authenticated profile query or profile changes"| P12
+    D1 -->|"Owned profile and current account status"| P12
+    P12 -->|"Validated profile updates"| D1
+    P12 -->|"Profile records or update outcome"| B
+    P12 -->|"Profile records or update outcome"| S
+
+    B -->|"Authenticated address query, addition, edit, removal or default selection"| P13
+    S -->|"Authenticated address query, addition, edit, removal or default selection"| P13
+    D1 -->|"Account eligibility, owned addresses and current default address"| P13
+    P13 -->|"Validated address changes and default address selection"| D1
+    P13 -->|"Address records and operation outcomes"| B
+    P13 -->|"Address records and operation outcomes"| S
+
+    B -->|"Authenticated account deactivation request"| P14
+    S -->|"Authenticated account deactivation request"| P14
+    D1 -->|"Account identity and current status"| P14
+    D5 -->|"Active order records"| P14
+    P14 -->|"Deactivated account status preserving historical identity"| D1
+    P14 -->|"Deactivation success or active-order restriction"| B
+    P14 -->|"Deactivation success or active-order restriction"| S
+
+    B -->|"Authenticated notification query or read acknowledgement"| P15
+    S -->|"Authenticated notification query or read acknowledgement"| P15
+    A -->|"Authenticated notification query or read acknowledgement"| P15
+    D8 -->|"Notifications belonging to the authenticated recipient"| P15
+    P15 -->|"Read timestamps for owned notifications"| D8
+    P15 -->|"Recipient notifications and read status"| B
+    P15 -->|"Recipient notifications and read status"| S
+    P15 -->|"Recipient notifications and read status"| A

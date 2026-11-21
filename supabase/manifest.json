@@ -1,0 +1,135 @@
+[
+  {
+    "order": 1,
+    "entity": "Users",
+    "rows": 7,
+    "create": "tables/create_table_Users.sql",
+    "insert": "seeds/insert_mock_data_Users.sql"
+  },
+  {
+    "order": 2,
+    "entity": "Addresses",
+    "rows": 6,
+    "create": "tables/create_table_Addresses.sql",
+    "insert": "seeds/insert_mock_data_Addresses.sql"
+  },
+  {
+    "order": 3,
+    "entity": "Categories",
+    "rows": 5,
+    "create": "tables/create_table_Categories.sql",
+    "insert": "seeds/insert_mock_data_Categories.sql"
+  },
+  {
+    "order": 4,
+    "entity": "ProductModels",
+    "rows": 5,
+    "create": "tables/create_table_ProductModels.sql",
+    "insert": "seeds/insert_mock_data_ProductModels.sql"
+  },
+  {
+    "order": 5,
+    "entity": "Products",
+    "rows": 5,
+    "create": "tables/create_table_Products.sql",
+    "insert": "seeds/insert_mock_data_Products.sql"
+  },
+  {
+    "order": 6,
+    "entity": "Wishlist",
+    "rows": 5,
+    "create": "tables/create_table_Wishlist.sql",
+    "insert": "seeds/insert_mock_data_Wishlist.sql"
+  },
+  {
+    "order": 7,
+    "entity": "Cart",
+    "rows": 5,
+    "create": "tables/create_table_Cart.sql",
+    "insert": "seeds/insert_mock_data_Cart.sql"
+  },
+  {
+    "order": 8,
+    "entity": "CartItems",
+    "rows": 5,
+    "create": "tables/create_table_CartItems.sql",
+    "insert": "seeds/insert_mock_data_CartItems.sql"
+  },
+  {
+    "order": 9,
+    "entity": "Offers",
+    "rows": 5,
+    "create": "tables/create_table_Offers.sql",
+    "insert": "seeds/insert_mock_data_Offers.sql"
+  },
+  {
+    "order": 10,
+    "entity": "Orders",
+    "rows": 5,
+    "create": "tables/create_table_Orders.sql",
+    "insert": "seeds/insert_mock_data_Orders.sql"
+  },
+  {
+    "order": 11,
+    "entity": "OrderItems",
+    "rows": 5,
+    "create": "tables/create_table_OrderItems.sql",
+    "insert": "seeds/insert_mock_data_OrderItems.sql"
+  },
+  {
+    "order": 12,
+    "entity": "OfferRedemptions",
+    "rows": 1,
+    "create": "tables/create_table_OfferRedemptions.sql",
+    "insert": "seeds/insert_mock_data_OfferRedemptions.sql"
+  },
+  {
+    "order": 13,
+    "entity": "Payments",
+    "rows": 5,
+    "create": "tables/create_table_Payments.sql",
+    "insert": "seeds/insert_mock_data_Payments.sql"
+  },
+  {
+    "order": 14,
+    "entity": "Deliveries",
+    "rows": 3,
+    "create": "tables/create_table_Deliveries.sql",
+    "insert": "seeds/insert_mock_data_Deliveries.sql"
+  },
+  {
+    "order": 15,
+    "entity": "TrackingEvents",
+    "rows": 12,
+    "create": "tables/create_table_TrackingEvents.sql",
+    "insert": "seeds/insert_mock_data_TrackingEvents.sql"
+  },
+  {
+    "order": 16,
+    "entity": "Reviews",
+    "rows": 3,
+    "create": "tables/create_table_Reviews.sql",
+    "insert": "seeds/insert_mock_data_Reviews.sql"
+  },
+  {
+    "order": 17,
+    "entity": "ReportsDisputes",
+    "rows": 5,
+    "create": "tables/create_table_ReportsDisputes.sql",
+    "insert": "seeds/insert_mock_data_ReportsDisputes.sql"
+  },
+  {
+    "order": 18,
+    "entity": "Notifications",
+    "rows": 7,
+    "create": "tables/create_table_Notifications.sql",
+    "insert": "seeds/insert_mock_data_Notifications.sql"
+  },
+  {
+    "order": 19,
+    "entity": "PlatformSettings",
+    "rows": 5,
+    "create": "tables/create_table_PlatformSettings.sql",
+    "insert": "seeds/insert_mock_data_PlatformSettings.sql"
+  }
+]

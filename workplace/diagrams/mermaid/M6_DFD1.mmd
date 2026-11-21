@@ -1,0 +1,46 @@
+flowchart LR
+    B[Buyer]
+    S[Seller]
+
+    P61((6.1 Maintain Reviews))
+    P62((6.2 Maintain Reports and Disputes))
+    P63((6.3 Apply Case Resolution))
+    P64((6.4 Recalculate Reputation))
+
+    D1[("D1 Accounts and Addresses")]
+    D2[("D2 Catalog")]
+    D5[("D5 Orders and Payments")]
+    D6[("D6 Reviews and Cases")]
+    D8[("D8 Notifications")]
+
+    B -->|"Authenticated review query, submission, edit or removal with order reference"| P61
+    S -->|"Authenticated review query, submission, edit or removal with order reference"| P61
+    D5 -->|"COMPLETED order state and transaction participants"| P61
+    D6 -->|"Existing reviews, reviewer ownership, ratings and removal state"| P61
+    P61 -->|"Validated review additions, rating or comment edits and removal markers"| D6
+    P61 -->|"Review records and operation outcomes"| B
+    P61 -->|"Review records and operation outcomes"| S
+
+    B -->|"Authenticated report or dispute submission, query or eligible withdrawal"| P62
+    S -->|"Authenticated report or dispute submission, query or eligible withdrawal"| P62
+    D1 -->|"Referenced user identities and account status"| P62
+    D2 -->|"Referenced listing identities and ownership"| P62
+    D5 -->|"Referenced orders, participants, transaction state and refund records"| P62
+    D6 -->|"Existing cases, reporter ownership and administrative resolutions"| P62
+    P62 -->|"Validated case submissions and eligible withdrawal updates"| D6
+    P62 -->|"Case submission notifications"| D8
+    P62 -->|"Case records and operation outcomes"| B
+    P62 -->|"Case records and operation outcomes"| S
+
+    D6 -->|"Persisted authorised case decisions, resolver, resolution note and processing state"| P63
+    P63 -->|"Validated resolution processing records without altering refund authorisation"| D6
+    P63 -->|"Case resolution notifications for affected participants"| D8
+
+    D6 -->|"Active review ratings, reviewed order references and review subject identities"| P64
+    D5 -->|"Reviewed order participants and completion state"| P64
+    P64 -->|"Recalculated reputation score, review count and badge"| D1
+
+    %% P61 accepts only authorised reviews for completed transactions.
+    %% P63 consumes decisions already authorised by M7 and persisted in D6.
+    %% Refund execution remains in M5.
+    %% P64 derives reputation from persisted reviews without process-to-process input.

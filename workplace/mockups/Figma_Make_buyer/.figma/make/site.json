@@ -1,0 +1,10 @@
+{
+  "description": "A Malaysian resale marketplace where buyers browse and purchase pre-owned goods, make offers, track seller orders, and manage reviews and support cases.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

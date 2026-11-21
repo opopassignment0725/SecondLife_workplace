@@ -1,0 +1,30 @@
+flowchart LR
+    %% 外部实体 (Entity) -> 长方形
+    S[Seller]
+
+    %% 核心进程 (Process) -> 圆形
+    P21((2.1 Maintain Listings))
+    P22((2.2 View Listings and Inventory))
+    P23((2.3 Synchronize Inventory and Status))
+
+    %% 数据存储 (Data Store)
+    D1[("D1 Accounts and Addresses")]
+    D2[("D2 Catalog")]
+
+    %% 外部实体 ↔ 进程连线
+    S -->|"Authenticated listing creation, edit, disable or stock adjustment"| P21
+    P21 -->|"Listing mutation result or ownership, price and stock validation errors"| S
+
+    S -->|"Authenticated listing and inventory query"| P22
+    P22 -->|"Listing details, on-hand, reserved and available quantities with status"| S
+
+    %% 进程 ↔ 数据存储连线
+    D1 -->|"Seller identity and account eligibility"| P21
+    D2 -->|"Product models, listing ownership, prices and current inventory"| P21
+    P21 -->|"Validated listing attributes, minimum_offer_price, listing_enabled and stock adjustments"| D2
+
+    D1 -->|"Seller identity and reputation"| P22
+    D2 -->|"Owned listings, inventory quantities and derived product status"| P22
+
+    D2 -->|"on_hand_qty, reserved_qty, listing_enabled"| P23
+    P23 -->|"Derived product status: AVAILABLE / RESERVED / SOLD / UNAVAILABLE"| D2

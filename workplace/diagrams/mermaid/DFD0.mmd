@@ -1,0 +1,170 @@
+flowchart TD
+    %% External Entities
+    subgraph Entities [External Entities]
+        B[Buyer]
+        S[Seller]
+        A[Admin]
+    end
+
+    %% Core Processes (Level 0)
+    subgraph Processes [Core Processes]
+        P1((1.0 Manage User and Account))
+        P2((2.0 Manage Product Listing and Inventory))
+        P3((3.0 Discover Products and Manage Wishlist))
+        P4((4.0 Manage Cart and Offer))
+        P5((5.0 Manage Order and Payment))
+        P6((6.0 Manage Review and Dispute))
+        P7((7.0 Administer Platform))
+        P8((8.0 Manage Delivery and Transaction))
+    end
+
+    %% Data Stores
+    subgraph DataStores [Data Stores]
+        D1[("D1 Accounts and Addresses")]
+        D2[("D2 Catalog")]
+        D3[("D3 Wishlist")]
+        D4[("D4 Cart and Offers")]
+        D5[("D5 Orders and Payments")]
+        D6[("D6 Reviews and Cases")]
+        D7[("D7 Deliveries and Tracking")]
+        D8[("D8 Notifications")]
+        D9[("D9 PlatformSettings")]
+    end
+
+    %% Entity to Process Interactions
+    B -->|Registration, login, profile, address & deactivation requests| P1
+    S -->|Registration, login, profile, address & deactivation requests| P1
+    A -->|Login credentials| P1
+    P1 -->|Authentication, profile, address & deactivation results| B
+    P1 -->|Authentication, profile, address & deactivation results| S
+    P1 -->|Authentication and role routing| A
+    B -->|Notification query & read acknowledgement| P1
+    S -->|Notification query & read acknowledgement| P1
+    A -->|Notification query & read acknowledgement| P1
+    P1 -->|Recipient notifications| B
+    P1 -->|Recipient notifications| S
+    P1 -->|Recipient notifications| A
+
+    S -->|Listing query, listing changes & inventory adjustments| P2
+    P2 -->|Listing records, inventory records & mutation outcomes| S
+
+    B -->|Search criteria, filters & listing selection| P3
+    P3 -->|Model and listing results with seller reputation| B
+    B -->|Wishlist query, additions, notes & removals| P3
+    P3 -->|Wishlist records & operation outcomes| B
+
+    B -->|Cart query & cart changes| P4
+    P4 -->|Cart contents & operation outcomes| B
+    B -->|Offer submission, query & withdrawal| P4
+    P4 -->|Offer records & negotiation outcomes| B
+    P4 -->|Below-minimum offer validation result| B
+    S -->|Offer query & acceptance or rejection decision| P4
+    P4 -->|Offer records & decision outcomes| S
+    B -->|Cart selection for checkout summary| P4
+    P4 -->|Checkout summary and references| B
+
+    B -->|Checkout selection, cart revisions, offer & address references| P5
+    P5 -->|Created seller orders, totals, deadlines or validation errors| B
+    B -->|Order query| P5
+    S -->|Order query| P5
+    P5 -->|Order and payment records| B
+    P5 -->|Order and payment records| S
+    B -->|Simulated payment details| P5
+    P5 -->|Payment outcome| B
+    B -->|Unpaid cancellation request| P5
+    S -->|Unpaid cancellation request| P5
+    P5 -->|Cancellation outcome| B
+    P5 -->|Cancellation outcome| S
+
+    B -->|Review query, submission, edit & removal| P6
+    S -->|Review query, submission, edit & removal| P6
+    P6 -->|Review records & operation outcomes| B
+    P6 -->|Review records & operation outcomes| S
+    B -->|Report or dispute submission, query & withdrawal| P6
+    S -->|Report or dispute submission, query & withdrawal| P6
+    P6 -->|Case records & operation outcomes| B
+    P6 -->|Case records & operation outcomes| S
+
+    A -->|Oversight query| P7
+    P7 -->|Oversight records and statistics| A
+    A -->|Category changes & account/listing moderation decisions| P7
+    P7 -->|Administration outcomes| A
+    A -->|Case decisions and refund authorisations| P7
+    P7 -->|Case decision, authorisation & recorded refund outcomes| A
+    A -->|Settings query and changes| P7
+    P7 -->|Settings records and update outcomes| A
+
+    S -->|Shipment registration details| P8
+    P8 -->|Shipment registration outcome| S
+    S -->|Shipment confirmation| P8
+    P8 -->|Shipment confirmation outcome| S
+    B -->|Tracking query| P8
+    S -->|Tracking query| P8
+    P8 -->|Delivery history and action eligibility| B
+    P8 -->|Delivery history and action eligibility| S
+    B -->|Delivery confirmation| P8
+    P8 -->|Delivery confirmation outcome| B
+    B -->|Receipt acknowledgement| P8
+    P8 -->|Receipt and recorded order completion outcome| B
+    S -->|Pre-shipment cancellation request| P8
+    P8 -->|Delivery cancellation outcome| S
+
+    %% Process to Data Store Interactions (Mediator D1-D9)
+    D1 -->|Credentials, roles, account status, profiles & addresses| P1
+    P1 -->|Registered accounts, profile changes, address changes & deactivation status| D1
+    D5 -->|Active order records for deactivation checks| P1
+    D8 -->|Recipient notifications| P1
+    P1 -->|Notification read timestamps| D8
+
+    D1 -->|Seller eligibility and reputation| P2
+    D2 -->|Models, listings, on_hand_qty, reserved_qty & listing_enabled| P2
+    P2 -->|Validated listing changes, stock adjustments & derived product status| D2
+
+    D1 -->|Seller reputation| P3
+    D2 -->|Categories, models, listings, prices and availability| P3
+    D3 -->|Buyer wishlist entries| P3
+    P3 -->|Wishlist additions, notes and removals| D3
+
+    D2 -->|Listing eligibility, prices, stock & minimum_offer_price| P4
+    D4 -->|Cart lines, line revisions, offers and expires_at| P4
+    P4 -->|Cart updates & offer lifecycle records with expires_at| D4
+    D9 -->|Offer expiration settings| P4
+    P4 -->|Negotiation and offer expiration notifications| D8
+
+    D1 -->|Account eligibility and address ownership| P5
+    D2 -->|Listing eligibility, prices, on_hand_qty & reserved_qty| P5
+    P5 -->|Reservation, settlement & release inventory updates with derived status| D2
+    D4 -->|Active cart lines, revisions and accepted offer records| P5
+    P5 -->|Paid-order cart line removals matching purchased revisions| D4
+    D5 -->|Orders, item snapshots, deadlines, payments & offer redemptions| P5
+    P5 -->|Order snapshots, payment records, cancellations, refunds & COMPLETED status| D5
+    D6 -->|Approved refund authorisations and case resolutions| P5
+    D7 -->|DELIVERED state and receipt_confirmed_at| P5
+    D9 -->|Payment timeout settings| P5
+    P5 -->|Order, payment, cancellation, expiration, refund & completion notifications| D8
+
+    D1 -->|Case subject accounts| P6
+    D2 -->|Case subject listings| P6
+    D5 -->|Order participants, completion state & refund records| P6
+    D6 -->|Reviews, cases and persisted administrative decisions| P6
+    P6 -->|Review changes, case submissions, withdrawals & resolution processing records| D6
+    P6 -->|Recalculated seller or buyer reputation| D1
+    P6 -->|Case submission and resolution notifications| D8
+
+    D1 -->|User oversight records and account status| P7
+    P7 -->|Account suspension or restoration status| D1
+    D2 -->|Catalog records, category dependencies & listing eligibility| P7
+    P7 -->|Category changes, listing moderation & derived status| D2
+    D5 -->|Transaction, payment and executed refund records| P7
+    D6 -->|Case evidence, status and prior decisions| P7
+    P7 -->|Authorised case decisions and refund authorisations| D6
+    D7 -->|Delivery oversight records| P7
+    D9 -->|Current platform settings| P7
+    P7 -->|Validated platform setting updates| D9
+    P7 -->|Moderation notifications| D8
+
+    D5 -->|Paid orders, ownership, shipping snapshots & completion state| P8
+    D7 -->|Delivery records, persisted advancement deadlines & tracking history| P8
+    P8 -->|Delivery states, milestone timestamps, tracking events & receipt_confirmed_at| D7
+    D9 -->|Delivery cooldown settings| P8
+    P8 -->|Shipment, transit, delivery and cancellation notifications| D8

@@ -1,0 +1,48 @@
+flowchart LR
+    B[Buyer]
+    S[Seller]
+
+    P41((4.1 Maintain Cart))
+    P42((4.2 Manage Offer Negotiation))
+    P43((4.3 Expire Offers))
+    P44((4.4 Prepare Checkout Payload))
+
+    D2[("D2 Catalog")]
+    D4[("D4 Cart and Offers")]
+    D8[("D8 Notifications")]
+    D9[("D9 PlatformSettings")]
+
+    B -->|"Authenticated cart query, product selection, quantity, save, restore or removal"| P41
+    D2 -->|"Listing eligibility, current price and available quantity"| P41
+    D4 -->|"Owned cart lines, quantities, item_status and line_revision"| P41
+    P41 -->|"Validated cart additions, quantity changes, ACTIVE or SAVED_FOR_LATER state and revised lines"| D4
+    P41 -->|"Cart contents and operation outcomes"| B
+
+    B -->|"Authenticated offer submission with product_id and offered_price"| P42
+    B -->|"Authenticated offer query or withdrawal request"| P42
+    S -->|"Authenticated offer query or acceptance or rejection decision"| P42
+    D2 -->|"Listing ownership, eligibility, price and minimum_offer_price"| P42
+    D4 -->|"Existing offers, participants, offered prices, offer_status and expires_at"| P42
+    D9 -->|"Offer expiration settings"| P42
+    P42 -->|"Below-minimum offer validation result"| B
+    P42 -->|"Validated PENDING offer with participants, offered_price and persisted expires_at"| D4
+    P42 -->|"Eligible acceptance, rejection or withdrawal updates"| D4
+    P42 -->|"Offer records and negotiation outcomes"| B
+    P42 -->|"Offer records and decision outcomes"| S
+    P42 -->|"Persisted offer submission and decision notifications"| D8
+
+    D4 -->|"Offers eligible for expiration with current status and persisted expires_at"| P43
+    P43 -->|"EXPIRED offer status updates for elapsed eligible offers"| D4
+    P43 -->|"Offer expiration notifications"| D8
+
+    B -->|"Authenticated cart line selection for checkout summary"| P44
+    D4 -->|"Owned ACTIVE cart lines, line_revision and current accepted offer records"| P44
+    D2 -->|"Current listing eligibility, prices and available quantities"| P44
+    P44 -->|"Checkout summary and references"| B
+
+    %% P42 blocks submissions whose offered_price is below minimum_offer_price.
+    %% Rejected low-price submissions do not create negotiable offers.
+    %% P42 persists expires_at using the offer expiration setting.
+    %% P43 runs internally and uses persisted deadlines rather than recalculating them.
+    %% P44 returns a provisional summary; M5 revalidates all checkout inputs.
+    %% Cart and offer operations do not reserve inventory.
