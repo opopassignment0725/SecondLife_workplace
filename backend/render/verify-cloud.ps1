@@ -1,6 +1,7 @@
 param(
     [string]$BaseUrl = 'https://secondlife-workplace.onrender.com',
-    [string]$Origin = 'http://127.0.0.1:5173'
+    [string]$Origin = 'http://127.0.0.1:5173',
+    [switch]$FullSite
 )
 $ErrorActionPreference = 'Stop'
 $BaseUrl = $BaseUrl.TrimEnd('/')
@@ -33,6 +34,18 @@ try {
     }
     if ($unauthenticated -ne 401) { throw "Expected unauthenticated HTTP 401, got $unauthenticated" }
     Write-Output 'PASS: unauthenticated access rejected'
+    if ($FullSite) {
+        foreach ($path in @('/', '/buyer/cases', '/seller/orders', '/admin/settings')) {
+            $page = Invoke-WebRequest -Uri "$BaseUrl$path" -UseBasicParsing -TimeoutSec 120
+            if ($page.Content -notmatch 'id="root"' -or $page.Headers['Content-Type'] -notmatch 'text/html') { throw 'Frontend page missing' }
+        }
+        Write-Output 'PASS: homepage and nested frontend routes'
+        $asset = [regex]::Match($page.Content, 'src="(/assets/[^" ]+\.js)"').Groups[1].Value
+        if (-not $asset) { throw 'Frontend script missing from index' }
+        $script = Invoke-WebRequest -Uri "$BaseUrl$asset" -UseBasicParsing -TimeoutSec 120
+        if ($script.Headers['Content-Type'] -notmatch 'javascript') { throw 'Frontend asset unavailable' }
+        Write-Output 'PASS: frontend JavaScript served'
+    }
     Write-Output 'Cloud preflight passed. Authenticated browser CRUD acceptance is still required.'
 } catch {
     # Do not dump server response bodies, environment variables or credentials.

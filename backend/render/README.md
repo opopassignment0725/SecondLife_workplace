@@ -13,12 +13,12 @@ Use the existing service, not a second database or a second web service.
 | Service | secondlife-workplace |
 | Runtime | Python |
 | Root Directory | Leave blank (repository root) |
-| Build Command | `pip install -r backend/render/requirements.txt` |
+| Build Command | `python backend/render/build.py` |
 | Start Command | `python cloud_brain.py` |
 | Health Check Path | `/health` |
 | Python version | Set `PYTHON_VERSION` to `3.12.15` (matches the local runtime) |
 
-The `$` sometimes displayed before a shell command is a prompt, not part of Start Command. Deploy the root launcher and the entire shared `backend/app` directory along with both requirements files. Uploading only `cloud_brain.py` is insufficient.
+The `$` sometimes displayed before a shell command is a prompt, not part of Start Command. Deploy the root launcher, shared backend/app, both requirements files and the frontend source/package-lock.json. The build script installs dependencies and creates the hosted React bundle. Cloud startup serves this bundle at the root and role routes, alongside /api. Uploading only cloud_brain.py is insufficient. Use verify-cloud.ps1 -FullSite after deployment.
 
 ## Render environment variables
 

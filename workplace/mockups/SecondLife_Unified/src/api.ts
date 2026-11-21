@@ -1,7 +1,9 @@
-const cloud = import.meta.env.MODE === "render";
-const BASE = (import.meta.env.VITE_API_BASE_URL || (cloud ? "https://secondlife-workplace.onrender.com" : "http://127.0.0.1:8000")).replace(/\/$/, "");
+const hosted = import.meta.env.MODE === "hosted";
+const cloud = hosted || import.meta.env.MODE === "render";
+// The full-site build always uses its own origin, including on nested routes.
+const BASE = hosted ? "" : (import.meta.env.VITE_API_BASE_URL || (cloud ? "https://secondlife-workplace.onrender.com" : "http://127.0.0.1:8000")).replace(/\/$/, "");
 // Local and cloud servers sign tokens independently; do not mix their sessions.
-const KEY = "secondlife-access-token:" + BASE;
+const KEY = "secondlife-access-token:" + (BASE || window.location.origin);
 export const sessionToken = () => sessionStorage.getItem(KEY) || "";
 export const saveToken = (token: string) => token ? sessionStorage.setItem(KEY, token) : sessionStorage.removeItem(KEY);
 export class ApiError extends Error {

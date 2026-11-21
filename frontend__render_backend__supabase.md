@@ -1,6 +1,6 @@
 # TASK 4: Frontend -> Render backend -> Supabase
 
-The existing React frontend calls the existing Render service at https://secondlife-workplace.onrender.com. Render runs the shared Python business APIs and connects to the same 19-table Supabase database accepted in TASK 3. No new database or seed import is needed.
+The full-site entry is https://secondlife-workplace.onrender.com. Render serves the built React frontend and the shared Python APIs, connecting to the same 19-table Supabase database accepted in TASK 3. No new database or seed import is needed. Local Vite remains an optional development tool.
 
 | Location | Responsibility |
 |---|---|
@@ -18,7 +18,7 @@ The local Git remote is https://github.com/opopassignment0725/SecondLife_workpla
 | Render setting | Value |
 |---|---|
 | Root Directory | Blank (repository root) |
-| Build Command | `pip install -r backend/render/requirements.txt` |
+| Build Command | `python backend/render/build.py` |
 | Start Command | `python cloud_brain.py` (no leading dollar sign) |
 | Health Check Path | `/health` |
 | DATABASE_URL | Same Supabase project as backend/local/.env; scheme postgresql+psycopg |
@@ -68,10 +68,25 @@ Cloud browser acceptance: login/refresh -> disposable address CRUD -> seller lis
 
 Render Free sleeps after 15 minutes without incoming traffic; waking takes about one minute. The cloud frontend waits up to 120 seconds and does not automatically retry writes. After an interrupted checkout, inspect Orders before retrying. Background deadlines and delivery advancement run only while the server is awake; overdue work is caught up when the worker runs again. Keep a visible signed-in tab open during the timed acceptance flow. No always-on scheduling guarantee is claimed.
 
-The frontend remains locally hosted in this TASK 4 path; application logic is on Render and storage is Supabase. A public static frontend or Android package is a separate deployment. `npm.cmd run build:render` prepares a cloud-API frontend build; a future static host needs SPA fallback to index.html and its actual origin added to CORS.
+The full-site build uses `npm run build:hosted`, which always sends API requests to its own origin, ignoring VITE_API_BASE_URL overrides. Render serves only dist/assets and index.html at the root and buyer/seller/admin route prefixes. Missing APIs and private file paths remain 404. index.html uses no-store to avoid retaining references to old bundles. `dev:render` is still available for local UI development against the cloud API; it is not needed for public website access. The Android package is not part of this deployment.
+
+## Publish the full site
+
+Change the existing service's Build Command to `python backend/render/build.py`; leave Start Command as `python cloud_brain.py` and Root Directory blank. The build script installs pinned Python dependencies, runs npm ci (including development build tools), checks TypeScript, and builds hosted assets. Render native runtimes include Node/npm. The current local build was tested with Node 24.18.0; set NODE_VERSION to 24.18.0 to match if needed.
+
+Publish the changed backend, frontend source, tests, build script, documentation and existing tracked dist artifacts to main. Do not add any real .env files. Wait for the new commit to become Live. Then run:
+
+```powershell
+Set-Location 'C:\Users\lcc0i\Downloads\AMCS2194_SecondLife'
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File '.\backend\render\verify-cloud.ps1' -FullSite
+```
+
+FullSite additionally checks the homepage, three nested role routes and the JavaScript asset. Close both local servers and open https://secondlife-workplace.onrender.com. Sign in, refresh a nested page, and verify a disposable address's create/update/delete flow. Repeat the cloud transaction and admin acceptance scenarios before marking full-site acceptance complete. Existing CORS origins support optional local development; same-origin public website requests do not require an extra CORS origin.
 
 Sources checked: https://render.com/docs/free and https://render.com/docs/web-services.
 
-Status: source configuration prepared and linked Render repository/branch confirmed. The user reported saving the Render environment variables on 2026-11-22. Source publication, deployment and live cloud acceptance remain pending. TASK 3 local acceptance remains documented separately.
+Status on 2026-11-22: the user pushed commit a9e2db5 and reported Render Live, all five cloud preflight checks passing, and successful login/product loading/session restoration through local Vite with the local Python backend stopped. The subsequent full-site changes are prepared locally but have not yet been published or accepted on Render. TASK 3 local acceptance remains documented separately.
 
 Local verification on 2026-11-22: 31 targeted backend tests passed (including stable cloud secret validation); frontend TypeScript check and Render-mode production build passed; the cloud verification PowerShell script passed syntax parsing. No deployment is claimed by these checks.
+
+Full-site verification: 36 targeted backend tests passed, including five new route/static-file boundary tests. TypeScript and hosted production build passed. These route tests inspect routing and responses without sockets; they do not replace live HTTP/browser acceptance. The Render build script's Linux installation step still needs validation in the actual cloud build log. Source reference: https://render.com/docs/native-runtimes.
