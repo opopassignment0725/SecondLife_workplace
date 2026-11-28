@@ -46,11 +46,11 @@ def main():
                     now = utcnow()
                     def user(role):
                         identity = u.identifier('users')
-                        return u.add('users',user_id=identity,name='Rollback test',email=identity.lower()+'@rollback.invalid',password_hash='not-a-login',role=role,account_status='ACTIVE',created_at=now,review_count=0,is_trusted_seller=False)
+                        return u.add('users',user_id=identity,name='Rollback test',email=identity.lower()+'@rollback.invalid',password_encoded='a'*24,role=role,account_status='ACTIVE',created_at=now)
                     buyer=user('BUYER'); seller=user('SELLER')
                     def run(name,data,actor=buyer):
                         return command(u,actor,name,data,config)
-                    address=u.add('addresses',user_id=buyer['user_id'],recipient_name='Test',phone='0123456789',address_line='Test',city='Kuala Lumpur',postcode='50000',state='Kuala Lumpur',country='Malaysia',is_default=True)
+                    address=u.add('addresses',user_id=buyer['user_id'],recipient_name='Test',phone='0123456789',full_address='Test, 50000 Kuala Lumpur, Malaysia',is_default=True)
                     model=u.rows('productmodels')[0]
                     run('listing.save',dict(modelId=model['model_id'],price=100,minOfferPct=80,stock=3,enabled=True,condition='Good',desc='Rollback test'),seller)
                     product=u.rows('products',seller_id=seller['user_id'])[0]
@@ -74,7 +74,7 @@ def main():
                         run('delivery.receipt',{'id':oid})
                         run('review.save',{'id':oid,'rating':5,'text':'Rollback test'})
                     assert u.one('orders',oid)['order_status']=='COMPLETED'
-                    assert 'password_hash' not in str(state(u,buyer))
+                    assert 'password_encoded' not in str(state(u,buyer))
                     print('PASS: PostgreSQL CRUD, checkout, simulated payment, delivery and review')
             finally:
                 tx.rollback()

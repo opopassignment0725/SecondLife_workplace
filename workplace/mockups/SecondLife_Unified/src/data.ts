@@ -87,11 +87,7 @@ export type Address = {
   label: string;
   name: string;
   phone: string;
-  line1: string;
-  line2: string;
-  postcode: string;
-  city: string;
-  state: string;
+  fullAddress: string;
   isDefault: boolean;
 };
 export type Notice = { id: string; title: string; body: string; at: number; read: boolean };
@@ -326,11 +322,7 @@ export function seed() {
       label: "Home",
       name: "Aisyah binti Rahman",
       phone: "+60 12-345 6789",
-      line1: "12, Jalan Telawi 3",
-      line2: "Bangsar Baru",
-      postcode: "59100",
-      city: "Kuala Lumpur",
-      state: "Wilayah Persekutuan",
+      fullAddress: "12, Jalan Telawi 3, Bangsar Baru, 59100, Kuala Lumpur, Wilayah Persekutuan, Malaysia",
       isDefault: true,
     },
     {
@@ -338,11 +330,7 @@ export function seed() {
       label: "Office",
       name: "Aisyah binti Rahman",
       phone: "+60 12-345 6789",
-      line1: "Level 8, Menara Cyberjaya",
-      line2: "Persiaran Multimedia",
-      postcode: "63000",
-      city: "Cyberjaya",
-      state: "Selangor",
+      fullAddress: "Level 8, Menara Cyberjaya, Persiaran Multimedia, 63000, Cyberjaya, Selangor, Malaysia",
       isDefault: false,
     },
   ];

@@ -78,6 +78,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             with db_engine.connect() as connection:
                 connection.execute(text("SELECT 1"))
+                request.app.state.repository.tables(connection)
         except SQLAlchemyError:
             # Never return the connection string or raw database exception to clients.
             raise HTTPException(503, detail={

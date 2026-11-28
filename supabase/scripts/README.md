@@ -1,6 +1,6 @@
 # Supabase PostgreSQL schema and seed workflow
 
-Use `workplace/latest_Data_Dictionary.md` for field formats and `workplace/latest_Database_Schema.dbml` for physical constraints. The current design contains 19 tables, 146 fields and 30 foreign keys. `supabase/v1_Database_Integrity.sql` supplies the two supplementary indexes.
+Use `workplace/latest_Data_Dictionary.md` for field formats and `workplace/latest_Database_Schema.dbml` for physical constraints. The current design contains 19 tables, 127 fields and 29 foreign keys. `supabase/v1_Database_Integrity.sql` supplies the two supplementary indexes.
 
 ## Local validation and generation
 

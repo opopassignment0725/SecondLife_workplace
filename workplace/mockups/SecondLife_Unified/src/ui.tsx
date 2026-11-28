@@ -11,6 +11,8 @@ import type { Product } from "./data";
 import { useStore, go } from "./store";
 
 const P: Record<string, string> = {
+  eye: "M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12zm13 0a3 3 0 1 0-6 0 3 3 0 0 0 6 0",
+  eyeOff: "M3 3l18 18M10 5.2A11 11 0 0 1 12 5c7 0 10 7 10 7a17 17 0 0 1-3 4M6 6C3.4 8.2 2 12 2 12s3 7 10 7a13 13 0 0 0 5-1M10 10a3 3 0 0 0 4 4",
   menu: "M4 6h16M4 12h16M4 18h16",
   leaf: "M20 4C10 2 3 6 4 14c1 6 9 7 13 2 3-4 3-8 3-12zM4 21L15 9",
   search: "M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm9 16-4-4",
@@ -282,9 +284,26 @@ export function TextInput({
   hint,
   ...r
 }: { label: string; error?: string; hint?: string } & InputHTMLAttributes<HTMLInputElement>) {
+  const [visible, setVisible] = useState(false);
+  const isPassword = r.type === "password";
   return (
     <Field label={label} error={error} hint={hint}>
-      {(p) => <input {...p} {...r} className={p.className} />}
+      {(p) => (
+        <div className="relative">
+          <input {...p} maxLength={120} {...r}
+            type={isPassword && visible ? "text" : r.type}
+            className={`${p.className} ${isPassword ? "pr-12" : ""}`} />
+          {isPassword && (
+            <button type="button" disabled={r.disabled}
+              aria-label={`${visible ? "Hide" : "Show"} ${label.toLowerCase()}`}
+              aria-pressed={visible} aria-controls={r.id ?? p.id}
+              onClick={() => setVisible(value => !value)}
+              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-lg text-slate-600 hover:text-emerald-800 focus-visible:outline-2 focus-visible:outline-emerald-700">
+              <Icon n={visible ? "eyeOff" : "eye"} />
+            </button>
+          )}
+        </div>
+      )}
     </Field>
   );
 }

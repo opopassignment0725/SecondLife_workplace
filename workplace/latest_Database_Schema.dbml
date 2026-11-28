@@ -1,26 +1,19 @@
-// latest_Database_Schema.dbml
-// SecondLife aligned with latest_Data_Dictionary.md, 2026-11-20. 19 tables; 30 foreign keys.
-// IDs format: dictionary-specific prefix + exactly four digits (Max length 8 chars).
-// Row-local constraints are declared below; cross-record rules require transactional application logic.
+// updated(1).md baseline: 19 tables, 127 fields, 29 foreign keys.
+// Cross-record ownership and event chronology are application invariants.
 
 Table Users {
   user_id varchar(8) [pk, not null]
   name varchar(120) [not null]
-  email varchar(255) [not null, unique]
-  password_hash varchar(255) [not null]
+  email varchar(120) [not null, unique]
+  password_encoded varchar(36) [not null]
   role varchar(20) [not null]
   account_status varchar(50) [not null, default: 'ACTIVE']
   created_at timestamp [not null]
-  reputation_score decimal(3,2) [null]
-  review_count integer [not null, default: 0]
-  is_trusted_seller boolean [not null, default: false]
-  
   checks {
     `user_id ~ '^UID[0-9]{4}$'` [name: 'chk_users_id_format']
     `role IN ('BUYER', 'SELLER', 'ADMIN')` [name: 'chk_users_1']
     `account_status IN ('ACTIVE', 'SUSPENDED', 'DEACTIVATED')` [name: 'chk_users_2']
-    `review_count >= 0` [name: 'chk_users_3']
-    `reputation_score IS NULL OR reputation_score BETWEEN 1 AND 5` [name: 'chk_users_4']
+    `password_encoded ~ '^[a-zA-Z0-9$#]{24,36}$' AND length(password_encoded) % 3 = 0` [name: 'chk_users_password_encoded']
   }
 }
 
@@ -29,13 +22,8 @@ Table Addresses {
   user_id varchar(8) [not null]
   recipient_name varchar(120) [not null]
   phone varchar(30) [not null]
-  address_line varchar(255) [not null]
-  city varchar(100) [not null]
-  postcode varchar(20) [not null]
-  state varchar(100) [not null]
-  country varchar(100) [not null]
+  full_address varchar(120) [not null]
   is_default boolean [not null, default: false]
-  
   checks {
     `address_id ~ '^ADD[0-9]{4}$'` [name: 'chk_addresses_id_format']
   }
@@ -44,7 +32,6 @@ Table Addresses {
 Table Categories {
   category_id varchar(8) [pk, not null]
   category_name varchar(100) [not null, unique]
-  
   checks {
     `category_id ~ '^CAT[0-9]{4}$'` [name: 'chk_categories_id_format']
   }
@@ -53,12 +40,10 @@ Table Categories {
 Table ProductModels {
   model_id varchar(8) [pk, not null]
   category_id varchar(8) [not null]
-  model_name varchar(150) [not null]
+  model_name varchar(120) [not null]
   brand varchar(100) [null]
-  item_type varchar(100) [not null]
-  model_description text [null]
+  model_description varchar(120) [null]
   created_at timestamp [not null]
-  
   checks {
     `model_id ~ '^MOD[0-9]{4}$'` [name: 'chk_productmodels_id_format']
   }
@@ -70,20 +55,16 @@ Table Products {
   seller_id varchar(8) [not null]
   price decimal(10,2) [not null]
   condition varchar(50) [not null]
-  appearance_note text [null]
+  appearance_note varchar(120) [null]
   minimum_offer_price decimal(10,2) [not null]
   on_hand_qty integer [not null]
   reserved_qty integer [not null, default: 0]
   listing_enabled boolean [not null, default: true]
-  product_status varchar(50) [not null]
   created_at timestamp [not null]
-  
   checks {
     `product_id ~ '^PROD[0-9]{4}$'` [name: 'chk_products_id_format']
-    `product_status IN ('AVAILABLE', 'RESERVED', 'SOLD', 'UNAVAILABLE')` [name: 'chk_products_1']
     `price > 0 AND minimum_offer_price >= 0 AND minimum_offer_price <= price` [name: 'chk_products_2']
     `on_hand_qty >= 0 AND reserved_qty >= 0 AND reserved_qty <= on_hand_qty` [name: 'chk_products_3']
-    `product_status = CASE WHEN NOT listing_enabled THEN 'UNAVAILABLE' WHEN on_hand_qty = 0 THEN 'SOLD' WHEN on_hand_qty > reserved_qty THEN 'AVAILABLE' ELSE 'RESERVED' END` [name: 'chk_products_4']
   }
 }
 
@@ -91,9 +72,8 @@ Table Wishlist {
   wishlist_id varchar(8) [pk, not null]
   user_id varchar(8) [not null]
   product_id varchar(8) [not null]
-  note text [null]
+  note varchar(120) [null]
   created_at timestamp [not null]
-  
   indexes {
     (user_id, product_id) [unique]
   }
@@ -105,7 +85,6 @@ Table Wishlist {
 Table Cart {
   cart_id varchar(8) [pk, not null]
   user_id varchar(8) [not null, unique]
-  
   checks {
     `cart_id ~ '^CART[0-9]{4}$'` [name: 'chk_cart_id_format']
   }
@@ -118,7 +97,6 @@ Table CartItems {
   quantity integer [not null]
   item_status varchar(50) [not null, default: 'ACTIVE']
   line_revision varchar(8) [not null]
-  
   indexes {
     (cart_id, product_id) [unique]
   }
@@ -139,7 +117,6 @@ Table Offers {
   created_at timestamp [not null]
   expires_at timestamp [not null]
   decided_at timestamp [null]
-  
   checks {
     `offer_id ~ '^OFR[0-9]{4}$'` [name: 'chk_offers_id_format']
     `offer_status IN ('PENDING', 'ACCEPTED', 'REJECTED', 'EXPIRED', 'WITHDRAWN')` [name: 'chk_offers_1']
@@ -152,19 +129,13 @@ Table Orders {
   order_id varchar(8) [pk, not null]
   buyer_id varchar(8) [not null]
   seller_id varchar(8) [not null]
-  address_id varchar(8) [not null]
   order_status varchar(50) [not null, default: 'PENDING']
   created_at timestamp [not null]
   expires_at timestamp [not null]
-  cancellation_reason text [null]
+  cancellation_reason varchar(120) [null]
   recipient_name_snapshot varchar(120) [not null]
   phone_snapshot varchar(100) [not null]
-  address_line_snapshot varchar(255) [not null]
-  city_snapshot varchar(100) [not null]
-  postcode_snapshot varchar(20) [not null]
-  state_snapshot varchar(100) [not null]
-  country_snapshot varchar(100) [not null]
-  
+  shipping_address_snapshot varchar(120) [not null]
   checks {
     `order_id ~ '^ORD[0-9]{4}$'` [name: 'chk_orders_id_format']
     `order_status IN ('PENDING', 'PAID', 'COMPLETED', 'CANCELLED')` [name: 'chk_orders_1']
@@ -180,10 +151,9 @@ Table OrderItems {
   product_id varchar(8) [not null]
   quantity integer [not null]
   unit_price_snapshot decimal(10,2) [not null]
-  product_title_snapshot varchar(200) [not null]
+  product_title_snapshot varchar(120) [not null]
   product_condition_snapshot varchar(50) [not null]
-  source_cart_line_revision varchar(8) [not null]
-  
+  source_cart_line_revision varchar(8) [not null, unique]
   indexes {
     (order_id, product_id) [unique]
   }
@@ -196,11 +166,7 @@ Table OrderItems {
 
 Table OfferRedemptions {
   order_item_id varchar(8) [not null]
-  offer_id varchar(8) [not null, unique]
-  
-  indexes {
-    (order_item_id, offer_id) [pk]
-  }
+  offer_id varchar(8) [pk, not null]
 }
 
 Table Payments {
@@ -209,45 +175,33 @@ Table Payments {
   amount decimal(10,2) [not null]
   payment_method varchar(50) [not null]
   payment_status varchar(50) [not null, default: 'PENDING']
-  transaction_ref varchar(100) [null]
   paid_at timestamp [null]
-  refund_status varchar(50) [not null, default: 'NONE']
   refund_amount decimal(10,2) [not null, default: 0]
-  refund_reason text [null]
+  refund_reason varchar(120) [null]
   refunded_at timestamp [null]
-  
+  transaction_ref varchar(100) [null]
   checks {
     `payment_id ~ '^PAY[0-9]{4}$'` [name: 'chk_payments_id_format']
     `payment_status IN ('PENDING', 'SUCCESS', 'FAILED', 'REFUNDED')` [name: 'chk_payments_1']
-    `refund_status IN ('NONE', 'REFUNDED')` [name: 'chk_payments_2']
     `amount > 0 AND refund_amount >= 0 AND refund_amount <= amount` [name: 'chk_payments_3']
     `payment_status NOT IN ('SUCCESS','REFUNDED') OR paid_at IS NOT NULL` [name: 'chk_payments_4']
-    `(refund_status = 'NONE' AND refund_amount = 0 AND refunded_at IS NULL AND payment_status <> 'REFUNDED') OR (refund_status = 'REFUNDED' AND refund_amount > 0 AND refunded_at IS NOT NULL AND refund_reason IS NOT NULL AND payment_status = 'REFUNDED')` [name: 'chk_payments_5']
+    `(payment_status <> 'REFUNDED' AND refund_amount = 0 AND refunded_at IS NULL) OR (payment_status = 'REFUNDED' AND refund_amount > 0 AND refunded_at IS NOT NULL AND refund_reason IS NOT NULL)` [name: 'chk_payments_refund']
   }
 }
 
 Table Deliveries {
   delivery_id varchar(8) [pk, not null]
   order_id varchar(8) [not null, unique]
-  tracking_number varchar(100) [not null]
   courier_name varchar(100) [not null]
+  tracking_number varchar(100) [not null]
   delivery_status varchar(50) [not null, default: 'PENDING']
-  shipped_at timestamp [null]
   next_auto_advance_at timestamp [null]
-  in_transit_at timestamp [null]
-  delivered_at timestamp [null]
   receipt_confirmed_at timestamp [null]
-  
   checks {
     `delivery_id ~ '^DLV[0-9]{4}$'` [name: 'chk_deliveries_id_format']
     `delivery_status IN ('PENDING', 'SHIPPED', 'IN_TRANSIT', 'DELIVERED', 'CANCELLED')` [name: 'chk_deliveries_1']
-    `delivery_status NOT IN ('SHIPPED','IN_TRANSIT','DELIVERED') OR (shipped_at IS NOT NULL AND next_auto_advance_at IS NOT NULL)` [name: 'chk_deliveries_2']
-    `delivery_status NOT IN ('IN_TRANSIT','DELIVERED') OR in_transit_at IS NOT NULL` [name: 'chk_deliveries_3']
-    `delivery_status <> 'DELIVERED' OR delivered_at IS NOT NULL` [name: 'chk_deliveries_4']
-    `next_auto_advance_at IS NULL OR (shipped_at IS NOT NULL AND next_auto_advance_at >= shipped_at)` [name: 'chk_deliveries_5']
-    `in_transit_at IS NULL OR (next_auto_advance_at IS NOT NULL AND in_transit_at >= next_auto_advance_at)` [name: 'chk_deliveries_6']
-    `delivered_at IS NULL OR (in_transit_at IS NOT NULL AND delivered_at >= in_transit_at)` [name: 'chk_deliveries_7']
-    `receipt_confirmed_at IS NULL OR (delivery_status = 'DELIVERED' AND delivered_at IS NOT NULL AND receipt_confirmed_at >= delivered_at)` [name: 'chk_deliveries_8']
+    `delivery_status NOT IN ('SHIPPED','IN_TRANSIT','DELIVERED') OR next_auto_advance_at IS NOT NULL` [name: 'chk_deliveries_deadline']
+    `receipt_confirmed_at IS NULL OR delivery_status = 'DELIVERED'` [name: 'chk_deliveries_receipt']
   }
 }
 
@@ -256,32 +210,24 @@ Table TrackingEvents {
   delivery_id varchar(8) [not null]
   event_type varchar(50) [not null]
   event_time timestamp [not null]
-  source varchar(50) [not null]
-  remarks varchar(255) [null]
-  
+  remarks varchar(120) [null]
   indexes {
     (delivery_id, event_type) [unique]
   }
   checks {
     `event_id ~ '^EVT[0-9]{4}$'` [name: 'chk_trackingevents_id_format']
     `event_type IN ('SHIPPED', 'IN_TRANSIT', 'DELIVERED', 'RECEIPT_CONFIRMED', 'CANCELLED')` [name: 'chk_trackingevents_1']
-    `source IN ('SELLER', 'SYSTEM', 'BUYER')` [name: 'chk_trackingevents_2']
-    `(event_type = 'SHIPPED' AND source = 'SELLER') OR (event_type = 'IN_TRANSIT' AND source = 'SYSTEM') OR (event_type IN ('DELIVERED','RECEIPT_CONFIRMED') AND source = 'BUYER') OR (event_type = 'CANCELLED' AND source = 'SELLER')` [name: 'chk_trackingevents_3']
   }
 }
 
 Table Reviews {
   review_id varchar(8) [pk, not null]
-  order_id varchar(8) [not null]
+  order_id varchar(8) [not null, unique]
   reviewer_id varchar(8) [not null]
   rating integer [not null]
-  comment text [null]
+  comment varchar(120) [null]
   created_at timestamp [not null]
   removed_at timestamp [null]
-  
-  indexes {
-    (order_id, reviewer_id) [unique]
-  }
   checks {
     `review_id ~ '^REV[0-9]{4}$'` [name: 'chk_reviews_id_format']
     `rating BETWEEN 1 AND 5` [name: 'chk_reviews_1']
@@ -295,14 +241,13 @@ Table ReportsDisputes {
   reported_user_id varchar(8) [null]
   product_id varchar(8) [null]
   case_type varchar(50) [not null]
-  description text [not null]
+  description varchar(120) [not null]
   case_status varchar(50) [not null, default: 'OPEN']
   resolved_by varchar(8) [null]
-  resolution_note text [null]
-  evidence_url varchar(255) [null]
+  resolution_note varchar(120) [null]
+  evidence_url varchar(120) [null]
   created_at timestamp [not null]
   resolved_at timestamp [null]
-  
   checks {
     `case_id ~ '^CAS[0-9]{4}$'` [name: 'chk_reportsdisputes_id_format']
     `case_type IN ('USER_REPORT', 'PRODUCT_REPORT', 'ORDER_DISPUTE')` [name: 'chk_reportsdisputes_1']
@@ -316,10 +261,9 @@ Table Notifications {
   notification_id varchar(8) [pk, not null]
   recipient_id varchar(8) [not null]
   event_key varchar(100) [not null]
-  message varchar(255) [not null]
+  message varchar(120) [not null]
   created_at timestamp [not null]
   read_at timestamp [null]
-  
   indexes {
     (recipient_id, event_key) [unique]
   }
@@ -330,18 +274,16 @@ Table Notifications {
 
 Table PlatformSettings {
   setting_key varchar(100) [pk, not null]
-  setting_value varchar(255) [not null]
+  setting_value varchar(120) [not null]
   value_type varchar(50) [not null]
-  description varchar(255) [not null]
+  description varchar(120) [not null]
   updated_by varchar(8) [not null]
   updated_at timestamp [not null]
-  
   checks {
     `value_type IN ('INTEGER', 'DECIMAL', 'BOOLEAN')` [name: 'chk_platformsettings_1']
   }
 }
 
-// Foreign Keys
 Ref: Addresses.user_id > Users.user_id [delete: restrict, update: no action]
 Ref: ProductModels.category_id > Categories.category_id [delete: restrict, update: no action]
 Ref: Products.model_id > ProductModels.model_id [delete: restrict, update: no action]
@@ -355,7 +297,6 @@ Ref: Offers.product_id > Products.product_id [delete: restrict, update: no actio
 Ref: Offers.buyer_id > Users.user_id [delete: restrict, update: no action]
 Ref: Orders.buyer_id > Users.user_id [delete: restrict, update: no action]
 Ref: Orders.seller_id > Users.user_id [delete: restrict, update: no action]
-Ref: Orders.address_id > Addresses.address_id [delete: restrict, update: no action]
 Ref: OrderItems.order_id > Orders.order_id [delete: restrict, update: no action]
 Ref: OrderItems.product_id > Products.product_id [delete: restrict, update: no action]
 Ref: OfferRedemptions.order_item_id > OrderItems.order_item_id [delete: restrict, update: no action]

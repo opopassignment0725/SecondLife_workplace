@@ -21,29 +21,9 @@ const blank: Address = {
   label: "",
   name: "",
   phone: "",
-  line1: "",
-  line2: "",
-  postcode: "",
-  city: "",
-  state: "Selangor",
+  fullAddress: "",
   isDefault: false,
 };
-const STATES = [
-  "Johor",
-  "Kedah",
-  "Kelantan",
-  "Melaka",
-  "Negeri Sembilan",
-  "Pahang",
-  "Perak",
-  "Perlis",
-  "Pulau Pinang",
-  "Sabah",
-  "Sarawak",
-  "Selangor",
-  "Terengganu",
-  "Wilayah Persekutuan",
-];
 
 function AddressForm({ initial, onClose }: { initial: Address; onClose: () => void }) {
   const s = useStore();
@@ -55,9 +35,7 @@ function AddressForm({ initial, onClose }: { initial: Address; onClose: () => vo
     if (!a.name.trim()) er.name = "Enter the recipient name.";
     if (!/^(\+?60|0)1\d[- ]?\d{7,8}$/.test(a.phone.replace(/\s/g, "")))
       er.phone = "Enter a valid Malaysian mobile number.";
-    if (!a.line1.trim()) er.line1 = "Enter the street address.";
-    if (!/^\d{5}$/.test(a.postcode)) er.postcode = "Postcode must be 5 digits.";
-    if (!a.city.trim()) er.city = "Enter the city.";
+    if (!a.fullAddress.trim() || a.fullAddress.length > 120) er.fullAddress = "Enter the full postal address (maximum 120 characters).";
     setE(er);
     if (Object.keys(er).length) return;
     if(await s.saveAddress(a)) onClose();
@@ -84,51 +62,19 @@ function AddressForm({ initial, onClose }: { initial: Address; onClose: () => vo
         />
         <TextInput
           label="Mobile number"
+          maxLength={30}
           value={a.phone}
           onChange={(x) => set("phone", x.target.value)}
           error={e.phone}
         />
         <TextInput
-          label="Address line 1"
-          value={a.line1}
-          onChange={(x) => set("line1", x.target.value)}
-          error={e.line1}
+          label="Full postal address"
+          hint="Include street, postcode, city, state and country. Maximum 120 characters."
+          maxLength={120}
+          value={a.fullAddress}
+          onChange={(x) => set("fullAddress", x.target.value)}
+          error={e.fullAddress}
         />
-        <TextInput
-          label="Address line 2 (optional)"
-          value={a.line2}
-          onChange={(x) => set("line2", x.target.value)}
-        />
-        <div className="grid grid-cols-2 gap-3">
-          <TextInput
-            label="Postcode"
-            inputMode="numeric"
-            value={a.postcode}
-            onChange={(x) => set("postcode", x.target.value)}
-            error={e.postcode}
-          />
-          <TextInput
-            label="City"
-            value={a.city}
-            onChange={(x) => set("city", x.target.value)}
-            error={e.city}
-          />
-        </div>
-        <div>
-          <label htmlFor="st" className="mb-1.5 block text-sm font-medium">
-            State
-          </label>
-          <select
-            id="st"
-            value={a.state}
-            onChange={(x) => set("state", x.target.value)}
-            className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
-          >
-            {STATES.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </div>
         <label className="flex min-h-11 items-center gap-3 text-sm">
           <input
             type="checkbox"
@@ -240,9 +186,7 @@ export function Profile() {
               <p className="mt-2 text-sm text-slate-700">
                 {a.name} · {a.phone}
                 <br />
-                {a.line1}, {a.line2}
-                <br />
-                {a.postcode} {a.city}, {a.state}
+                {a.fullAddress}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {!a.isDefault && (
@@ -355,7 +299,7 @@ export function Profile() {
       {rm && (
         <Confirm
           title="Remove this address?"
-          text={`${rm.label} (${rm.line1}) will be deleted.`}
+          text={`${rm.label} (${rm.fullAddress}) will be deleted.`}
           confirm="Remove"
           onConfirm={() => s.removeAddress(rm.id)}
           onClose={() => setRm(null)}

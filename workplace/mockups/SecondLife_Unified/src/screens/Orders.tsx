@@ -498,7 +498,7 @@ function RateCard({ o, pid, onRemove }: { o: Order; pid: string; onRemove: () =>
             error={t.length > 300 ? "Comments can be up to 300 characters." : undefined}
           >
             {(a) => (
-              <textarea
+              <textarea maxLength={120}
                 {...a}
                 rows={3}
                 className={a.className + " py-2"}
@@ -681,7 +681,7 @@ export function Cases() {
                 hint="Include dates and what you've already tried."
               >
                 {(a) => (
-                  <textarea
+                  <textarea maxLength={120}
                     {...a}
                     rows={3}
                     className={a.className + " py-2"}

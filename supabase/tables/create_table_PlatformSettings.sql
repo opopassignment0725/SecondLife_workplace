@@ -2,9 +2,9 @@
 SET search_path TO public;
 CREATE TABLE PlatformSettings (
     setting_key varchar(100) NOT NULL,
-    setting_value varchar(255) NOT NULL,
+    setting_value varchar(120) NOT NULL,
     value_type varchar(50) NOT NULL,
-    description varchar(255) NOT NULL,
+    description varchar(120) NOT NULL,
     updated_by varchar(8) NOT NULL REFERENCES Users(user_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     updated_at timestamp NOT NULL,
     CONSTRAINT pk_platformsettings PRIMARY KEY (setting_key),

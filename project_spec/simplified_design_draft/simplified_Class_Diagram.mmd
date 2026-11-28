@@ -1,0 +1,181 @@
+classDiagram
+  class Users {
+    +varchar(8) user_id
+    +varchar(120) name
+    +varchar(255) email
+    +varchar(255) password_hash
+    +varchar(20) role
+    +varchar(50) account_status
+  }
+  class Addresses {
+    +varchar(8) address_id
+    +varchar(8) user_id
+    +varchar(120) recipient_name
+    +varchar(30) phone
+    +boolean is_default
+    +text full_address
+  }
+  class Categories {
+    +varchar(8) category_id
+    +varchar(100) category_name
+  }
+  class ProductModels {
+    +varchar(8) model_id
+    +varchar(8) category_id
+    +varchar(150) model_name
+    +varchar(100) brand
+    +text model_description
+  }
+  class Products {
+    +varchar(8) product_id
+    +varchar(8) model_id
+    +varchar(8) seller_id
+    +decimal(10_2) price
+    +text condition
+    +decimal(10_2) minimum_offer_price
+    +integer on_hand_qty
+    +integer reserved_qty
+    +boolean listing_enabled
+  }
+  class Wishlist {
+    +varchar(8) wishlist_id
+    +varchar(8) user_id
+    +varchar(8) product_id
+    +text note
+  }
+  class Cart {
+    +varchar(8) cart_id
+    +varchar(8) user_id
+  }
+  class CartItems {
+    +varchar(8) cart_item_id
+    +varchar(8) cart_id
+    +varchar(8) product_id
+    +integer quantity
+    +varchar(50) item_status
+  }
+  class Offers {
+    +varchar(8) offer_id
+    +varchar(8) product_id
+    +varchar(8) buyer_id
+    +decimal(10_2) offer_price
+    +varchar(50) offer_status
+    +timestamp expires_at
+  }
+  class Orders {
+    +varchar(8) order_id
+    +varchar(8) buyer_id
+    +varchar(8) seller_id
+    +varchar(8) address_id
+    +varchar(50) order_status
+    +timestamp created_at
+    +timestamp expires_at
+    +text cancellation_reason
+    +text shipping_address_snapshot
+  }
+  class OrderItems {
+    +varchar(8) order_item_id
+    +varchar(8) order_id
+    +varchar(8) product_id
+    +integer quantity
+    +decimal(10_2) unit_price_snapshot
+    +varchar(200) product_title_snapshot
+    +text product_condition_snapshot
+  }
+  class OfferRedemptions {
+    +varchar(8) order_item_id
+    +varchar(8) offer_id
+  }
+  class Payments {
+    +varchar(8) payment_id
+    +varchar(8) order_id
+    +decimal(10_2) amount
+    +varchar(50) payment_method
+    +varchar(50) payment_status
+    +varchar(100) transaction_ref
+    +timestamp paid_at
+    +decimal(10_2) refund_amount
+    +text refund_reason
+  }
+  class Deliveries {
+    +varchar(8) delivery_id
+    +varchar(8) order_id
+    +varchar(100) tracking_number
+    +varchar(100) courier_name
+    +varchar(50) delivery_status
+    +timestamp next_auto_advance_at
+    +timestamp receipt_confirmed_at
+  }
+  class TrackingEvents {
+    +varchar(8) event_id
+    +varchar(8) delivery_id
+    +varchar(50) event_type
+    +timestamp event_time
+    +varchar(255) remarks
+  }
+  class Reviews {
+    +varchar(8) review_id
+    +varchar(8) order_id
+    +varchar(8) reviewer_id
+    +integer rating
+    +text comment
+    +timestamp created_at
+  }
+  class ReportsDisputes {
+    +varchar(8) case_id
+    +varchar(8) order_id
+    +varchar(8) reporter_id
+    +varchar(8) reported_user_id
+    +varchar(8) product_id
+    +varchar(50) case_type
+    +text description
+    +varchar(50) case_status
+    +varchar(8) resolved_by
+    +text resolution_note
+    +varchar(255) evidence_url
+    +timestamp created_at
+    +timestamp resolved_at
+  }
+  class Notifications {
+    +varchar(8) notification_id
+    +varchar(8) recipient_id
+    +varchar(255) message
+    +timestamp created_at
+    +boolean is_read
+  }
+  class PlatformSettings {
+    +varchar(100) setting_key
+    +varchar(255) setting_value
+    +varchar(255) description
+    +varchar(8) updated_by
+  }
+  Users "1" --> "0..*" Addresses : user_id
+  Categories "1" --> "0..*" ProductModels : category_id
+  ProductModels "1" --> "0..*" Products : model_id
+  Users "1" --> "0..*" Products : seller_id
+  Users "1" --> "0..*" Wishlist : user_id
+  Products "1" --> "0..*" Wishlist : product_id
+  Users "1" --> "0..1" Cart : user_id
+  Cart "1" --> "0..*" CartItems : cart_id
+  Products "1" --> "0..*" CartItems : product_id
+  Products "1" --> "0..*" Offers : product_id
+  Users "1" --> "0..*" Offers : buyer_id
+  Users "1" --> "0..*" Orders : buyer_id
+  Users "1" --> "0..*" Orders : seller_id
+  Addresses "1" --> "0..*" Orders : address_id
+  Orders "1" --> "0..*" OrderItems : order_id
+  Products "1" --> "0..*" OrderItems : product_id
+  OrderItems "1" --> "0..*" OfferRedemptions : order_item_id
+  Offers "1" --> "0..1" OfferRedemptions : offer_id
+  Orders "1" --> "0..1" Payments : order_id
+  Orders "1" --> "0..1" Deliveries : order_id
+  Deliveries "1" --> "0..*" TrackingEvents : delivery_id
+  Orders "1" --> "0..*" Reviews : order_id
+  Users "1" --> "0..*" Reviews : reviewer_id
+  Orders "0..1" --> "0..*" ReportsDisputes : order_id
+  Users "1" --> "0..*" ReportsDisputes : reporter_id
+  Users "0..1" --> "0..*" ReportsDisputes : reported_user_id
+  Products "0..1" --> "0..*" ReportsDisputes : product_id
+  Users "0..1" --> "0..*" ReportsDisputes : resolved_by
+  Users "1" --> "0..*" Notifications : recipient_id
+  Users "1" --> "0..*" PlatformSettings : updated_by

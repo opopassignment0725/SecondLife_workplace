@@ -43,7 +43,7 @@ def generate():
             if not field['ref']: continue
             parent, key = field['ref']
             parent_end = '||' if 'not null' in schema[table]['fields'][name]['attrs'] else '|o'
-            child_end = 'o|' if (name,) in schema[table]['unique'] else 'o{'
+            child_end = 'o|' if (name,) in [schema[table]['pk'], *schema[table]['unique']] else 'o{'
             erd += [f'    {parent} {parent_end}--{child_end} {table} : "{name}"']
     output += [(ROOT/'supabase/v1_Database_Integrity.sql').read_text(encoding='utf-8'), 'COMMIT;', '']
     return '\n'.join(output), '\n'.join(erd)+'\n'
@@ -61,7 +61,7 @@ def main(argv=None):
         print('SQL matches latest dictionary and DBML (no files changed)')
     else:
         target.write_text(ddl, encoding='utf-8')
-        print('Generated backend SQL: 19 tables, 146 fields, 30 foreign keys; diagram files untouched')
+        print('Generated backend SQL: 19 tables, 127 fields, 29 foreign keys; diagram files untouched')
 
 
 if __name__ == '__main__': main()

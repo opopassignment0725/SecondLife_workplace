@@ -23,7 +23,6 @@ def validate_business_data(data):
         require(price > 0 and 0 <= minimum <= price, 'Invalid product price bounds')
         require(0 <= reserved <= stock, 'Invalid inventory bounds')
         expected = 'UNAVAILABLE' if r['listing_enabled'] == 'FALSE' else 'SOLD' if stock == 0 else 'AVAILABLE' if stock > reserved else 'RESERVED'
-        require(r['product_status'] == expected, 'Product status disagrees with inventory')
         require(users[r['seller_id']]['role'] == 'SELLER', 'Product owner must be seller')
     for table in ('CartItems', 'OrderItems'):
         require(all(int(r['quantity']) > 0 for r in data[table]), 'Quantity must be positive')
@@ -32,7 +31,6 @@ def validate_business_data(data):
         require(users[r['buyer_id']]['role'] == 'BUYER', 'Offer actor must be buyer')
     for r in orders.values():
         require(users[r['buyer_id']]['role'] == 'BUYER' and users[r['seller_id']]['role'] == 'SELLER', 'Invalid order roles')
-        require(addresses[r['address_id']]['user_id'] == r['buyer_id'], 'Order address belongs to another user')
         require(r['expires_at'] > r['created_at'], 'Invalid payment deadline')
         if r['order_status'] == 'CANCELLED':
             require(bool(r['cancellation_reason']), 'Cancellation requires reason')

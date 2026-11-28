@@ -11,11 +11,11 @@ class SeedIntegrityTests(unittest.TestCase):
     def test_contract_and_all_foreign_keys(self):
         validate_data(DATA)
         c=dictionary()
-        self.assertEqual((len(c),sum(map(len,c.values()))),(19,146))
-        self.assertEqual(sum(bool(f['ref']) for fs in c.values() for f in fs.values()),30)
+        self.assertEqual((len(c),sum(map(len,c.values()))),(19,127))
+        self.assertEqual(sum(bool(f['ref']) for fs in c.values() for f in fs.values()),29)
 
     def test_invalid_data_is_rejected(self):
-        for table,field,value in [('Users','user_id','UID00101'),('Products','product_id','PRO1001'),('CartItems','line_revision','LRV00001'),('Orders','buyer_id','UID9999'),('Notifications','message','x'*256),('Payments','amount','1.001'),('Users','is_trusted_seller','yes'),('Users','created_at','2026-10-01'),('ReportsDisputes','case_status','UNDER_REVIEW')]:
+        for table,field,value in [('Users','user_id','UID00101'),('Products','product_id','PRO1001'),('CartItems','line_revision','LRV00001'),('Orders','buyer_id','UID9999'),('Notifications','message','x'*121),('Payments','amount','1.001'),('Addresses','is_default','yes'),('Users','created_at','2026-10-01'),('ReportsDisputes','case_status','UNDER_REVIEW')]:
             with self.subTest(table=table,field=field):
                 data=copy.deepcopy(DATA);data[table][0][field]=value
                 with self.assertRaises(ValueError):validate_data(data)
@@ -32,9 +32,9 @@ class SeedIntegrityTests(unittest.TestCase):
         self.assertEqual(ddl,(BACKEND.parent/'supabase/scripts/001_schema.sql').read_text(encoding='utf-8'))
         self.assertEqual(erd,(ROOT/'workplace/diagrams/mermaid/SecondLife_ERD.mmd').read_text(encoding='utf-8'))
         self.assertEqual(ddl.count('CREATE TABLE '),19)
-        self.assertEqual(ddl.count('ON DELETE RESTRICT'),30)
+        self.assertEqual(ddl.count('ON DELETE RESTRICT'),29)
         self.assertNotIn('CREATE TABLE IF NOT EXISTS',ddl)
-        for required in ['^PROD[0-9]{4}$','^CLR[0-9]{4}$','remarks varchar(255)','uq_cartitems_line_revision']:self.assertIn(required,ddl)
+        for required in ['^PROD[0-9]{4}$','^CLR[0-9]{4}$','remarks varchar(120)','uq_cartitems_line_revision']:self.assertIn(required,ddl)
 
     def test_uml_fields_and_types(self):
         sources=[]

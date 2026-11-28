@@ -46,10 +46,22 @@ def state(u, actor):
                   cases=[], reviews=[], addresses=[], wishlist=[], notices=[], events=[], categories=list(categories.values()),
                   models=[dict(id=m['model_id'], name=m['model_name'], category=categories[m['category_id']]) for m in models.values()],
                   settings={})
+    eligible_ratings = {}
+    all_orders = {o['order_id']: o for o in raw['orders']}
+    for review in raw['reviews']:
+        order = all_orders[review['order_id']]
+        if not review['removed_at'] and order['order_status'] == 'COMPLETED' and review['reviewer_id'] == order['buyer_id']:
+            eligible_ratings.setdefault(order['seller_id'], []).append(review['rating'])
+    milestones = {(e['delivery_id'], e['event_type']): e['event_time'] for e in raw['trackingevents']}
+    trusted_minimum = int(u.setting('trusted_seller_min_reviews'))
+    trusted_threshold = float(u.setting('trusted_seller_min_rating'))
     for r in raw['users']:
+        ratings = eligible_ratings.get(r['user_id'], [])
+        rating = round(sum(ratings)/len(ratings), 2) if ratings else 0
         if admin or r['user_id'] in public_users:
             result['accounts'].append(dict(id=r['user_id'], name=r['name'], email=r['email'] if admin or r['user_id'] == uid else '',
-                phone='', role=r['role'], status=r['account_status'], rating=float(r['reputation_score'] or 0), reviewCount=r['review_count'],
+                phone='', role=r['role'], status=r['account_status'], rating=rating, reviewCount=len(ratings),
+                trusted=bool(ratings and len(ratings) >= trusted_minimum and rating >= trusted_threshold),
                 sales=sum(o['seller_id']==r['user_id'] and o['order_status']=='COMPLETED' for o in raw['orders']), since=r['created_at'].year))
     for p in products:
         m = models[p['model_id']]
@@ -72,11 +84,11 @@ def state(u, actor):
             lines=[dict(productId=i['product_id'], title=i['product_title_snapshot'], qty=i['quantity'], unitPrice=float(i['unit_price_snapshot']),
                         cartLineId='', cartLineQty=i['quantity']) for i in items],
             subtotal=float(total), total=float(total), shipping=0,
-            address=', '.join(o[k + '_snapshot'] for k in ('recipient_name', 'phone', 'address_line', 'city', 'postcode', 'state', 'country')),
+            address=', '.join(o[k + '_snapshot'] for k in ('recipient_name', 'phone', 'shipping_address')),
             createdAt=ms(o['created_at']), payDeadline=ms(o['expires_at']), revision={}, failedAttempts=0,
             cancelReason=o['cancellation_reason'], tracking=delivery.get('delivery_status', 'PENDING'),
-            shippedAt=ms(delivery.get('shipped_at')), nextAdvanceAt=ms(delivery.get('next_auto_advance_at')),
-            transitAt=ms(delivery.get('in_transit_at')), deliveredAt=ms(delivery.get('delivered_at')), receivedAt=ms(delivery.get('receipt_confirmed_at')),
+            shippedAt=ms(milestones.get((delivery.get('delivery_id'),'SHIPPED'))), nextAdvanceAt=ms(delivery.get('next_auto_advance_at')),
+            transitAt=ms(milestones.get((delivery.get('delivery_id'),'IN_TRANSIT'))), deliveredAt=ms(milestones.get((delivery.get('delivery_id'),'DELIVERED'))), receivedAt=ms(delivery.get('receipt_confirmed_at')),
             courier=delivery.get('courier_name'), trackingNumber=delivery.get('tracking_number'), paidAt=ms(payment.get('paid_at')) if payment else None)
         for c in cases:
             info = resolution(c['resolution_note'])
@@ -98,12 +110,12 @@ def state(u, actor):
     for a in raw['addresses']:
         if a['user_id'] == uid:
             result['addresses'].append(dict(id=a['address_id'], userId=uid, label='Address', name=a['recipient_name'], phone=a['phone'],
-                line1=a['address_line'], line2='', city=a['city'], postcode=a['postcode'], state=a['state'], isDefault=a['is_default']))
+                fullAddress=a['full_address'], isDefault=a['is_default']))
     result['wishlist'] = [dict(userId=uid, productId=w['product_id'], note=w['note'] or '') for w in wishes]
     result['notices'] = [dict(id=n['notification_id'], recipientId=uid, title='SecondLife', body=n['message'], at=ms(n['created_at']), read=bool(n['read_at']))
                          for n in raw['notifications'] if n['recipient_id'] == uid]
     delivery_orders = {d['delivery_id']: oid for oid, d in deliveries.items()}
-    result['events'] = [dict(id=e['event_id'], orderId=delivery_orders[e['delivery_id']], type=e['event_type'], at=ms(e['event_time']), source=e['source'])
+    result['events'] = [dict(id=e['event_id'], orderId=delivery_orders[e['delivery_id']], type=e['event_type'], at=ms(e['event_time']), source={'SHIPPED':'SELLER','CANCELLED':'SELLER','IN_TRANSIT':'SYSTEM','DELIVERED':'BUYER','RECEIPT_CONFIRMED':'BUYER'}[e['event_type']])
                         for e in raw['trackingevents'] if e['delivery_id'] in delivery_orders]
     settings = {s['setting_key']: float(s['setting_value']) for s in raw['platformsettings']}
     result['settings'] = dict(paymentMinutes=settings['payment_timeout_seconds']/60, offerHours=settings['offer_expiration_seconds']/3600,

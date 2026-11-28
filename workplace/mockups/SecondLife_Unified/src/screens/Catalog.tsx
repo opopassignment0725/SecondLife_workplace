@@ -318,7 +318,7 @@ export function ProductDetail({ id }: { id: string }) {
                   {sl.city}
                 </p>
               </div>
-              <Chip tone="green">Trusted seller</Chip>
+              {sl.trusted && <Chip tone="green">Trusted seller</Chip>}
             </div>
             <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
               {[
@@ -428,7 +428,7 @@ function WishRow({ pid, note }: { pid: string; note: string }) {
             <label htmlFor={"n" + pid} className="mb-1 block text-sm font-medium">
               Your note
             </label>
-            <textarea
+            <textarea maxLength={120}
               id={"n" + pid}
               rows={2}
               value={v}

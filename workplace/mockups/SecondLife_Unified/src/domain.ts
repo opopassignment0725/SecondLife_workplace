@@ -259,7 +259,7 @@ export function checkout(
       subtotal: total,
       shipping: 0,
       total,
-      address: `${a.name}, ${a.phone}, ${a.line1}, ${a.line2}, ${a.postcode} ${a.city}, ${a.state}, Malaysia`,
+      address: `${a.name}, ${a.phone}, ${a.fullAddress}`,
       createdAt: now,
       payDeadline: now + s.settings.paymentMinutes * 60000,
       status: "AWAITING_PAYMENT",

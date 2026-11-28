@@ -45,7 +45,7 @@ class BackendWorkflowTests(unittest.TestCase):
         ddl, _ = generate()
         self.assertEqual(ddl, (BACKEND.parent/'supabase/scripts/001_schema.sql').read_text(encoding='utf-8'))
         self.assertEqual(ddl.count('CREATE TABLE '), 19)
-        self.assertEqual(ddl.count('ON DELETE RESTRICT'), 30)
+        self.assertEqual(ddl.count('ON DELETE RESTRICT'), 29)
 
     def test_schema_drift_stops_generation(self):
         schema = physical()
@@ -67,7 +67,7 @@ class BackendWorkflowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'domain'): validate_data(data)
 
     def test_cross_record_business_failures(self):
-        for table, field, value in [('Orders','address_id','ADD1002'), ('Products','reserved_qty','999'),
+        for table, field, value in [('Orders','buyer_id','UID1005'), ('Products','reserved_qty','999'),
                                     ('Payments','amount','1.00'), ('Reviews','reviewer_id','UID1005'),
                                     ('ReportsDisputes','product_id','PROD1001')]:
             with self.subTest(table=table, field=field):

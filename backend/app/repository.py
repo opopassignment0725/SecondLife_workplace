@@ -11,7 +11,7 @@ PREFIX = {'users': 'UID', 'addresses': 'ADD', 'categories': 'CAT', 'productmodel
           'offers': 'OFR', 'orders': 'ORD', 'orderitems': 'OIT', 'payments': 'PAY',
           'deliveries': 'DLV', 'trackingevents': 'EVT', 'reviews': 'REV',
           'reportsdisputes': 'CAS', 'notifications': 'NTF'}
-PK = dict(zip(TABLES, 'user_id address_id category_id model_id product_id wishlist_id cart_id cart_item_id offer_id order_id order_item_id order_item_id payment_id delivery_id event_id review_id case_id notification_id setting_key'.split()))
+PK = dict(zip(TABLES, 'user_id address_id category_id model_id product_id wishlist_id cart_id cart_item_id offer_id order_id order_item_id offer_id payment_id delivery_id event_id review_id case_id notification_id setting_key'.split()))
 LOCK_KEY = 219419
 
 
@@ -24,7 +24,7 @@ def require(ok, message, status=400):
         fail(message, status)
 
 
-def string(value, maximum=255, optional=False):
+def string(value, maximum=120, optional=False):
     require(isinstance(value, str), 'Expected text')
     value = value.strip()
     require((optional or bool(value)) and len(value) <= maximum, f'Text must be 1-{maximum} characters')
@@ -58,7 +58,13 @@ class Repository:
         with self.guard:
             if not self.metadata.tables:
                 self.metadata.reflect(bind=connection, only=TABLES)
-        return {name: self.metadata.tables['public.' + name] for name in TABLES}
+        tables = {name: self.metadata.tables['public.' + name] for name in TABLES}
+        require(sum(len(t.c) for t in tables.values()) == 127
+                and 'password_encoded' in tables['users'].c
+                and 'full_address' in tables['addresses'].c
+                and 'shipping_address_snapshot' in tables['orders'].c,
+                'Database schema requires the 127-field migration; restart the API after migration.', 503)
+        return tables
 
 
 class Unit:
@@ -109,11 +115,11 @@ class Unit:
     def notify(self, recipient, key, message):
         if not self.rows('notifications', recipient_id=recipient, event_key=key):
             self.add('notifications', recipient_id=recipient, event_key=key,
-                     message=message[:255], created_at=utcnow(), read_at=None)
+                     message=string(message,120), created_at=utcnow(), read_at=None)
 
     def stock(self, product, **changes):
         p = dict(product, **changes)
         p['product_status'] = ('UNAVAILABLE' if not p['listing_enabled'] else 'SOLD' if p['on_hand_qty'] == 0
                                else 'AVAILABLE' if p['on_hand_qty'] > p['reserved_qty'] else 'RESERVED')
-        self.put('products', p['product_id'], **{k: p[k] for k in [*changes, 'product_status']})
+        self.put('products', p['product_id'], **changes)
         return p

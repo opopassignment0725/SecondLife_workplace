@@ -92,8 +92,8 @@ function useImpl() {
     products:data.products.map(p=>({...p,stock:p.enabled?p.stock-p.reserved:0})).filter(p=>p.enabled && data.accounts.find(a=>a.id===p.sellerId)?.status==="ACTIVE"),
     product,
     seller:(id:string)=>{
-      const a=data.accounts.find(a=>a.id===id) as (E.Account & {rating?:number;reviewCount?:number;sales?:number;since?:number})|undefined;
-      return {id,name:a?.name??"Seller",city:"Malaysia",rating:a?.rating??0,reviews:a?.reviewCount??0,sales:a?.sales??0,positive:0,response:"Not available",since:a?.since??2026};
+      const a=data.accounts.find(a=>a.id===id) as (E.Account & {rating?:number;reviewCount?:number;sales?:number;since?:number;trusted?:boolean})|undefined;
+      return {id,name:a?.name??"Seller",city:"Malaysia",rating:a?.rating??0,reviews:a?.reviewCount??0,sales:a?.sales??0,positive:0,response:"Not available",since:a?.since??2026,trusted:a?.trusted??false};
     },
     addresses:data.addresses,notices:data.notices,wishlist:data.wishlist,cart,offers:data.offers,orders,
     reviews:data.reviews.filter(r=>r.reviewerId===actor&&!r.removed),cases:data.cases,

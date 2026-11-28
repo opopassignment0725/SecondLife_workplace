@@ -351,7 +351,7 @@ function ListingForm({ listing, onClose }: { listing: Listing | null; onClose: (
         </Field>
         <Field label="Appearance and description">
           {(p) => (
-            <textarea
+            <textarea maxLength={120}
               {...p}
               className={p.className + " py-2"}
               value={f.desc}
@@ -823,7 +823,7 @@ export function ManagedCases() {
               <>
                 <Field label="Resolution note">
                   {(p) => (
-                    <textarea
+                    <textarea maxLength={120}
                       {...p}
                       className={p.className + " py-2"}
                       value={note}
@@ -840,12 +840,14 @@ export function ManagedCases() {
                   onChange={(e) => setRefund(e.target.value)}
                 />
                 <Button
+                  disabled={Array.from(JSON.stringify({note:note.trim(),refund_amount:Number(refund || 0).toFixed(2)})).length > 120}
                   onClick={async () => {
                     if (await s.resolve(c.id, note, Number(refund))) setChosen(undefined);
                   }}
                 >
                   Resolve case
                 </Button>
+                {Array.from(JSON.stringify({note:note.trim(),refund_amount:Number(refund || 0).toFixed(2)})).length > 120 && <p className="text-sm text-red-700">Shorten the decision note before saving.</p>}
                 <p className="text-xs text-slate-500">
                   Refund authorisation and simulated payment processing are separate steps. Process
                   an approved refund in Orders & payments.

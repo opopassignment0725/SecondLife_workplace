@@ -7,21 +7,17 @@ SET LOCAL search_path TO public;
 CREATE TABLE Users (
     user_id varchar(8) NOT NULL,
     name varchar(120) NOT NULL,
-    email varchar(255) NOT NULL,
-    password_hash varchar(255) NOT NULL,
+    email varchar(120) NOT NULL,
+    password_encoded varchar(36) NOT NULL,
     role varchar(20) NOT NULL,
     account_status varchar(50) DEFAULT 'ACTIVE' NOT NULL,
     created_at timestamp NOT NULL,
-    reputation_score decimal(3,2),
-    review_count integer DEFAULT 0 NOT NULL,
-    is_trusted_seller boolean DEFAULT false NOT NULL,
     CONSTRAINT pk_users PRIMARY KEY (user_id),
     CONSTRAINT uq_users_1 UNIQUE (email),
     CONSTRAINT chk_users_id_format CHECK (user_id ~ '^UID[0-9]{4}$'),
     CONSTRAINT chk_users_1 CHECK (role IN ('BUYER', 'SELLER', 'ADMIN')),
     CONSTRAINT chk_users_2 CHECK (account_status IN ('ACTIVE', 'SUSPENDED', 'DEACTIVATED')),
-    CONSTRAINT chk_users_3 CHECK (review_count >= 0),
-    CONSTRAINT chk_users_4 CHECK (reputation_score IS NULL OR reputation_score BETWEEN 1 AND 5)
+    CONSTRAINT chk_users_password_encoded CHECK (password_encoded ~ '^[a-zA-Z0-9$#]{24,36}$' AND length(password_encoded) % 3 = 0)
 );
 
 CREATE TABLE Addresses (
@@ -29,11 +25,7 @@ CREATE TABLE Addresses (
     user_id varchar(8) NOT NULL REFERENCES Users(user_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     recipient_name varchar(120) NOT NULL,
     phone varchar(30) NOT NULL,
-    address_line varchar(255) NOT NULL,
-    city varchar(100) NOT NULL,
-    postcode varchar(20) NOT NULL,
-    state varchar(100) NOT NULL,
-    country varchar(100) NOT NULL,
+    full_address varchar(120) NOT NULL,
     is_default boolean DEFAULT false NOT NULL,
     CONSTRAINT pk_addresses PRIMARY KEY (address_id),
     CONSTRAINT chk_addresses_id_format CHECK (address_id ~ '^ADD[0-9]{4}$')
@@ -50,10 +42,9 @@ CREATE TABLE Categories (
 CREATE TABLE ProductModels (
     model_id varchar(8) NOT NULL,
     category_id varchar(8) NOT NULL REFERENCES Categories(category_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
-    model_name varchar(150) NOT NULL,
+    model_name varchar(120) NOT NULL,
     brand varchar(100),
-    item_type varchar(100) NOT NULL,
-    model_description text,
+    model_description varchar(120),
     created_at timestamp NOT NULL,
     CONSTRAINT pk_productmodels PRIMARY KEY (model_id),
     CONSTRAINT chk_productmodels_id_format CHECK (model_id ~ '^MOD[0-9]{4}$')
@@ -65,26 +56,23 @@ CREATE TABLE Products (
     seller_id varchar(8) NOT NULL REFERENCES Users(user_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     price decimal(10,2) NOT NULL,
     condition varchar(50) NOT NULL,
-    appearance_note text,
+    appearance_note varchar(120),
     minimum_offer_price decimal(10,2) NOT NULL,
     on_hand_qty integer NOT NULL,
     reserved_qty integer DEFAULT 0 NOT NULL,
     listing_enabled boolean DEFAULT true NOT NULL,
-    product_status varchar(50) NOT NULL,
     created_at timestamp NOT NULL,
     CONSTRAINT pk_products PRIMARY KEY (product_id),
     CONSTRAINT chk_products_id_format CHECK (product_id ~ '^PROD[0-9]{4}$'),
-    CONSTRAINT chk_products_1 CHECK (product_status IN ('AVAILABLE', 'RESERVED', 'SOLD', 'UNAVAILABLE')),
     CONSTRAINT chk_products_2 CHECK (price > 0 AND minimum_offer_price >= 0 AND minimum_offer_price <= price),
-    CONSTRAINT chk_products_3 CHECK (on_hand_qty >= 0 AND reserved_qty >= 0 AND reserved_qty <= on_hand_qty),
-    CONSTRAINT chk_products_4 CHECK (product_status = CASE WHEN NOT listing_enabled THEN 'UNAVAILABLE' WHEN on_hand_qty = 0 THEN 'SOLD' WHEN on_hand_qty > reserved_qty THEN 'AVAILABLE' ELSE 'RESERVED' END)
+    CONSTRAINT chk_products_3 CHECK (on_hand_qty >= 0 AND reserved_qty >= 0 AND reserved_qty <= on_hand_qty)
 );
 
 CREATE TABLE Wishlist (
     wishlist_id varchar(8) NOT NULL,
     user_id varchar(8) NOT NULL REFERENCES Users(user_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     product_id varchar(8) NOT NULL REFERENCES Products(product_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
-    note text,
+    note varchar(120),
     created_at timestamp NOT NULL,
     CONSTRAINT pk_wishlist PRIMARY KEY (wishlist_id),
     CONSTRAINT uq_wishlist_1 UNIQUE (user_id, product_id),
@@ -134,18 +122,13 @@ CREATE TABLE Orders (
     order_id varchar(8) NOT NULL,
     buyer_id varchar(8) NOT NULL REFERENCES Users(user_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     seller_id varchar(8) NOT NULL REFERENCES Users(user_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
-    address_id varchar(8) NOT NULL REFERENCES Addresses(address_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     order_status varchar(50) DEFAULT 'PENDING' NOT NULL,
     created_at timestamp NOT NULL,
     expires_at timestamp NOT NULL,
-    cancellation_reason text,
+    cancellation_reason varchar(120),
     recipient_name_snapshot varchar(120) NOT NULL,
     phone_snapshot varchar(100) NOT NULL,
-    address_line_snapshot varchar(255) NOT NULL,
-    city_snapshot varchar(100) NOT NULL,
-    postcode_snapshot varchar(20) NOT NULL,
-    state_snapshot varchar(100) NOT NULL,
-    country_snapshot varchar(100) NOT NULL,
+    shipping_address_snapshot varchar(120) NOT NULL,
     CONSTRAINT pk_orders PRIMARY KEY (order_id),
     CONSTRAINT chk_orders_id_format CHECK (order_id ~ '^ORD[0-9]{4}$'),
     CONSTRAINT chk_orders_1 CHECK (order_status IN ('PENDING', 'PAID', 'COMPLETED', 'CANCELLED')),
@@ -160,11 +143,12 @@ CREATE TABLE OrderItems (
     product_id varchar(8) NOT NULL REFERENCES Products(product_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     quantity integer NOT NULL,
     unit_price_snapshot decimal(10,2) NOT NULL,
-    product_title_snapshot varchar(200) NOT NULL,
+    product_title_snapshot varchar(120) NOT NULL,
     product_condition_snapshot varchar(50) NOT NULL,
     source_cart_line_revision varchar(8) NOT NULL,
     CONSTRAINT pk_orderitems PRIMARY KEY (order_item_id),
-    CONSTRAINT uq_orderitems_1 UNIQUE (order_id, product_id),
+    CONSTRAINT uq_orderitems_1 UNIQUE (source_cart_line_revision),
+    CONSTRAINT uq_orderitems_2 UNIQUE (order_id, product_id),
     CONSTRAINT chk_orderitems_id_format CHECK (order_item_id ~ '^OIT[0-9]{4}$'),
     CONSTRAINT chk_orderitems_revision_format CHECK (source_cart_line_revision ~ '^CLR[0-9]{4}$'),
     CONSTRAINT chk_orderitems_1 CHECK (quantity > 0 AND unit_price_snapshot > 0)
@@ -173,8 +157,7 @@ CREATE TABLE OrderItems (
 CREATE TABLE OfferRedemptions (
     order_item_id varchar(8) NOT NULL REFERENCES OrderItems(order_item_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     offer_id varchar(8) NOT NULL REFERENCES Offers(offer_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
-    CONSTRAINT pk_offerredemptions PRIMARY KEY (order_item_id, offer_id),
-    CONSTRAINT uq_offerredemptions_1 UNIQUE (offer_id)
+    CONSTRAINT pk_offerredemptions PRIMARY KEY (offer_id)
 );
 
 CREATE TABLE Payments (
@@ -184,19 +167,17 @@ CREATE TABLE Payments (
     payment_method varchar(50) NOT NULL,
     payment_status varchar(50) DEFAULT 'PENDING' NOT NULL,
     paid_at timestamp,
-    refund_status varchar(50) DEFAULT 'NONE' NOT NULL,
     refund_amount decimal(10,2) DEFAULT 0 NOT NULL,
-    refund_reason text,
+    refund_reason varchar(120),
     refunded_at timestamp,
     transaction_ref varchar(100),
     CONSTRAINT pk_payments PRIMARY KEY (payment_id),
     CONSTRAINT uq_payments_1 UNIQUE (order_id),
     CONSTRAINT chk_payments_id_format CHECK (payment_id ~ '^PAY[0-9]{4}$'),
     CONSTRAINT chk_payments_1 CHECK (payment_status IN ('PENDING', 'SUCCESS', 'FAILED', 'REFUNDED')),
-    CONSTRAINT chk_payments_2 CHECK (refund_status IN ('NONE', 'REFUNDED')),
     CONSTRAINT chk_payments_3 CHECK (amount > 0 AND refund_amount >= 0 AND refund_amount <= amount),
     CONSTRAINT chk_payments_4 CHECK (payment_status NOT IN ('SUCCESS','REFUNDED') OR paid_at IS NOT NULL),
-    CONSTRAINT chk_payments_5 CHECK ((refund_status = 'NONE' AND refund_amount = 0 AND refunded_at IS NULL AND payment_status <> 'REFUNDED') OR (refund_status = 'REFUNDED' AND refund_amount > 0 AND refunded_at IS NOT NULL AND refund_reason IS NOT NULL AND payment_status = 'REFUNDED'))
+    CONSTRAINT chk_payments_refund CHECK ((payment_status <> 'REFUNDED' AND refund_amount = 0 AND refunded_at IS NULL) OR (payment_status = 'REFUNDED' AND refund_amount > 0 AND refunded_at IS NOT NULL AND refund_reason IS NOT NULL))
 );
 
 CREATE TABLE Deliveries (
@@ -205,22 +186,14 @@ CREATE TABLE Deliveries (
     courier_name varchar(100) NOT NULL,
     tracking_number varchar(100) NOT NULL,
     delivery_status varchar(50) DEFAULT 'PENDING' NOT NULL,
-    shipped_at timestamp,
-    delivered_at timestamp,
     next_auto_advance_at timestamp,
-    in_transit_at timestamp,
     receipt_confirmed_at timestamp,
     CONSTRAINT pk_deliveries PRIMARY KEY (delivery_id),
     CONSTRAINT uq_deliveries_1 UNIQUE (order_id),
     CONSTRAINT chk_deliveries_id_format CHECK (delivery_id ~ '^DLV[0-9]{4}$'),
     CONSTRAINT chk_deliveries_1 CHECK (delivery_status IN ('PENDING', 'SHIPPED', 'IN_TRANSIT', 'DELIVERED', 'CANCELLED')),
-    CONSTRAINT chk_deliveries_2 CHECK (delivery_status NOT IN ('SHIPPED','IN_TRANSIT','DELIVERED') OR (shipped_at IS NOT NULL AND next_auto_advance_at IS NOT NULL)),
-    CONSTRAINT chk_deliveries_3 CHECK (delivery_status NOT IN ('IN_TRANSIT','DELIVERED') OR in_transit_at IS NOT NULL),
-    CONSTRAINT chk_deliveries_4 CHECK (delivery_status <> 'DELIVERED' OR delivered_at IS NOT NULL),
-    CONSTRAINT chk_deliveries_5 CHECK (next_auto_advance_at IS NULL OR (shipped_at IS NOT NULL AND next_auto_advance_at >= shipped_at)),
-    CONSTRAINT chk_deliveries_6 CHECK (in_transit_at IS NULL OR (next_auto_advance_at IS NOT NULL AND in_transit_at >= next_auto_advance_at)),
-    CONSTRAINT chk_deliveries_7 CHECK (delivered_at IS NULL OR (in_transit_at IS NOT NULL AND delivered_at >= in_transit_at)),
-    CONSTRAINT chk_deliveries_8 CHECK (receipt_confirmed_at IS NULL OR (delivery_status = 'DELIVERED' AND delivered_at IS NOT NULL AND receipt_confirmed_at >= delivered_at))
+    CONSTRAINT chk_deliveries_deadline CHECK (delivery_status NOT IN ('SHIPPED','IN_TRANSIT','DELIVERED') OR next_auto_advance_at IS NOT NULL),
+    CONSTRAINT chk_deliveries_receipt CHECK (receipt_confirmed_at IS NULL OR delivery_status = 'DELIVERED')
 );
 
 CREATE TABLE TrackingEvents (
@@ -228,14 +201,11 @@ CREATE TABLE TrackingEvents (
     delivery_id varchar(8) NOT NULL REFERENCES Deliveries(delivery_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     event_type varchar(50) NOT NULL,
     event_time timestamp NOT NULL,
-    source varchar(50) NOT NULL,
-    remarks varchar(255),
+    remarks varchar(120),
     CONSTRAINT pk_trackingevents PRIMARY KEY (event_id),
     CONSTRAINT uq_trackingevents_1 UNIQUE (delivery_id, event_type),
     CONSTRAINT chk_trackingevents_id_format CHECK (event_id ~ '^EVT[0-9]{4}$'),
-    CONSTRAINT chk_trackingevents_1 CHECK (event_type IN ('SHIPPED', 'IN_TRANSIT', 'DELIVERED', 'RECEIPT_CONFIRMED', 'CANCELLED')),
-    CONSTRAINT chk_trackingevents_2 CHECK (source IN ('SELLER', 'SYSTEM', 'BUYER')),
-    CONSTRAINT chk_trackingevents_3 CHECK ((event_type = 'SHIPPED' AND source = 'SELLER') OR (event_type = 'IN_TRANSIT' AND source = 'SYSTEM') OR (event_type IN ('DELIVERED','RECEIPT_CONFIRMED') AND source = 'BUYER') OR (event_type = 'CANCELLED' AND source = 'SELLER'))
+    CONSTRAINT chk_trackingevents_1 CHECK (event_type IN ('SHIPPED', 'IN_TRANSIT', 'DELIVERED', 'RECEIPT_CONFIRMED', 'CANCELLED'))
 );
 
 CREATE TABLE Reviews (
@@ -243,11 +213,11 @@ CREATE TABLE Reviews (
     order_id varchar(8) NOT NULL REFERENCES Orders(order_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     reviewer_id varchar(8) NOT NULL REFERENCES Users(user_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     rating integer NOT NULL,
-    comment text,
+    comment varchar(120),
     created_at timestamp NOT NULL,
     removed_at timestamp,
     CONSTRAINT pk_reviews PRIMARY KEY (review_id),
-    CONSTRAINT uq_reviews_1 UNIQUE (order_id, reviewer_id),
+    CONSTRAINT uq_reviews_1 UNIQUE (order_id),
     CONSTRAINT chk_reviews_id_format CHECK (review_id ~ '^REV[0-9]{4}$'),
     CONSTRAINT chk_reviews_1 CHECK (rating BETWEEN 1 AND 5)
 );
@@ -259,11 +229,11 @@ CREATE TABLE ReportsDisputes (
     reported_user_id varchar(8) REFERENCES Users(user_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     product_id varchar(8) REFERENCES Products(product_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     case_type varchar(50) NOT NULL,
-    description text NOT NULL,
+    description varchar(120) NOT NULL,
     case_status varchar(50) DEFAULT 'OPEN' NOT NULL,
     resolved_by varchar(8) REFERENCES Users(user_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
-    resolution_note text,
-    evidence_url varchar(255),
+    resolution_note varchar(120),
+    evidence_url varchar(120),
     created_at timestamp NOT NULL,
     resolved_at timestamp,
     CONSTRAINT pk_reportsdisputes PRIMARY KEY (case_id),
@@ -278,7 +248,7 @@ CREATE TABLE Notifications (
     notification_id varchar(8) NOT NULL,
     recipient_id varchar(8) NOT NULL REFERENCES Users(user_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     event_key varchar(100) NOT NULL,
-    message varchar(255) NOT NULL,
+    message varchar(120) NOT NULL,
     created_at timestamp NOT NULL,
     read_at timestamp,
     CONSTRAINT pk_notifications PRIMARY KEY (notification_id),
@@ -288,9 +258,9 @@ CREATE TABLE Notifications (
 
 CREATE TABLE PlatformSettings (
     setting_key varchar(100) NOT NULL,
-    setting_value varchar(255) NOT NULL,
+    setting_value varchar(120) NOT NULL,
     value_type varchar(50) NOT NULL,
-    description varchar(255) NOT NULL,
+    description varchar(120) NOT NULL,
     updated_by varchar(8) NOT NULL REFERENCES Users(user_id) ON DELETE RESTRICT ON UPDATE NO ACTION,
     updated_at timestamp NOT NULL,
     CONSTRAINT pk_platformsettings PRIMARY KEY (setting_key),

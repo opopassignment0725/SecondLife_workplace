@@ -27,8 +27,8 @@ export function Auth() {
       if (!f.pw) er.pw = "Enter your password.";
     } else {
       if (f.name.trim().length < 2) er.name = "Enter your full name.";
-      if (f.pw.length < 8 || !/\d/.test(f.pw))
-        er.pw = "Use at least 8 characters including a number.";
+      if (!/^[a-zA-Z0-9!@#$%^&*()?]{8,12}$/.test(f.pw))
+        er.pw = "Use 8-12 characters: letters, digits or !@#$%^&*()?";
       if (f.pw2 !== f.pw) er.pw2 = "Passwords do not match.";
       if (!f.terms) er.terms = "Please accept the terms to continue.";
     }
@@ -125,6 +125,7 @@ export function Auth() {
           <TextInput
             label="Password"
             type="password"
+            maxLength={12}
             autoComplete={tab === "login" ? "current-password" : "new-password"}
             value={f.pw}
             onChange={(e) => set("pw", e.target.value)}
@@ -134,6 +135,7 @@ export function Auth() {
             <TextInput
               label="Confirm password"
               type="password"
+            maxLength={12}
               autoComplete="new-password"
               value={f.pw2}
               onChange={(e) => set("pw2", e.target.value)}

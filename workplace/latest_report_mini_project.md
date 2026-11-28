@@ -519,7 +519,7 @@ Result and records. D7 retains the delivery and append-only TrackingEvents; D9 s
 
 ## **2.2.3 UML Class Diagram**
 
-The final UML class diagram contains 19 persistent classes and 146 attributes, matching the names and logical types in `latest_Data_Dictionary.md`. The approved editable sources are [UML Class.drawio](<diagrams/drawio/UML Class.drawio>) and [UML Class.drawio.xml](<diagrams/drawio/UML Class.drawio.xml>).
+The final UML class diagram contains 19 persistent classes and 127 attributes, matching the names and logical types in `latest_Data_Dictionary.md`. The approved editable sources are [UML Class.drawio](<diagrams/drawio/UML Class.drawio>) and [UML Class.drawio.xml](<diagrams/drawio/UML Class.drawio.xml>).
 
 ![UML Class Diagram](<diagrams/images/UML Class Diagram.jpg>)
 
@@ -527,7 +527,7 @@ Users represents accounts and participates in separate buyer, seller, reviewer a
 
 Text identifiers follow the dictionary-specific prefix and exactly four digits; varchar(8) is a maximum capacity, not a requirement to pad seven-character identifiers. CLR revisions are historical version tokens, not foreign keys. Text, Integer, Decimal, Boolean and Date / Time in the UML map to the PostgreSQL types and sizes in the dictionary and DBML.
 
-**Constraint interpretation.** The supplied diagram shows Offers to OfferRedemptions as 0..*, but the final dictionary explicitly marks OfferRedemptions.offer_id unique. The executable database therefore permits 0..1 redemption per offer. The diagram's note that single-use limits are unspecified is superseded by this dictionary constraint. The composite primary key remains (order_item_id, offer_id); the dictionary does not declare order_item_id individually unique. The business rule of at most one accepted offer per purchased line remains an application invariant. The original approved diagram assets are retained without alteration.
+**Constraint interpretation.** OfferRedemptions.offer_id is the sole PK and an FK, so each offer has at most one redemption. At most one eligible offer per purchased line remains an application invariant. Reviews.order_id is unique; only the completed order buyer may create, modify or restore its single review. The editable UML and physical ERD sources reflect these constraints. Previously exported JPG diagrams must be re-exported from the updated sources before report submission.
 
 Orders to OrderItems is 1..* in the business model; a foreign key alone cannot enforce the existence of a child, so checkout must create at least one item transactionally. Optional case-subject links remain conditional on case_type. Services coordinate these rules without adding database tables.
 
@@ -535,7 +535,7 @@ Orders to OrderItems is 1..* in the business model; a foreign key alone cannot e
 
 ## **2.3.1 Entity Relationship Diagram (ERD)**
 
-[Current physical ERD source](diagrams/mermaid/SecondLife_ERD.mmd) — 19 tables, 146 fields and 30 foreign keys.
+[Current physical ERD source](diagrams/mermaid/SecondLife_ERD.mmd) — 19 tables, 127 fields and 29 foreign keys.
 
 SecondLife uses a relational PostgreSQL database containing 19 tables, represented in an Entity-Relationship Diagram. The schema integrates account management, product discovery, negotiation, purchasing, fulfilment, feedback, administration, and system configuration.
 
@@ -547,73 +547,166 @@ Payments and Deliveries reference their associated orders. A delivery can have m
 
 PlatformSettings is the nineteenth table. It stores configuration values used by administration and backend services, including payment timeouts, offer expiration settings, and delivery cooldown timers. Its updated\_by foreign key identifies the administrator responsible for the latest recorded update.
 
-## **2.3.2 3rd Normal Form (3NF)**
-
-The relational design applies Third Normal Form principles to reduce unnecessary duplication and update anomalies. Shared catalogue attributes are stored in ProductModels, reusable addresses are stored in Addresses, and order items are separated from their order headers. Non-key attributes describe the entity identified by the relevant key.
-
-CartItems uses the surrogate primary key cart\_item\_id; it does not use a composite primary key. The buyer–product uniqueness rule for Wishlist is enforced separately from its surrogate identifier. OfferRedemptions uses the composite primary key (order\_item\_id, offer\_id) to identify each association, with a declared unique constraint on offer_id to prevent repeated redemption; one offer per purchased line is validated by the application.
-
-Historical snapshots are intentionally preserved as transaction facts. Orders stores separate recipient, phone, address-line, city, postcode, state, and country snapshot fields. These fields preserve the shipping details accepted at checkout even if the reusable address changes later. OrderItems.unit\_price\_snapshot preserves the agreed purchase price, and source\_cart\_line\_revision records the cart revision used during validation.
-
-Cached reputation values in Users and any persisted product-status representation are controlled derived data. They must remain synchronised with their authoritative review, inventory, and listing information rather than being treated as independently editable facts.
-
-ACID transactions protect operations that span multiple records. Checkout coordinates order creation, item snapshots, offer redemption records, and inventory reservations. Successful simulated payment coordinates settlement, order state, physical stock deduction, and reservation clearance. Expiration coordinates unpaid-order cancellation and inventory release.
-
-State machine validations supplement database constraints by checking the authorised actor and permitted predecessor state. Delivery progression and tracking-event insertion occur consistently, while repeated requests must not duplicate stock changes, milestones, or completion actions.
+## 2.3.2 3rd Normal Form (3NF)
 
 **1NF**
 
-OrderItems (**orderId**, **productId**, orderStatus, orderCreatedAt, orderExpiresAt, buyerId, buyerName, buyerEmail, sellerId, sellerName, addressId, recipientName, phone, addressLine, city, postcode, state, country, paymentId, paymentStatus, amount, deliveryId, deliveryStatus, trackingNumber, modelId, modelName, brand, categoryId, categoryName, productPrice, onHandQty, quantity, unitPrice) 
+**Users_1NF**(<u>user_id</u>, name, email, password_encoded, role, account_status, created_at)
+
+**Addresses_1NF**(<u>address_id</u>, user_id\*, recipient_name, phone, full_address, is_default)
+
+**Categories_1NF**(<u>category_id</u>, category_name)
+
+**ProductModels_1NF**(<u>model_id</u>, category_id\*, model_name, brand, model_description, created_at, category_name)
+
+**ProductCatalogue_1NF**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, product_created_at, category_id\*, model_name, brand, model_description, model_created_at, category_name)
+
+**Wishlist_1NF**(<u>wishlist_id</u>, user_id\*, product_id\*, note, created_at)
+
+**Cart_1NF**(<u>cart_id</u>, user_id\*)
+
+**CartItems_1NF**(<u>cart_item_id</u>, cart_id\*, product_id\*, quantity, item_status, line_revision)
+
+**Offers_1NF**(<u>offer_id</u>, product_id\*, buyer_id\*, offer_price, offer_status, created_at, expires_at, decided_at)
+
+**OrderTransactions_1NF**(<u>order_id</u>, <u>product_id</u>\*, order_item_id, buyer_id\*, order_seller_id\*, order_status, created_at, expires_at, cancellation_reason, recipient_name_snapshot, phone_snapshot, shipping_address_snapshot, quantity, unit_price_snapshot, product_title_snapshot, product_condition_snapshot, source_cart_line_revision)
+
+**OfferRedemptions_1NF**(order_item_id\*, <u>offer_id</u>\*)
+
+**Payments_1NF**(<u>payment_id</u>, order_id, amount, payment_method, payment_status, paid_at, refund_amount, refund_reason, refunded_at, transaction_ref)
+
+**Deliveries_1NF**(<u>delivery_id</u>, order_id, courier_name, tracking_number, delivery_status, next_auto_advance_at, receipt_confirmed_at)
+
+**TrackingEvents_1NF**(<u>event_id</u>, delivery_id\*, event_type, event_time, remarks)
+
+**Reviews_1NF**(<u>review_id</u>, order_id, reviewer_id\*, rating, comment, created_at, removed_at)
+
+**ReportsDisputes_1NF**(<u>case_id</u>, order_id, reporter_id\*, reported_user_id\*, product_id\*, case_type, description, case_status, resolved_by\*, resolution_note, evidence_url, created_at, resolved_at)
+
+**Notifications_1NF**(<u>notification_id</u>, recipient_id\*, event_key, message, created_at, read_at)
+
+**PlatformSettings_1NF**(<u>setting_key</u>, setting_value, value_type, description, updated_by\*, updated_at)
 
 **2NF**
 
-OrderItems (**orderId**\*, **productId**\*, quantity, unitPrice)
+**Users_2NF**(<u>user_id</u>, name, email, password_encoded, role, account_status, created_at)
 
-Orders (**orderId**, orderStatus, orderCreatedAt, orderExpiresAt, buyerId, buyerName, buyerEmail, sellerId, sellerName, addressId, recipientName, phone, addressLine, city, postcode, state, country, paymentId, paymentStatus, amount, deliveryId, deliveryStatus, trackingNumber)
+**Addresses_2NF**(<u>address_id</u>, user_id\*, recipient_name, phone, full_address, is_default)
 
-Products (**productId**, modelId, modelName, brand, categoryId, categoryName, productPrice, onHandQty)
+**Categories_2NF**(<u>category_id</u>, category_name)
+
+**ProductModels_2NF**(<u>model_id</u>, category_id\*, model_name, brand, model_description, created_at, category_name)
+
+**ProductCatalogue_2NF**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, product_created_at, category_id\*, model_name, brand, model_description, model_created_at, category_name)
+
+**Wishlist_2NF**(<u>wishlist_id</u>, user_id\*, product_id\*, note, created_at)
+
+**Cart_2NF**(<u>cart_id</u>, user_id\*)
+
+**CartItems_2NF**(<u>cart_item_id</u>, cart_id\*, product_id\*, quantity, item_status, line_revision)
+
+**Offers_2NF**(<u>offer_id</u>, product_id\*, buyer_id\*, offer_price, offer_status, created_at, expires_at, decided_at)
+
+**Orders_2NF**(<u>order_id</u>, buyer_id\*, seller_id\*, order_status, created_at, expires_at, cancellation_reason, recipient_name_snapshot, phone_snapshot, shipping_address_snapshot)
+
+**OrderItems_2NF**(<u>order_item_id</u>, order_id\*, product_id\*, quantity, unit_price_snapshot, product_title_snapshot, product_condition_snapshot, source_cart_line_revision)
+
+**OfferRedemptions_2NF**(order_item_id\*, <u>offer_id</u>\*)
+
+**Payments_2NF**(<u>payment_id</u>, order_id\*, amount, payment_method, payment_status, paid_at, refund_amount, refund_reason, refunded_at, transaction_ref)
+
+**Deliveries_2NF**(<u>delivery_id</u>, order_id\*, courier_name, tracking_number, delivery_status, next_auto_advance_at, receipt_confirmed_at)
+
+**TrackingEvents_2NF**(<u>event_id</u>, delivery_id\*, event_type, event_time, remarks)
+
+**Reviews_2NF**(<u>review_id</u>, order_id\*, reviewer_id\*, rating, comment, created_at, removed_at)
+
+**ReportsDisputes_2NF**(<u>case_id</u>, order_id\*, reporter_id\*, reported_user_id\*, product_id\*, case_type, description, case_status, resolved_by\*, resolution_note, evidence_url, created_at, resolved_at)
+
+**Notifications_2NF**(<u>notification_id</u>, recipient_id\*, event_key, message, created_at, read_at)
+
+**PlatformSettings_2NF**(<u>setting_key</u>, setting_value, value_type, description, updated_by\*, updated_at)
 
 **3NF**
 
-Users (**userId**, name, email, passwordHash, role, accountStatus, createdAt, reputationScore, reviewCount, isTrustedSeller) 
+**Users**(<u>user_id</u>, name, email, password_encoded, role, account_status, created_at)
 
-Addresses (**addressId**, userId\*, recipientName, phone, addressLine, city, postcode, state, country, isDefault) 
+**Addresses**(<u>address_id</u>, user_id\*, recipient_name, phone, full_address, is_default)
 
-Categories (**categoryId**, categoryName) 
+**Categories**(<u>category_id</u>, category_name)
 
-ProductModels (**modelId**, categoryId\*, modelName, brand, itemType, modelDescription, createdAt) 
+**ProductModels**(<u>model_id</u>, category_id\*, model_name, brand, model_description, created_at)
 
-Products (**productId**, modelId\*, sellerId\*, price, condition, appearanceNote, minimumOfferPrice, onHandQty, reservedQty, listingEnabled, productStatus, createdAt) 
+**Products**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, created_at)
 
-Wishlist (**wishlistId**, userId\*, productId\*, note, createdAt) 
+**Wishlist**(<u>wishlist_id</u>, user_id\*, product_id\*, note, created_at)
 
-Cart (**cartId**, userId\*) 
+**Cart**(<u>cart_id</u>, user_id\*)
 
-CartItems (**cartItemId**, cartId\*, productId\*, quantity, itemStatus, lineRevision) 
+**CartItems**(<u>cart_item_id</u>, cart_id\*, product_id\*, quantity, item_status, line_revision)
 
-Offers (**offerId**, productId\*, buyerId\*, offerPrice, offerStatus, createdAt, expiresAt, decidedAt) 
+**Offers**(<u>offer_id</u>, product_id\*, buyer_id\*, offer_price, offer_status, created_at, expires_at, decided_at)
 
-Orders (**orderId**, buyerId\*, sellerId\*, addressId\*, orderStatus, createdAt, expiresAt, cancellationReason, recipientNameSnapshot, phoneSnapshot, addressLineSnapshot, citySnapshot, postcodeSnapshot, stateSnapshot, countrySnapshot) 
+**Orders**(<u>order_id</u>, buyer_id\*, seller_id\*, order_status, created_at, expires_at, cancellation_reason, recipient_name_snapshot, phone_snapshot, shipping_address_snapshot)
 
-OrderItems (**orderItemId**, orderId\*, productId\*, quantity, unitPriceSnapshot, sourceCartLineRevision) 
+**OrderItems**(<u>order_item_id</u>, order_id\*, product_id\*, quantity, unit_price_snapshot, product_title_snapshot, product_condition_snapshot, source_cart_line_revision)
 
-OfferRedemptions (**orderItemId**\*, offerId\*) 
+**OfferRedemptions**(order_item_id\*, <u>offer_id</u>\*)
 
-Payments (**paymentId**, orderId\*, amount, paymentMethod, paymentStatus, paidAt, refundStatus, refundAmount, refundReason, refundedAt) 
+**Payments**(<u>payment_id</u>, order_id\*, amount, payment_method, payment_status, paid_at, refund_amount, refund_reason, refunded_at, transaction_ref)
 
-Deliveries (**deliveryId**, orderId\*, trackingNumber, courierName, deliveryStatus, shippedAt, nextAutoAdvanceAt, inTransitAt, deliveredAt, receiptConfirmedAt) 
+**Deliveries**(<u>delivery_id</u>, order_id\*, courier_name, tracking_number, delivery_status, next_auto_advance_at, receipt_confirmed_at)
 
-Reviews (**reviewId**, orderId\*, reviewerId\*, rating, comment, createdAt, removedAt) 
+**TrackingEvents**(<u>event_id</u>, delivery_id\*, event_type, event_time, remarks)
 
-ReportsDisputes (**caseId**, orderId\*, reporterId\*, reportedUserId\*, productId\*, caseType, description, caseStatus, resolvedBy\*, resolutionNote) 
+**Reviews**(<u>review_id</u>, order_id\*, reviewer_id\*, rating, comment, created_at, removed_at)
 
-Notifications (**notificationId**, recipientId\*, eventKey, message, createdAt, readAt) 
+**ReportsDisputes**(<u>case_id</u>, order_id\*, reporter_id\*, reported_user_id\*, product_id\*, case_type, description, case_status, resolved_by\*, resolution_note, evidence_url, created_at, resolved_at)
 
-TrackingEvents (**eventId**, deliveryId\*, eventType, eventTime, source) 
+**Notifications**(<u>notification_id</u>, recipient_id\*, event_key, message, created_at, read_at)
 
-PlatformSettings (**settingKey**, settingValue, valueType, description, updatedBy\*, updatedAt) 
+**PlatformSettings**(<u>setting_key</u>, setting_value, value_type, description, updated_by\*, updated_at)
+
+
+### Functional dependencies and constraints
+
+PKs are underlined; FK columns carry a literal trailing asterisk. UNIQUE constraints are stated in prose rather than using extra DBDL symbols.
+
+**1NF to 2NF.** OrderTransactions uses (order_id, product_id) as its composite business key. order_item_id and the unique source revision are alternative line identifiers. order_id determines buyer_id, order_seller_id, order_status, created_at, expires_at, cancellation_reason and the recipient/phone/address snapshots. These order-header facts depend on part of the composite key. Split them into Orders and keep line facts in OrderItems; rename order_seller_id to seller_id. The shared order_id is Orders' key, making this split lossless for the original line records. The surrogate identifier does not remove partial dependencies relative to the other candidate key.
+
+Before this split, order_id in Payments, Deliveries, Reviews and ReportsDisputes identifies an order group but cannot reference a unique Orders row; it is therefore not marked FK at 1NF. OfferRedemptions_1NF.order_item_id references the unique alternative identifier in OrderTransactions_1NF.
+
+**2NF to 3NF.** ProductCatalogue contains product_id → model_id → category_id, model_name, brand, model_description, model_created_at, and category_id → category_name. Keep listing facts in Products, model facts in ProductModels, and the category label in Categories. Remove category_name from ProductModels. product_created_at becomes Products.created_at; model_created_at identifies ProductModels.created_at. The joins on the master keys model_id and category_id are lossless for the stated dependencies.
+
+The independent model and category source relations preserve models without listings and categories without models. Overlapping projections use the same master tables, not additional tables. Other business relations remain explicitly present in every stage; they need not be artificially denormalized to demonstrate the order split.
+
+**Key and workflow rules.**
+
+- OrderItems has UNIQUE(order_id, product_id) and NOT NULL UNIQUE(source_cart_line_revision). Each source revision creates at most one order item. Duplicate submission returns the existing result. Editing a cart line creates a new revision; a cancelled checkout requires a fresh revision before creating a new order item.
+- Reviews.order_id is NOT NULL and UNIQUE. Only the order's buyer may review it: reviewer_id must equal Orders.buyer_id. Editing and restoring update the same row, including after soft removal; they never create a second review for that order. Completion is required before review submission.
+- OfferRedemptions.offer_id is the sole PK and an FK; order_item_id is an FK. A redeemed offer must match the order item's product and the order's buyer and must have been accepted before checkout.
+- Cart.user_id, Payments.order_id and Deliveries.order_id are unique. Users.email and Categories.category_name are unique.
+- Business uniqueness also applies to Wishlist(user_id, product_id), CartItems(cart_id, product_id), Notifications(recipient_id, event_key) and TrackingEvents(delivery_id, event_type). Required candidate keys are NOT NULL.
+- Category information is retrieved through the model's category_id; no separate item-type field is maintained.
+- Orders stores immutable shipping snapshots without an address_id. Checkout validates the selected address before copying its text.
+- ReportsDisputes selects exactly one subject: order_id for ORDER_DISPUTE, product_id for PRODUCT_REPORT, or reported_user_id for USER_REPORT. Other subject references are NULL.
+- PK, FK, UNIQUE and NOT NULL belong in database constraints. Buyer ownership, offer eligibility, retry handling, state transitions and cross-table checks require application/transaction enforcement.
+- The source revision is a candidate key of OrderItems and order_id is a candidate key of Reviews; their determination of other attributes does not violate 3NF. Orders no longer has the address-owner transitive dependency. OfferRedemptions uses the minimal offer_id PK.
+- Snapshots are purchase-time facts, not copies that should track current account or catalogue values. Address merging and text length limits are design choices, not normalization decompositions.
+- The password field retains the agreed reversible simulated-encoding scheme; it is not a cryptographic password hash.
+
+| Stage | Relations | Attribute occurrences |
+|---|---:|---:|
+| 1NF | 18 | 133 |
+| 2NF | 19 | 134 |
+| 3NF / Data Dictionary | 19 | 127 |
+
+Counts include repeated linking keys. These are documentation requirements; this revision does not migrate the physical database, diagrams or running application.
 
 ## **2.3.3 Data Dictionary**
+
+# Data Dictionary — 19 tables, 127 fields
+
 
 ### **Users**
 
@@ -621,16 +714,12 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | ----- | ----- | ----- | ----- | ----- | ----- |
 | user\_id | Text | UIDNNNN | 8 | Unique identifier for the user (PK). | UID1001 |
 | name | Text | \- | 120 | Account display name. | Jane |
-| email | Text | xxx@xxx.xxx | 255 | Trimmed, lowercased login email; unique. | jane@gmail.com |
-| password\_hash | Text | \- | 255 | Password hash only; never plaintext. | eco@user |
+| email | Text | xxx@xxx.xxx | 120 | Trimmed, lowercased login email; unique. | jane@gmail.com |
+| password\_encoded  | Text | 24-36 characters; length divisible by 3; a-z, A-Z, 0-9, \$, \#  | 36 | Simulated password encryption using reversible character substitution. Each input character is represented by one of three assigned three-character codes. | Q7\$x4An5ZQ7\$x4An5ZQ7\$x4A |
 | role | Text | \- | 20 | Access role: BUYER, SELLER, or ADMIN. | BUYER |
 | account\_status | Text | \- | 50 | Account lifecycle state. | ACTIVE |
 | created\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Account creation time, stored in UTC. | 2026-10-01 00:00:00 |
-| reputation\_score | Decimal | N.NN | 3,2 | Mean rating; NULL if no reviews. | NULL |
-| review\_count | Integer | \- | 10 | Count of active eligible reviews. | 0 |
-| is\_trusted\_seller | Boolean | TRUE / FALSE | 5 | Trusted-seller policy cache flag. | FALSE |
 
-### 
 
 ### **Addresses**
 
@@ -640,14 +729,9 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | user\_id\* | Text | UIDNNNN | 8 | References Users.user\_id (FK). | UID1001 |
 | recipient\_name | Text | \- | 120 | Recipient of the shipping address. | Jane |
 | phone | Text | \- | 30 | Contact number including prefix. | \+60123456789 |
-| address\_line | Text | \- | 255 | Street and building information. | 12 Jalan Bukit Bintang |
-| city | Text | \- | 100 | Address city. | Kuala Lumpur |
-| postcode | Text | \- | 20 | Postal code. | 52100 |
-| state | Text | \- | 100 | State or region. | Wilayah Persekutuan |
-| country | Text | \- | 100 | Country name. | Malaysia |
+| full\_address | Text | \-  | 120 | Detailed information for users | 12, Jalan Bukit Bintang, 52100, Wilayah Persekutuan Kuala Lumpur, Malaysia |
 | is\_default | Boolean | TRUE / FALSE | 5 | Default flag; at most one TRUE per user. | TRUE |
 
-### 
 
 ### **Categories**
 
@@ -656,7 +740,6 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | category\_id | Text | CATNNNN | 8 | Unique identifier of the category (PK). | CAT1001 |
 | category\_name | Text | \- | 100 | Unique category display name. | Cameras |
 
-### 
 
 ### **ProductModels**
 
@@ -664,13 +747,11 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | ----- | ----- | ----- | ----- | ----- | ----- |
 | model\_id | Text | MODNNNN | 8 | Unique identifier of the model (PK). | MOD1001 |
 | category\_id\* | Text | CATNNNN | 8 | References Categories.category\_id (FK). | CAT1001 |
-| model\_name | Text | \- | 150 | Shared catalogue model name. | Canon EOS 200D |
+| model\_name | Text | \- | 120 | Shared catalogue model name. | Canon EOS 200D |
 | brand | Text | \- | 100 | Optional model brand. | Canon |
-| item\_type | Text | \- | 100 | Shared catalogue item classification. | Cameras |
-| model\_description | Text | \- | N/A | Optional shared model description. | Entry-level DSLR, shared catalogue entry. |
+| model\_description | Text | \- | 120 | Optional shared model description. | Entry-level DSLR, shared catalogue entry. |
 | created\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Creation time, stored in UTC. | 2026-10-02 00:00:00 |
 
-### 
 
 ### **Products**
 
@@ -681,15 +762,13 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | seller\_id\* | Text | UIDNNNN | 8 | References Users.user\_id (FK). | UID1005 |
 | price | Decimal | NNNNNNNN.NN | 10,2 | Current seller unit price; greater than zero. | 850.00 |
 | condition | Text | \- | 50 | Required item condition description. | Good |
-| appearance\_note | Text | \- | N/A | Optional seller-specific appearance details. | Minor cosmetic marks |
+| appearance\_note | Text | \- | 120 | Optional seller-specific appearance details. | Minor cosmetic marks |
 | minimum\_offer\_price | Decimal | NNNNNNNN.NN | 10,2 | Minimum acceptable offer price. | 750.00 |
 | on\_hand\_qty | Integer | \- | 10 | Physical quantity; non-negative. | 1 |
 | reserved\_qty | Integer | \- | 10 | Units reserved by pending orders. | 0 |
 | listing\_enabled | Boolean | TRUE / FALSE | 5 | Whether the listing is active. | TRUE |
-| product\_status | Text | \- | 50 | Derived stock status. | AVAILABLE |
 | created\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Creation time, stored in UTC. | 2026-10-03 00:00:00 |
 
-### 
 
 ### **Wishlist**
 
@@ -698,10 +777,10 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | wishlist\_id | Text | WISHNNNN | 8 | Unique identifier of the wishlist (PK). | WISH1001 |
 | user\_id\* | Text | UIDNNNN | 8 | References Users.user\_id (FK). | UID1001 |
 | product\_id\* | Text | PRODNNNN | 8 | References Products.product\_id (FK). | PROD1001 |
-| note | Text | \- | N/A | Optional buyer annotation. | Compare with other listings |
+| note | Text | \- | 120 | Optional buyer annotation. | Compare with other listings |
 | created\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Creation time, stored in UTC. | 2026-11-02 07:00:00 |
 
-### 
+
 
 ### **Cart**
 
@@ -721,7 +800,6 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | item\_status | Text | \- | 50 | ACTIVE or SAVED\_FOR\_LATER. | ACTIVE |
 | line\_revision | Text | CLRNNNN | 8 | Unique identifier for each retained cart-line change. | CLR1001 |
 
-### 
 
 ### **Offers**
 
@@ -743,22 +821,16 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | order\_id | Text | ORDNNNN | 8 | Unique identifier of the order (PK). | ORD1001 |
 | buyer\_id\* | Text | UIDNNNN | 8 | References Users.user\_id (FK). | UID1001 |
 | seller\_id\* | Text | UIDNNNN | 8 | References Users.user\_id (FK). | UID1005 |
-| address\_id\* | Text | ADDNNNN | 8 | References Addresses.address\_id (FK). | ADD1001 |
 | order\_status | Text | \- | 50 | Order lifecycle state. | COMPLETED |
 | created\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Order creation time. | 2026-10-02 09:00:00 |
 | expires\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Persisted payment deadline. | 2026-10-02 09:30:00 |
-| cancellation\_reason | Text | \- | N/A | Reason required for CANCELLED orders. | NULL |
+| cancellation\_reason | Text | \- | 120 | Reason required for CANCELLED orders. | NULL |
 | recipient\_name\_snapshot | Text | \- | 120 | Immutable recipient name. | Jane |
 | phone\_snapshot | Text | \- | 100 | Immutable phone number. | \+60123456789 |
-| address\_line\_snapshot | Text | \- | 255 | Immutable address line. | 12 Jalan Bukit Bintang |
-| city\_snapshot | Text | \- | 100 | Immutable city. | Kuala Lumpur |
-| postcode\_snapshot | Text | \- | 20 | Immutable postcode. | 55100 |
-| state\_snapshot | Text | \- | 100 | Immutable state. | Wilayah Persekutuan |
-| country\_snapshot | Text | \- | 100 | Immutable country. | Malaysia |
+| shipping\_address\_snapshot | Text | \- | 120 | Immutable address information. | 12, Jalan Bukit Bintang, 55100, Wilayah Persekutuan Kuala Lumpur, Malaysia |
 
-### 
 
-### **OrderItems** 
+### **OrderItems**
 
 | Field Name | Data Type | Data Format | Field Size | Description | Example |
 | ----- | ----- | ----- | ----- | ----- | ----- |
@@ -767,20 +839,18 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | product\_id\* | Text | PRODNNNN | 8 | References Products.product\_id (FK). | PROD1001 |
 | quantity | Integer | \- | 10 | Purchased unit quantity; greater than zero. | 1 |
 | unit\_price\_snapshot | Decimal | NNNNNNNN.NN | 10,2 | Immutable agreed unit price at checkout. | 780.00 |
-| product\_title\_snapshot | Text | \- | 200 | Immutable product title snapshot. | Canon EOS 200D |
+| product\_title\_snapshot | Text | \- | 120 | Immutable product title snapshot. | Canon EOS 200D |
 | product\_condition\_snapshot | Text | \- | 50 | Immutable product condition snapshot. | Good |
-| source\_cart\_line\_revision | Text | CLRNNNN | 8 | Immutable source revision from cart. | CLR1001 |
+| source\_cart\_line\_revision | Text | CLRNNNN | 8 | Unique source cart-line revision used to create this order item. Each revision may be used by only one order item. | CLR1001 |
 
-### 
 
 ### **OfferRedemptions**
 
 | Field Name | Data Type | Data Format | Field Size | Description | Example |
 | ----- | ----- | ----- | ----- | ----- | ----- |
-| order\_item\_id\* | Text | OITNNNN | 8 | References OrderItems.order\_item\_id (PK, FK). | OIT1001 |
-| offer\_id\* | Text | OFRNNNN | 8 | References Offers.offer\_id (PK, FK, Unique). | OFR1001 |
+| order\_item\_id\* | Text | OITNNNN | 8 | References OrderItems.order\_item\_id (FK). | OIT1001 |
+| offer\_id\* | Text | OFRNNNN | 8 | References Offers.offer\_id (PK, FK). | OFR1001 |
 
-### 
 
 ### **Payments**
 
@@ -792,13 +862,10 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | payment\_method | Text | \- | 50 | Payment channel (e.g., FPX, E\_WALLET, CARD). | FPX |
 | payment\_status | Text | \- | 50 | Payment transaction lifecycle state. | SUCCESS |
 | paid\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Timestamp of successful payment; NULL if unpaid. | 2026-10-02 09:05:12 |
-| refund\_status | Text | \- | 50 | Refund state: NONE or REFUNDED. | NONE |
 | refund\_amount | Decimal | NNNNNNNN.NN | 10,2 | Refunded amount; 0 if none. | 0.00 |
-| refund\_reason | Text | \- | N/A | Reason for refund; NULL if none. | NULL |
+| refund\_reason | Text | \- | 120 | Reason for refund; NULL if none. | NULL |
 | refunded\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Refund execution timestamp. | NULL |
 | transaction\_ref | Text | \- | 100 | External or simulated gateway reference ID. | FPX20261002090512MY |
-
-### 
 
 ### **Deliveries**
 
@@ -809,13 +876,9 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | courier\_name | Text | \- | 100 | Logistics provider name. | J\&T Express |
 | tracking\_number | Text | \- | 100 | Courier waybill / tracking code. | MY600123456789 |
 | delivery\_status | Text | \- | 50 | Shipment lifecycle status. | DELIVERED |
-| shipped\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Timestamp when parcel was dispatched. | 2026-10-03 14:20:00 |
-| delivered\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Timestamp when parcel reached buyer. | 2026-10-05 11:45:00 |
 | next\_auto\_advance\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Deadline for auto-advance to transit. | 2026-10-03 14:21:00 |
-| in\_transit\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Timestamp when parcel entered transit. | 2026-10-03 14:21:00 |
 | receipt\_confirmed\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Timestamp when buyer confirmed receipt. | 2026-10-05 12:00:00 |
 
-### 
 
 ### **TrackingEvents**
 
@@ -825,24 +888,21 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | delivery\_id\* | Text | DLVNNNN | 8 | References Deliveries.delivery\_id (FK). | DLV1001 |
 | event\_type | Text | \- | 50 | Milestone status code. | SHIPPED |
 | event\_time | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Timestamp of the tracking checkpoint. | 2026-10-03 14:20:00 |
-| source | Text | \- | 50 | Source of the event: SELLER, SYSTEM, or BUYER. | SELLER |
-| remarks | Text | \- | 255 | Detailed courier checkpoint note. | Parcel picked up by courier. |
+| remarks | Text | \- | 120 | Detailed courier checkpoint note. | Parcel picked up by courier. |
 
-### 
 
 ### **Reviews**
 
 | Field Name | Data Type | Data Format | Field Size | Description | Example |
 | ----- | ----- | ----- | ----- | ----- | ----- |
 | review\_id | Text | REVNNNN | 8 | Unique identifier of the review (PK). | REV1001 |
-| order\_id\* | Text | ORDNNNN | 8 | References Orders.order\_id (FK). | ORD1001 |
-| reviewer\_id\* | Text | UIDNNNN | 8 | References Users.user\_id (FK). | UID1001 |
+| order\_id\* | Text | ORDNNNN | 8 | References Orders.order_id (FK, Unique, NOT NULL). At most one review record per order. | ORD1001 |
+| reviewer\_id\* | Text | UIDNNNN | 8 | References Users.user_id (FK); must equal the buyer_id of the referenced order. | UID1001 |
 | rating | Integer | N | 1 | Star rating score between 1 and 5\. | 5 |
-| comment | Text | \- | N/A | Optional written feedback from buyer. | Camera works great, fast delivery in KL\! |
+| comment | Text | \- | 120 | Optional written feedback from buyer. | Camera works great, fast delivery in KL\! |
 | created\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Review submission timestamp. | 2026-10-05 18:30:00 |
-| removed\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Soft removal timestamp; NULL if active. | NULL |
+| removed\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Soft removal timestamp; NULL if active. Editing or restoring updates the same review record. | NULL |
 
-### 
 
 ### **ReportsDisputes**
 
@@ -854,15 +914,14 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | reported\_user\_id\* | Text | UIDNNNN | 8 | References Users.user\_id (FK). | UID1005 |
 | product\_id\* | Text | PRODNNNN | 8 | References Products.product\_id (FK). | PROD1001 |
 | case\_type | Text | \- | 50 | USER\_REPORT, PRODUCT\_REPORT, or ORDER\_DISPUTE. | ORDER\_DISPUTE |
-| description | Text | \- | N/A | Detailed issue explanation by reporter. | Lens cap missing from parcel. |
+| description | Text | \- | 120 | Detailed issue explanation by reporter. | Lens cap missing from parcel. |
 | case\_status | Text | \- | 50 | Case lifecycle state (OPEN, RESOLVED, WITHDRAWN). | RESOLVED |
 | resolved\_by\* | Text | UIDNNNN | 8 | References Users.user\_id for Admin (FK). | UID1002 |
-| resolution\_note | Text | \- | N/A | Admin decision summary; NULL while open. | Partial refund agreed by both parties. |
-| evidence\_url | Text | https\://... | 255 | Optional uploaded proof image URL. | [https\://cdn.secondlife.my/evidence/001.jpg](https://cdn.secondlife.my/evidence/001.jpg) |
+| resolution\_note | Text | \- | 120 | Admin decision summary; NULL while open. | Partial refund agreed by both parties. |
+| evidence\_url | Text | https\://... | 120 | Optional uploaded proof image URL. | [https\://cdn.secondlife.my/evidence/001.jpg](https://cdn.secondlife.my/evidence/001.jpg) |
 | created\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Case creation timestamp. | 2026-10-06 10:00:00 |
 | resolved\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Case closure timestamp; NULL while open. | 2026-10-07 15:00:00 |
 
-### 
 
 ### **Notifications**
 
@@ -871,30 +930,186 @@ PlatformSettings (**settingKey**, settingValue, valueType, description, updatedB
 | notification\_id | Text | NTFNNNN | 8 | Unique identifier of the notification (PK). | NTF1001 |
 | recipient\_id\* | Text | UIDNNNN | 8 | References Users.user\_id (FK). | UID1001 |
 | event\_key | Text | \- | 100 | Stable event identity for deduplication. | ORDER\_COMPLETED:ORD1001 |
-| message | Text | \- | 255 | Notification body text. | Your order ORD1001 has been completed. |
+| message | Text | \- | 120 | Notification body text. | Your order ORD1001 has been completed. |
 | created\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Notification dispatch timestamp. | 2026-10-05 11:45:05 |
 | read\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Read acknowledgement timestamp; NULL if unread. | NULL |
 
-### 
 
 ### **PlatformSettings**
 
 | Field Name | Data Type | Data Format | Field Size | Description | Example |
 | ----- | ----- | ----- | ----- | ----- | ----- |
 | setting\_key | Text | \- | 100 | Unique configuration parameter name (PK). | payment\_timeout\_seconds |
-| setting\_value | Text | \- | 255 | Serialized configuration value. | 1800 |
+| setting\_value | Text | \- | 120 | Serialized configuration value. | 1800 |
 | value\_type | Text | \- | 50 | Expected runtime data type (INTEGER, DECIMAL, BOOLEAN). | INTEGER |
-| description | Text | \- | 255 | Purpose of the system configuration rule. | Payment deadline interval in seconds. |
+| description | Text | \- | 120 | Purpose of the system configuration rule. | Payment deadline interval in seconds. |
 | updated\_by\* | Text | UIDNNNN | 8 | References Users.user\_id for Admin (FK). | UID1002 |
 | updated\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | Last modification timestamp. | 2026-10-01 08:00:00 |
 
-### Physical implementation notes
+## 2.3.4 3NF Solution in Sample Data
 
-The final dictionary contains 19 tables and 146 fields. Data Format is authoritative for identifiers: UID, ADD, CAT, MOD, PROD, WISH, CART, CTI, OFR, ORD, OIT, PAY, DLV, EVT, REV, CAS and NTF are followed by exactly four digits; revisions use CLR plus four digits. Field Size 8 is the maximum text capacity. Date / Time values use UTC, represented as YYYY-MM-DD HH:MM:SS. Decimal sizes specify precision and scale, not character counts; Boolean display size does not describe PostgreSQL storage bytes.
+The following fictional dataset illustrates all 19 final relations and all 127 fields. It is a consistent snapshot at **2026-11-08 09:10:00 UTC**. Amounts are in MYR. NULL means no recorded value, not the literal text "NULL". Each table header underlines its PK and appends an asterisk to FK columns.
 
-Declared DBML constraints define nullability, keys, uniqueness and row-local checks. Existing rules not superseded by the final dictionary are retained. Supplementary PostgreSQL indexes enforce one default address per user and unique current cart revisions. Cross-table ownership, eligible offer redemption, snapshot immutability, non-reuse of historical revisions, status transitions and inventory transactions remain application invariants.
+ORD1001 contains a camera and a lens. The accepted offer reduces the camera price from MYR 850.00 to MYR 780.00; its original payment is MYR 980.00. After delivery and completion, an order dispute produces a MYR 100.00 partial refund, leaving a net payment of MYR 880.00. REFUNDED records that a refund occurred; refund_amount records its extent. The completed order is retained.
 
-The dictionary examples illustrate individual fields, not a transactionally consistent dataset. In particular, the password_hash example is not a usable password hash, and case-subject examples must not all be populated in a single case: exactly one subject is selected by case_type. The generated Malaysia fixture provides complete related records and deliberately unusable demo password hashes. Case states are OPEN, RESOLVED and WITHDRAWN; setting value types are INTEGER, DECIMAL and BOOLEAN.
+ORD1002 is a separate pending lens order whose payment deadline has not expired at the snapshot time. ORD1003 is a cancelled lens order after payment failure; it contributes no reserved inventory. Payments.amount represents the requested/original payment amount; payment_status and paid_at determine whether it was collected.
+
+The sample assumes an initial stock of one camera and four lenses, with one of each sold in ORD1001 and no intervening restocks. The remaining three lenses include one reserved by ORD1002. The retained saved cart line has a fresh revision CLR1005, distinct from all order-item source revisions; sold/processed historical cart lines need not remain in CartItems.
+
+The single Reviews row belongs to ORD1001's buyer. A subsequent edit or restoration updates REV1001 rather than creating another review. The sample uses only the final schema; no deleted fields or additional tables are introduced.
+
+### Users
+
+| <u>user_id</u> | name | email | password_encoded | role | account_status | created_at |
+| --- | --- | --- | --- | --- | --- | --- |
+| UID1001 | Jane Tan | jane@example.com | UgsZZwzSDK\$JzKBxscAmLL2X | BUYER | ACTIVE | 2026-10-01 08:00:00 |
+| UID1005 | Amir Lim | amir@example.com | cWlN5gObiImcN5gCE\$rC8Dhi | SELLER | ACTIVE | 2026-10-01 08:05:00 |
+| UID1002 | Mei Admin | admin@example.com | LwPFjDWWXh9h2L3xscAmLL2X | ADMIN | ACTIVE | 2026-10-01 07:00:00 |
+
+### Addresses
+
+| <u>address_id</u> | user_id\* | recipient_name | phone | full_address | is_default |
+| --- | --- | --- | --- | --- | --- |
+| ADD1001 | UID1001 | Jane Tan | +60123456789 | 12 Jalan Bukit Bintang, 55100 Kuala Lumpur, Malaysia | TRUE |
+
+### Categories
+
+| <u>category_id</u> | category_name |
+| --- | --- |
+| CAT1001 | Cameras |
+
+### ProductModels
+
+| <u>model_id</u> | category_id\* | model_name | brand | model_description | created_at |
+| --- | --- | --- | --- | --- | --- |
+| MOD1001 | CAT1001 | Canon EOS 200D | Canon | Entry-level DSLR camera body. | 2026-10-02 08:00:00 |
+| MOD1002 | CAT1001 | Canon EF 50mm | Canon | Compact camera lens. | 2026-10-02 08:10:00 |
+
+### Products
+
+| <u>product_id</u> | model_id\* | seller_id\* | price | condition | appearance_note | minimum_offer_price | on_hand_qty | reserved_qty | listing_enabled | created_at |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PROD1001 | MOD1001 | UID1005 | 850.00 | Good | Minor marks on camera body. | 750.00 | 0 | 0 | TRUE | 2026-10-03 08:00:00 |
+| PROD1002 | MOD1002 | UID1005 | 200.00 | Good | Clean glass and working focus. | 180.00 | 3 | 1 | TRUE | 2026-10-03 08:10:00 |
+
+### Wishlist
+
+| <u>wishlist_id</u> | user_id\* | product_id\* | note | created_at |
+| --- | --- | --- | --- | --- |
+| WISH1001 | UID1001 | PROD1002 | Consider a spare lens. | 2026-11-08 08:00:00 |
+
+### Cart
+
+| <u>cart_id</u> | user_id\* |
+| --- | --- |
+| CART1001 | UID1001 |
+
+### CartItems
+
+| <u>cart_item_id</u> | cart_id\* | product_id\* | quantity | item_status | line_revision |
+| --- | --- | --- | --- | --- | --- |
+| CTI1005 | CART1001 | PROD1002 | 1 | SAVED_FOR_LATER | CLR1005 |
+
+### Offers
+
+| <u>offer_id</u> | product_id\* | buyer_id\* | offer_price | offer_status | created_at | expires_at | decided_at |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| OFR1001 | PROD1001 | UID1001 | 780.00 | ACCEPTED | 2026-11-02 08:00:00 | 2026-11-03 08:00:00 | 2026-11-02 08:15:00 |
+
+### Orders
+
+| <u>order_id</u> | buyer_id\* | seller_id\* | order_status | created_at | expires_at | cancellation_reason | recipient_name_snapshot | phone_snapshot | shipping_address_snapshot |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| ORD1001 | UID1001 | UID1005 | COMPLETED | 2026-11-02 09:00:00 | 2026-11-02 09:30:00 | NULL | Jane Tan | +60123456789 | 12 Jalan Bukit Bintang, 55100 Kuala Lumpur, Malaysia |
+| ORD1002 | UID1001 | UID1005 | PENDING | 2026-11-08 09:00:00 | 2026-11-08 09:30:00 | NULL | Jane Tan | +60123456789 | 12 Jalan Bukit Bintang, 55100 Kuala Lumpur, Malaysia |
+| ORD1003 | UID1001 | UID1005 | CANCELLED | 2026-11-07 09:00:00 | 2026-11-07 09:30:00 | Payment failed; buyer cancelled. | Jane Tan | +60123456789 | 12 Jalan Bukit Bintang, 55100 Kuala Lumpur, Malaysia |
+
+### OrderItems
+
+| <u>order_item_id</u> | order_id\* | product_id\* | quantity | unit_price_snapshot | product_title_snapshot | product_condition_snapshot | source_cart_line_revision |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| OIT1001 | ORD1001 | PROD1001 | 1 | 780.00 | Canon EOS 200D | Good | CLR1001 |
+| OIT1002 | ORD1001 | PROD1002 | 1 | 200.00 | Canon EF 50mm | Good | CLR1002 |
+| OIT1003 | ORD1002 | PROD1002 | 1 | 200.00 | Canon EF 50mm | Good | CLR1003 |
+| OIT1004 | ORD1003 | PROD1002 | 1 | 200.00 | Canon EF 50mm | Good | CLR1004 |
+
+### OfferRedemptions
+
+| order_item_id\* | <u>offer_id</u>\* |
+| --- | --- |
+| OIT1001 | OFR1001 |
+
+### Payments
+
+| <u>payment_id</u> | order_id\* | amount | payment_method | payment_status | paid_at | refund_amount | refund_reason | refunded_at | transaction_ref |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PAY1001 | ORD1001 | 980.00 | FPX | REFUNDED | 2026-11-02 09:05:00 | 100.00 | Missing lens cap: agreed partial refund. | 2026-11-07 15:00:00 | SIMFPX202611020905 |
+| PAY1002 | ORD1002 | 200.00 | FPX | PENDING | NULL | 0.00 | NULL | NULL | NULL |
+| PAY1003 | ORD1003 | 200.00 | CARD | FAILED | NULL | 0.00 | NULL | NULL | SIMCARD202611070905 |
+
+### Deliveries
+
+| <u>delivery_id</u> | order_id\* | courier_name | tracking_number | delivery_status | next_auto_advance_at | receipt_confirmed_at |
+| --- | --- | --- | --- | --- | --- | --- |
+| DLV1001 | ORD1001 | J&T Express | MY600123456789 | DELIVERED | 2026-11-03 14:21:00 | 2026-11-05 12:00:00 |
+
+### TrackingEvents
+
+| <u>event_id</u> | delivery_id\* | event_type | event_time | remarks |
+| --- | --- | --- | --- | --- |
+| EVT1001 | DLV1001 | SHIPPED | 2026-11-03 14:20:00 | Seller dispatched the parcel. |
+| EVT1002 | DLV1001 | IN_TRANSIT | 2026-11-03 14:21:00 | Automatic transit update after 60 seconds. |
+| EVT1003 | DLV1001 | DELIVERED | 2026-11-05 11:45:00 | Buyer marked the parcel delivered. |
+| EVT1004 | DLV1001 | RECEIPT_CONFIRMED | 2026-11-05 12:00:00 | Buyer confirmed receipt; order completed. |
+
+### Reviews
+
+| <u>review_id</u> | order_id\* | reviewer_id\* | rating | comment | created_at | removed_at |
+| --- | --- | --- | --- | --- | --- | --- |
+| REV1001 | ORD1001 | UID1001 | 4 | Camera and lens work well; lens cap was missing. | 2026-11-05 12:05:00 | NULL |
+
+### ReportsDisputes
+
+| <u>case_id</u> | order_id\* | reporter_id\* | reported_user_id\* | product_id\* | case_type | description | case_status | resolved_by\* | resolution_note | evidence_url | created_at | resolved_at |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| CAS1001 | ORD1001 | UID1001 | NULL | NULL | ORDER_DISPUTE | Lens cap was missing from the parcel. | RESOLVED | UID1002 | Approved MYR 100.00 partial refund. | https://example.com/evidence/CAS1001.jpg | 2026-11-06 10:00:00 | 2026-11-07 15:00:00 |
+
+### Notifications
+
+| <u>notification_id</u> | recipient_id\* | event_key | message | created_at | read_at |
+| --- | --- | --- | --- | --- | --- |
+| NTF1001 | UID1001 | ORDER_COMPLETED:ORD1001 | Order ORD1001 is completed. | 2026-11-05 12:00:01 | 2026-11-05 12:02:00 |
+| NTF1002 | UID1001 | REFUND_EXECUTED:PAY1001 | A MYR 100.00 refund has been recorded. | 2026-11-07 15:00:01 | NULL |
+
+### PlatformSettings
+
+| <u>setting_key</u> | setting_value | value_type | description | updated_by\* | updated_at |
+| --- | --- | --- | --- | --- | --- |
+| payment_timeout_seconds | 1800 | INTEGER | Payment deadline interval in seconds. | UID1002 | 2026-10-01 08:00:00 |
+| delivery_auto_advance_seconds | 60 | INTEGER | Delay from SHIPPED to IN_TRANSIT. | UID1002 | 2026-10-01 08:00:00 |
+
+### Transaction checks
+
+| Order | Line calculation | Original amount | Collected | Refunded | Net collected | Current state |
+|---|---|---:|---:|---:|---:|---|
+| ORD1001 | 1 × 780.00 + 1 × 200.00 | 980.00 | 980.00 | 100.00 | 880.00 | COMPLETED |
+| ORD1002 | 1 × 200.00 | 200.00 | 0.00 | 0.00 | 0.00 | PENDING |
+| ORD1003 | 1 × 200.00 | 200.00 | 0.00 | 0.00 | 0.00 | CANCELLED |
+
+### Validation notes
+
+- All 19 relations and 127 dictionary fields are represented; there are 35 sample records.
+- PKs are unique and non-NULL. All populated FKs resolve to included records. Candidate/business uniqueness includes one review per order and one order item per source revision.
+- Text values fit their declared limits; decimal examples use two fractional digits. All IDs follow the dictionary's four-digit suffix examples.
+- Order totals match line quantities and snapshot prices. The redeemed offer matches its buyer, product and line price. Refunds do not exceed collected amounts.
+- Offer acceptance precedes checkout; payment precedes shipping; shipping precedes transit, delivery and receipt. Review submission follows receipt. Dispute resolution and refund occur after the dispute opens.
+- The transit delay is 60 seconds, matching the sample setting. All order payment deadlines are 1,800 seconds after order creation.
+- PROD1002.reserved_qty equals the pending order's quantity; cancelled and completed orders contribute no current reservation.
+- CAS1001 uses only its order subject. Its other subject FKs are NULL. Its resolver is the Admin user.
+- Password values were generated with a demonstration mapping containing 219 distinct three-character codes for the agreed 73-character input alphabet. They satisfy the 24–36-character output format. This illustrates the agreed reversible simulated encoding, not a production password-hashing implementation.
+- The dataset was checked programmatically (414 assertions). These are document/data checks, not tests against a deployed database or the application.
+
+
 
 
 # **2.4 Mockup UI Development**

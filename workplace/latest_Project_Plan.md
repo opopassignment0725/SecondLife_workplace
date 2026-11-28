@@ -424,24 +424,24 @@ Each table belongs to one logical store. Multiple modules may access the same st
 
 | No. | Table / Store | Attributes | Purpose |
 |---:|---|---|---|
-| 1 | **Users — D1** | `user_id` **PK**, `name`, `email`, `password_hash`, `role`, `account_status`, `created_at`, `reputation_score`, `review_count`, `is_trusted_seller` | Account identity, access role, account state, and controlled reputation caches. |
-| 2 | **Addresses — D1** | `address_id` **PK**, `user_id`, `recipient_name`, `phone`, `address_line`, `city`, `postcode`, `state`, `country`, `is_default` | Reusable user addresses. |
+| 1 | **Users — D1** | `user_id` **PK**, `name`, `email`, `password_encoded`, `role`, `account_status`, `created_at` | Account identity, access role, account state, and reputation derived from eligible reviews. |
+| 2 | **Addresses — D1** | `address_id` **PK**, `user_id`, `recipient_name`, `phone`, `full_address`, `is_default` | Reusable user addresses. |
 | 3 | **Categories — D2** | `category_id` **PK**, `category_name` | Administrator-managed product categories. |
-| 4 | **ProductModels — D2** | `model_id` **PK**, `category_id`, `model_name`, `brand`, `item_type`, `model_description`, `created_at` | Shared model information reused by seller listings. |
-| 5 | **Products — D2** | `product_id` **PK**, `model_id`, `seller_id`, `price`, `condition`, `appearance_note`, `minimum_offer_price`, `on_hand_qty`, `reserved_qty`, `listing_enabled`, `product_status`, `created_at` | Seller-specific pricing, condition, inventory, and synchronised product status. |
+| 4 | **ProductModels — D2** | `model_id` **PK**, `category_id`, `model_name`, `brand`, `model_description`, `created_at` | Shared model information reused by seller listings. |
+| 5 | **Products — D2** | `product_id` **PK**, `model_id`, `seller_id`, `price`, `condition`, `appearance_note`, `minimum_offer_price`, `on_hand_qty`, `reserved_qty`, `listing_enabled`, `created_at` | Seller-specific pricing, condition, inventory, and synchronised product status. |
 | 6 | **Wishlist — D3** | `wishlist_id` **PK**, `user_id`, `product_id`, `note`, `created_at` | Saved listings with a unique user-product combination. |
 | 7 | **Cart — D4** | `cart_id` **PK**, `user_id` | A buyer’s cart across sellers. |
 | 8 | **CartItems — D4** | `cart_item_id` **PK**, `cart_id`, `product_id`, `quantity`, `item_status`, `line_revision` | Mutable cart lines and revision information. |
 | 9 | **Offers — D4** | `offer_id` **PK**, `product_id`, `buyer_id`, `offer_price`, `offer_status`, `created_at`, `expires_at`, `decided_at` | Negotiation records and configuration-derived expiration deadlines. |
-| 10 | **Orders — D5** | `order_id` **PK**, `buyer_id`, `seller_id`, `address_id`, `order_status`, `created_at`, `expires_at`, `cancellation_reason`, `recipient_name_snapshot`, `phone_snapshot`, `address_line_snapshot`, `city_snapshot`, `postcode_snapshot`, `state_snapshot`, `country_snapshot` | Single-seller order headers, payment deadlines, and immutable shipping snapshots. |
+| 10 | **Orders — D5** | `order_id` **PK**, `buyer_id`, `seller_id`, `order_status`, `created_at`, `expires_at`, `cancellation_reason`, `recipient_name_snapshot`, `phone_snapshot`, `shipping_address_snapshot` | Single-seller order headers, payment deadlines, and immutable shipping snapshots. |
 | 11 | **OrderItems — D5** | `order_item_id` **PK**, `order_id`, `product_id`, `quantity`, `unit_price_snapshot`, `product_title_snapshot`, `product_condition_snapshot`, `source_cart_line_revision` | Immutable purchased quantities, prices, and source cart revisions. |
-| 12 | **OfferRedemptions — D5** | `order_item_id` **PK**, `offer_id` **PK** | Associates negotiated offers with purchased items. |
-| 13 | **Payments — D5** | `payment_id` **PK**, `order_id`, `amount`, `payment_method`, `payment_status`, `paid_at`, `refund_status`, `refund_amount`, `refund_reason`, `refunded_at`, `transaction_ref` | Simulated payment and authorised refund records. |
-| 14 | **Deliveries — D7** | `delivery_id` **PK**, `order_id`, `courier_name`, `tracking_number`, `delivery_status`, `shipped_at`, `delivered_at`, `next_auto_advance_at`, `in_transit_at`, `receipt_confirmed_at` | Delivery state, persisted cooldown deadline, milestone timestamps, and receipt acknowledgement. |
+| 12 | **OfferRedemptions — D5** | `order_item_id`, `offer_id` **PK** | Associates negotiated offers with purchased items. |
+| 13 | **Payments — D5** | `payment_id` **PK**, `order_id`, `amount`, `payment_method`, `payment_status`, `paid_at`, `refund_amount`, `refund_reason`, `refunded_at`, `transaction_ref` | Simulated payment and authorised refund records. |
+| 14 | **Deliveries — D7** | `delivery_id` **PK**, `order_id`, `courier_name`, `tracking_number`, `delivery_status`, `next_auto_advance_at`, `receipt_confirmed_at` | Delivery state, persisted cooldown deadline, milestone timestamps, and receipt acknowledgement. |
 | 15 | **Reviews — D6** | `review_id` **PK**, `order_id`, `reviewer_id`, `rating`, `comment`, `created_at`, `removed_at` | Feedback by eligible buyers on completed orders. |
 | 16 | **ReportsDisputes — D6** | `case_id` **PK**, `order_id`, `reporter_id`, `reported_user_id`, `product_id`, `case_type`, `description`, `case_status`, `resolved_by`, `resolution_note`, `evidence_url`, `created_at`, `resolved_at` | User reports, product reports, order disputes, and administrative resolutions. |
 | 17 | **Notifications — D8** | `notification_id` **PK**, `recipient_id`, `event_key`, `message`, `created_at`, `read_at` | Recipient-specific notices and read acknowledgements. |
-| 18 | **TrackingEvents — D7** | `event_id` **PK**, `delivery_id`, `event_type`, `event_time`, `source`, `remarks` | Append-only delivery history with `SELLER`, `SYSTEM`, or `BUYER` provenance. |
+| 18 | **TrackingEvents — D7** | `event_id` **PK**, `delivery_id`, `event_type`, `event_time`, `remarks` | Append-only delivery history with `SELLER`, `SYSTEM`, or `BUYER` provenance. |
 | 19 | **PlatformSettings — D9** | `setting_key` **PK**, `setting_value`, `value_type`, `description`, `updated_by`, `updated_at` | Validated dynamic settings, including business timeouts and cooldowns. |
 
 ## 7.3 Foreign-Key Mapping
@@ -530,7 +530,7 @@ The design normalises its relational core using Third Normal Form principles. Th
 6. Delivery headers and milestone history are separated into `Deliveries` and `TrackingEvents`.
 7. Configuration entries belong to `PlatformSettings`.
 
-`CartItems` uses the surrogate key `cart_item_id`. `OfferRedemptions` uses the composite primary key `(order_item_id, offer_id)`.
+`CartItems` uses the surrogate key `cart_item_id`. `OfferRedemptions` uses `offer_id` as its sole primary key and foreign key; `order_item_id` is a foreign key.
 
 Shipping and unit-price snapshots preserve historical transaction facts. They must remain unchanged when current addresses or listing prices change.
 
@@ -727,15 +727,15 @@ The project design is aligned when:
 
 ### Physical implementation notes
 
-The final dictionary contains 19 tables and 146 fields. Data Format is authoritative for identifiers: UID, ADD, CAT, MOD, PROD, WISH, CART, CTI, OFR, ORD, OIT, PAY, DLV, EVT, REV, CAS and NTF are followed by exactly four digits; revisions use CLR plus four digits. Field Size 8 is the maximum text capacity. Date / Time values use UTC, represented as YYYY-MM-DD HH:MM:SS. Decimal sizes specify precision and scale, not character counts; Boolean display size does not describe PostgreSQL storage bytes.
+The final dictionary contains 19 tables and 127 fields. Data Format is authoritative for identifiers: UID, ADD, CAT, MOD, PROD, WISH, CART, CTI, OFR, ORD, OIT, PAY, DLV, EVT, REV, CAS and NTF are followed by exactly four digits; revisions use CLR plus four digits. Field Size 8 is the maximum text capacity. Date / Time values use UTC, represented as YYYY-MM-DD HH:MM:SS. Decimal sizes specify precision and scale, not character counts; Boolean display size does not describe PostgreSQL storage bytes.
 
 Declared DBML constraints define nullability, keys, uniqueness and row-local checks. Existing rules not superseded by the final dictionary are retained. Supplementary PostgreSQL indexes enforce one default address per user and unique current cart revisions. Cross-table ownership, eligible offer redemption, snapshot immutability, non-reuse of historical revisions, status transitions and inventory transactions remain application invariants.
 
-The dictionary examples illustrate individual fields, not a transactionally consistent dataset. In particular, the password_hash example is not a usable password hash, and case-subject examples must not all be populated in a single case: exactly one subject is selected by case_type. The generated Malaysia fixture provides complete related records and deliberately unusable demo password hashes. Case states are OPEN, RESOLVED and WITHDRAWN; setting value types are INTEGER, DECIMAL and BOOLEAN.
+The dictionary examples illustrate individual fields, not a transactionally consistent dataset. In particular, the password_encoded example illustrates reversible simulated encryption, and case-subject examples must not all be populated in a single case: exactly one subject is selected by case_type. The generated Malaysia fixture provides complete related records and deliberately unusable placeholder credentials. Case states are OPEN, RESOLVED and WITHDRAWN; setting value types are INTEGER, DECIMAL and BOOLEAN.
 
 ## Existing UML reference notes
 
-The existing UML reference notes below describe the preceding review of 19 persistent classes and 146 attributes. Diagram assets were not read or modified during filename cleanup. The approved editable sources are [UML Class.drawio](<diagrams/drawio/UML Class.drawio>) and [UML Class.drawio.xml](<diagrams/drawio/UML Class.drawio.xml>).
+The current editable UML sources describe 19 persistent classes and 127 attributes. The approved editable sources are [UML Class.drawio](<diagrams/drawio/UML Class.drawio>) and [UML Class.drawio.xml](<diagrams/drawio/UML Class.drawio.xml>).
 
 ![UML Class Diagram](<diagrams/images/UML Class Diagram.jpg>)
 
@@ -743,7 +743,7 @@ Users represents accounts and participates in separate buyer, seller, reviewer a
 
 Text identifiers follow the dictionary-specific prefix and exactly four digits; varchar(8) is a maximum capacity, not a requirement to pad seven-character identifiers. CLR revisions are historical version tokens, not foreign keys. Text, Integer, Decimal, Boolean and Date / Time in the UML map to the PostgreSQL types and sizes in the dictionary and DBML.
 
-**Constraint interpretation.** The supplied diagram shows Offers to OfferRedemptions as 0..*, but the final dictionary explicitly marks OfferRedemptions.offer_id unique. The executable database therefore permits 0..1 redemption per offer. The diagram's note that single-use limits are unspecified is superseded by this dictionary constraint. The composite primary key remains (order_item_id, offer_id); the dictionary does not declare order_item_id individually unique. The business rule of at most one accepted offer per purchased line remains an application invariant. The original approved diagram assets are retained without alteration.
+**Constraint interpretation.** OfferRedemptions.offer_id is the sole PK and an FK, so each offer has at most one redemption. At most one eligible offer per purchased line remains an application invariant. Reviews.order_id is unique; only the completed order buyer may create, modify or restore its single review. The editable UML and physical ERD sources reflect these constraints. Previously exported JPG diagrams must be re-exported from the updated sources before report submission.
 
 Orders to OrderItems is 1..* in the business model; a foreign key alone cannot enforce the existence of a child, so checkout must create at least one item transactionally. Optional case-subject links remain conditional on case_type. Services coordinate these rules without adding database tables.
 

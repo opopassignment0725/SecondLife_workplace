@@ -2,25 +2,18 @@ erDiagram
     Users {
         varchar(8) user_id PK
         varchar(120) name
-        varchar(255) email
-        varchar(255) password_hash
+        varchar(120) email
+        varchar(36) password_encoded
         varchar(20) role
         varchar(50) account_status
         timestamp created_at
-        decimal(3_2) reputation_score
-        integer review_count
-        boolean is_trusted_seller
     }
     Addresses {
         varchar(8) address_id PK
         varchar(8) user_id FK
         varchar(120) recipient_name
         varchar(30) phone
-        varchar(255) address_line
-        varchar(100) city
-        varchar(20) postcode
-        varchar(100) state
-        varchar(100) country
+        varchar(120) full_address
         boolean is_default
     }
     Categories {
@@ -30,10 +23,9 @@ erDiagram
     ProductModels {
         varchar(8) model_id PK
         varchar(8) category_id FK
-        varchar(150) model_name
+        varchar(120) model_name
         varchar(100) brand
-        varchar(100) item_type
-        text model_description
+        varchar(120) model_description
         timestamp created_at
     }
     Products {
@@ -42,19 +34,18 @@ erDiagram
         varchar(8) seller_id FK
         decimal(10_2) price
         varchar(50) condition
-        text appearance_note
+        varchar(120) appearance_note
         decimal(10_2) minimum_offer_price
         integer on_hand_qty
         integer reserved_qty
         boolean listing_enabled
-        varchar(50) product_status
         timestamp created_at
     }
     Wishlist {
         varchar(8) wishlist_id PK
         varchar(8) user_id FK
         varchar(8) product_id FK
-        text note
+        varchar(120) note
         timestamp created_at
     }
     Cart {
@@ -83,18 +74,13 @@ erDiagram
         varchar(8) order_id PK
         varchar(8) buyer_id FK
         varchar(8) seller_id FK
-        varchar(8) address_id FK
         varchar(50) order_status
         timestamp created_at
         timestamp expires_at
-        text cancellation_reason
+        varchar(120) cancellation_reason
         varchar(120) recipient_name_snapshot
         varchar(100) phone_snapshot
-        varchar(255) address_line_snapshot
-        varchar(100) city_snapshot
-        varchar(20) postcode_snapshot
-        varchar(100) state_snapshot
-        varchar(100) country_snapshot
+        varchar(120) shipping_address_snapshot
     }
     OrderItems {
         varchar(8) order_item_id PK
@@ -102,12 +88,12 @@ erDiagram
         varchar(8) product_id FK
         integer quantity
         decimal(10_2) unit_price_snapshot
-        varchar(200) product_title_snapshot
+        varchar(120) product_title_snapshot
         varchar(50) product_condition_snapshot
         varchar(8) source_cart_line_revision
     }
     OfferRedemptions {
-        varchar(8) order_item_id PK,FK
+        varchar(8) order_item_id FK
         varchar(8) offer_id PK,FK
     }
     Payments {
@@ -117,9 +103,8 @@ erDiagram
         varchar(50) payment_method
         varchar(50) payment_status
         timestamp paid_at
-        varchar(50) refund_status
         decimal(10_2) refund_amount
-        text refund_reason
+        varchar(120) refund_reason
         timestamp refunded_at
         varchar(100) transaction_ref
     }
@@ -129,10 +114,7 @@ erDiagram
         varchar(100) courier_name
         varchar(100) tracking_number
         varchar(50) delivery_status
-        timestamp shipped_at
-        timestamp delivered_at
         timestamp next_auto_advance_at
-        timestamp in_transit_at
         timestamp receipt_confirmed_at
     }
     TrackingEvents {
@@ -140,15 +122,14 @@ erDiagram
         varchar(8) delivery_id FK
         varchar(50) event_type
         timestamp event_time
-        varchar(50) source
-        varchar(255) remarks
+        varchar(120) remarks
     }
     Reviews {
         varchar(8) review_id PK
         varchar(8) order_id FK
         varchar(8) reviewer_id FK
         integer rating
-        text comment
+        varchar(120) comment
         timestamp created_at
         timestamp removed_at
     }
@@ -159,11 +140,11 @@ erDiagram
         varchar(8) reported_user_id FK
         varchar(8) product_id FK
         varchar(50) case_type
-        text description
+        varchar(120) description
         varchar(50) case_status
         varchar(8) resolved_by FK
-        text resolution_note
-        varchar(255) evidence_url
+        varchar(120) resolution_note
+        varchar(120) evidence_url
         timestamp created_at
         timestamp resolved_at
     }
@@ -171,15 +152,15 @@ erDiagram
         varchar(8) notification_id PK
         varchar(8) recipient_id FK
         varchar(100) event_key
-        varchar(255) message
+        varchar(120) message
         timestamp created_at
         timestamp read_at
     }
     PlatformSettings {
         varchar(100) setting_key PK
-        varchar(255) setting_value
+        varchar(120) setting_value
         varchar(50) value_type
-        varchar(255) description
+        varchar(120) description
         varchar(8) updated_by FK
         timestamp updated_at
     }
@@ -196,7 +177,6 @@ erDiagram
     Users ||--o{ Offers : "buyer_id"
     Users ||--o{ Orders : "buyer_id"
     Users ||--o{ Orders : "seller_id"
-    Addresses ||--o{ Orders : "address_id"
     Orders ||--o{ OrderItems : "order_id"
     Products ||--o{ OrderItems : "product_id"
     OrderItems ||--o{ OfferRedemptions : "order_item_id"
@@ -204,7 +184,7 @@ erDiagram
     Orders ||--o| Payments : "order_id"
     Orders ||--o| Deliveries : "order_id"
     Deliveries ||--o{ TrackingEvents : "delivery_id"
-    Orders ||--o{ Reviews : "order_id"
+    Orders ||--o| Reviews : "order_id"
     Users ||--o{ Reviews : "reviewer_id"
     Orders |o--o{ ReportsDisputes : "order_id"
     Users ||--o{ ReportsDisputes : "reporter_id"

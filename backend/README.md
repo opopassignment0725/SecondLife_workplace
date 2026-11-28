@@ -85,7 +85,7 @@ The reviewed 19-table text-identifier schema is in `seed/001_schema.sql`; its co
 
 ## Current schema and seed workflow
 
-The project sources are `workplace/latest_Project_Plan.md`, `workplace/latest_Data_Dictionary.md`, `workplace/latest_Database_Schema.dbml` and `supabase/v1_Database_Integrity.sql`. The dictionary defines 19 tables and 146 fields; the schema declares 30 foreign keys.
+The project sources are `workplace/latest_Project_Plan.md`, `workplace/latest_Data_Dictionary.md`, `workplace/latest_Database_Schema.dbml` and `supabase/v1_Database_Integrity.sql`. The dictionary defines 19 tables and 127 fields; the schema declares 29 foreign keys.
 
 | File | Responsibility |
 |---|---|

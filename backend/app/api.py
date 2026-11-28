@@ -8,7 +8,7 @@ from fastapi import APIRouter, Request, HTTPException
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from app.repository import Repository, Unit, require, string, utcnow
-from app.security import hash_password, verify_password, issue_token, read_token
+from app.security import encode_password, valid_password, verify_password, issue_token, read_token
 from app.services import command, maintenance
 from app.views import state
 
@@ -17,7 +17,7 @@ router = APIRouter(prefix='/api')
 
 class Credentials(BaseModel):
     model_config = ConfigDict(extra='forbid', hide_input_in_errors=True)
-    email: str = Field(max_length=255)
+    email: str = Field(max_length=120)
     password: SecretStr
 
 
@@ -41,7 +41,15 @@ def transaction(app):
             yield unit
     except IntegrityError:
         raise HTTPException(409, 'Conflicting or referenced record; refresh and retry.') from None
-    except SQLAlchemyError:
+    except SQLAlchemyError as error:
+        # Log identifiers only: SQL text, parameters and driver messages can
+        # contain credentials or private account data.
+        original = getattr(error, 'orig', None)
+        diagnostic = getattr(original, 'diag', None)
+        logging.getLogger(__name__).error(
+            'Database failure: type=%s sqlstate=%s table=%s column=%s',
+            type(error).__name__, getattr(original, 'sqlstate', None),
+            getattr(diagnostic, 'table_name', None), getattr(diagnostic, 'column_name', None))
         raise HTTPException(503, 'Database operation failed. Check schema, supplementary migration and connectivity.') from None
 
 
@@ -55,7 +63,7 @@ def authenticate(request, u):
     rows = u.rows('users',user_id=payload['sub'])
     require(bool(rows), 'Invalid session',401)
     user = rows[0]
-    stamp = hashlib.sha256(user['password_hash'].encode()).hexdigest()
+    stamp = hashlib.sha256(user['password_encoded'].encode()).hexdigest()
     require(hmac.compare_digest(stamp,payload.get('stamp','')), 'Session expired',401)
     require(user['account_status']=='ACTIVE','Account is restricted',403)
     return user
@@ -63,28 +71,28 @@ def authenticate(request, u):
 
 @router.post('/auth/register')
 def register(body: Registration, request: Request):
-    email=string(body.email,255).lower(); password=body.password.get_secret_value()
+    email=string(body.email,120).lower(); password=body.password.get_secret_value()
     require(re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+',email), 'Invalid email')
-    require(8<=len(password)<=128 and any(c.isdigit() for c in password),'Password requires 8-128 characters and a digit')
+    require(valid_password(password),'Password requires 8-12 characters: a-z, A-Z, 0-9, !@#$%^&*()?')
     require(body.role in ('BUYER','SELLER'),'Only buyer or seller self-registration is permitted')
-    encoded=hash_password(password)
+    encoded=encode_password(password)
     with transaction(request.app) as u:
         require(not u.rows('users',email=email),'Email already registered',409)
-        user=u.add('users',name=string(body.name,120),email=email,password_hash=encoded,role=body.role,
-                   account_status='ACTIVE',created_at=utcnow(),review_count=0,is_trusted_seller=False)
+        user=u.add('users',name=string(body.name,120),email=email,password_encoded=encoded,role=body.role,
+                   account_status='ACTIVE',created_at=utcnow())
         token=issue_token(user,request.app.state.settings.auth_secret.get_secret_value())
         return {'token':token,'actor':user['user_id'],'role':user['role']}
 
 
 @router.post('/auth/login')
 def login(body: Credentials, request: Request):
-    require(len(body.password.get_secret_value())<=128,'Invalid credentials',401)
+    require(valid_password(body.password.get_secret_value()),'Invalid credentials',401)
     with transaction(request.app) as u:
         rows=u.rows('users',email=body.email.strip().lower())
-        # Hash a fixed dummy value as well for unknown and unusable fixture hashes.
-        encoded=rows[0]['password_hash'] if rows and rows[0]['password_hash'].startswith('pbkdf2_sha256$') else request.app.state.dummy_hash
+        # Unknown accounts use an unusable placeholder with the same stored length.
+        encoded=rows[0]['password_encoded'] if rows else request.app.state.dummy_encoded
         valid=verify_password(body.password.get_secret_value(),encoded)
-        require(bool(rows) and valid and encoded==rows[0]['password_hash'],'Invalid email or password',401)
+        require(bool(rows) and valid and encoded==rows[0]['password_encoded'],'Invalid email or password',401)
         user=rows[0]; require(user['account_status']=='ACTIVE','Account is restricted',403)
         return {'token':issue_token(user,request.app.state.settings.auth_secret.get_secret_value()),'actor':user['user_id'],'role':user['role']}
 
@@ -113,5 +121,5 @@ def run_maintenance(app):
 def install(app, settings):
     app.state.settings=settings
     app.state.repository=Repository()
-    app.state.dummy_hash=hash_password('unusable-dummy-password')
+    app.state.dummy_encoded='a'*24
     app.include_router(router)

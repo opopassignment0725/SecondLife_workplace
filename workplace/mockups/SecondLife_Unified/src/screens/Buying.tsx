@@ -326,7 +326,7 @@ export function Checkout() {
                       {a.label}
                       {a.isDefault && <Chip tone="green">Default</Chip>}
                     </span>
-                    {a.line1}, {a.line2}, {a.postcode} {a.city}
+                    {a.fullAddress}
                   </span>
                 </label>
               ))}
