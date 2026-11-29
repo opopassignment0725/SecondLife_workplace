@@ -2,7 +2,7 @@
 
 **1NF**
 
-**Users_1NF**(<u>user_id</u>, name, email, password_encoded, role, account_status, created_at)
+**Users_1NF**(<u>user_id</u>, name, region, email, password_encoded, role, account_status, created_at)
 
 **Addresses_1NF**(<u>address_id</u>, user_id\*, recipient_name, phone, full_address, is_default)
 
@@ -40,7 +40,7 @@
 
 **2NF**
 
-**Users_2NF**(<u>user_id</u>, name, email, password_encoded, role, account_status, created_at)
+**Users_2NF**(<u>user_id</u>, name, region, email, password_encoded, role, account_status, created_at)
 
 **Addresses_2NF**(<u>address_id</u>, user_id\*, recipient_name, phone, full_address, is_default)
 
@@ -80,7 +80,7 @@
 
 **3NF**
 
-**Users**(<u>user_id</u>, name, email, password_encoded, role, account_status, created_at)
+**Users**(<u>user_id</u>, name, region, email, password_encoded, role, account_status, created_at)
 
 **Addresses**(<u>address_id</u>, user_id\*, recipient_name, phone, full_address, is_default)
 
@@ -150,7 +150,10 @@ The independent model and category source relations preserve models without list
 |---|---:|---:|
 | 1NF | 18 | 133 |
 | 2NF | 19 | 134 |
-| 3NF / Data Dictionary | 19 | 127 |
+| 3NF / Data Dictionary | 19 | 128 |
 
 Counts include repeated linking keys. These are documentation requirements; this revision does not migrate the physical database, diagrams or running application.
 
+
+
+Experimental extension: Users.region (Text, 120) is a public seller state/city, functionally dependent only on user_id. The schema now has 19 tables and 128 fields. Seller registration/profile updates require region; legacy rows may be NULL.

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fmtDate, useStore } from "../store";
+import { fmtDate, go, useStore } from "../store";
 import type { Address } from "../data";
 import {
   Alert,
@@ -11,7 +11,6 @@ import {
   LinkButton,
   Modal,
   PageTitle,
-  Tabs,
   TextInput,
   Link,
 } from "../ui";
@@ -25,7 +24,7 @@ const blank: Address = {
   isDefault: false,
 };
 
-function AddressForm({ initial, onClose }: { initial: Address; onClose: () => void }) {
+function AddressForm({ initial, onClose, onSaved }: { initial: Address; onClose: () => void; onSaved: () => void }) {
   const s = useStore();
   const [a, setA] = useState(initial);
   const [e, setE] = useState<Record<string, string>>({});
@@ -38,7 +37,7 @@ function AddressForm({ initial, onClose }: { initial: Address; onClose: () => vo
     if (!a.fullAddress.trim() || a.fullAddress.length > 120) er.fullAddress = "Enter the full postal address (maximum 120 characters).";
     setE(er);
     if (Object.keys(er).length) return;
-    if(await s.saveAddress(a)) onClose();
+    if(await s.saveAddress(a)) { onClose(); onSaved(); }
   }
   return (
     <Modal
@@ -91,19 +90,20 @@ function AddressForm({ initial, onClose }: { initial: Address; onClose: () => vo
 
 export function Profile() {
   const s = useStore();
-  const [tab, setTab] = useState<"profile" | "addresses" | "notices" | "account">("profile");
   const [form, setForm] = useState(s.user!);
   const [err, setErr] = useState<Record<string, string>>({});
   const [editing, setEditing] = useState<Address | null>(null);
   const [rm, setRm] = useState<Address | null>(null);
   const [deact, setDeact] = useState(false);
-  const unread = s.notices.filter((n) => !n.read).length;
-  const blocking = s.orders.filter(s.isActiveOrder);
+  const buyer = s.account?.role === "BUYER";
+  const home = "/" + s.account!.role.toLowerCase();
+  const blocking = s.orders.filter(o => (o.buyerId === s.actor || o.sellerId === s.actor) && s.isActiveOrder(o));
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const er: Record<string, string> = {};
-    if (form.name.trim().length < 2) er.name = "Enter your full name.";
+    if (form.name.trim().length < 2) er.name = "Enter your username.";
+    if (s.account?.role === "SELLER" && (form.region ?? "").trim().length < 2) er.region = "Enter your state or city.";
     setErr(er);
     if (!Object.keys(er).length) {
       await s.updateProfile(form);
@@ -111,24 +111,14 @@ export function Profile() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl">
-      <PageTitle title="My account" sub={s.user!.email} />
-      <Tabs
-        tabs={[
-          { id: "profile", label: "Profile" },
-          { id: "addresses", label: "Addresses" },
-          { id: "notices", label: unread ? `Notices (${unread})` : "Notices" },
-          { id: "account", label: "Account" },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-      {tab === "profile" && (
-        <>
+    <div className="mx-auto max-w-3xl space-y-6">
+      <PageTitle title="Profile" sub={s.user!.email} />
+      <section aria-labelledby="profile-heading">
           <Card className="p-5">
+            <h2 id="profile-heading" className="mb-4 text-lg font-semibold">Profile details</h2>
             <form onSubmit={save} noValidate className="space-y-4">
               <TextInput
-                label="Full name"
+                label="Username"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 error={err.name}
@@ -138,44 +128,24 @@ export function Profile() {
                 value={form.email}
                 onChange={e=>setForm({...form,email:e.target.value})}
               />
-              <Button type="submit">Save changes</Button>
+              {s.account?.role === "SELLER" && <TextInput label="State / city" placeholder="e.g. Selangor or Kuala Lumpur"
+                required maxLength={120} value={form.region ?? ""} error={err.region}
+                hint="Shown publicly to buyers. Do not enter your full street address."
+                onChange={e => setForm({...form,region:e.target.value})} />}
+              {s.account?.role === "SELLER" && !s.account.region && <Alert tone="warn">Add your state or city so buyers can see your location.</Alert>}
+              <Button type="submit" disabled={s.busy}>Save changes</Button>
             </form>
           </Card>
-          <Card className="mt-4 divide-y divide-slate-100">
-            {[
-              ["/offers", "My offers", "tag"],
-              ["/reviews", "My ratings", "star"],
-              ["/cases", "Cases", "flag"],
-              ["/wishlist", "Wishlist", "heart"],
-            ].map(([to, l, ic]) => (
-              <Link
-                key={to}
-                to={to}
-                className="flex min-h-14 items-center gap-3 px-4 text-sm font-medium hover:bg-slate-50"
-              >
-                <Icon n={ic} className="size-5 text-emerald-700" />
-                <span className="flex-1">{l}</span>
-                <Icon n="chevR" className="size-4 text-slate-500" />
-              </Link>
-            ))}
-          </Card>
-          <Button
-            v="secondary"
-            className="mt-4 w-full @xl:w-auto"
-            onClick={() => {
-              s.logout();
-            }}
-          >
-            Log out
-          </Button>
-        </>
-      )}
-      {tab === "addresses" && (
+      </section>
+      <section aria-labelledby="addresses-heading">
+        <h2 id="addresses-heading" className="mb-3 text-lg font-semibold">Addresses</h2>
+        {buyer ? (
         <div className="space-y-3">
           <Button onClick={() => setEditing(blank)}>
             <Icon n="plus" className="size-4" />
             Add address
           </Button>
+          {!s.addresses.length && <p className="text-sm text-slate-600">No saved addresses yet.</p>}
           {s.addresses.map((a) => (
             <Card key={a.id} className="p-4">
               <div className="flex flex-wrap items-center gap-2">
@@ -217,14 +187,92 @@ export function Profile() {
             </Card>
           ))}
         </div>
+        ) : <Card className="p-5 text-sm text-slate-600">Shipping addresses are used by buyer accounts.</Card>}
+      </section>
+      <section aria-labelledby="account-heading">
+        <h2 id="account-heading" className="mb-3 text-lg font-semibold">Account</h2>
+        <Card className="border-red-200 p-5">
+          <h2 className="text-lg font-semibold text-red-800">Deactivate account</h2>
+          <p className="mt-1 text-sm text-slate-700">
+            Your account will be restricted. An administrator can restore it.
+          </p>
+          {blocking.length > 0 && (
+            <div className="mt-4">
+              <Alert tone="warn" title="You can't deactivate yet">
+                You have {blocking.length} order{blocking.length > 1 ? "s" : ""} in progress. Finish
+                or cancel {blocking.length > 1 ? "them" : "it"} first:
+                <ul className="mt-2 list-disc pl-5">
+                  {blocking.map((o) => (
+                    <li key={o.id}>
+                      <Link to={buyer ? home + `/order/${o.id}` : home + "/orders"} className="font-semibold underline">
+                        {o.id}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </Alert>
+            </div>
+          )}
+          <Button
+            v="danger"
+            className="mt-4"
+            aria-disabled={blocking.length > 0}
+            onClick={() =>
+              blocking.length
+                ? s.toast("Active orders must be finished or cancelled first", "error")
+                : setDeact(true)
+            }
+          >
+            Deactivate my account
+          </Button>
+          {blocking.length > 0 && (
+            <div className="mt-3">
+              <LinkButton to={home + "/orders"} v="secondary">
+                View my orders
+              </LinkButton>
+            </div>
+          )}
+        </Card>
+      </section>
+      {editing && <AddressForm initial={editing} onClose={() => setEditing(null)} onSaved={() => {
+        if (buyer && new URLSearchParams(window.location.search).get("redirect") === "/buyer/checkout") go("/buyer/checkout", true);
+      }} />}
+      {rm && (
+        <Confirm
+          title="Remove this address?"
+          text={`${rm.label} (${rm.fullAddress}) will be deleted.`}
+          confirm="Remove"
+          onConfirm={() => s.removeAddress(rm.id)}
+          onClose={() => setRm(null)}
+        />
       )}
-      {tab === "notices" && (
+      {deact && (
+        <Confirm
+          title="Deactivate your account?"
+          text="Your account will be restricted. An administrator can restore it."
+          confirm="Yes, deactivate"
+          cancel="Cancel"
+          onConfirm={s.deactivate}
+          onClose={() => setDeact(false)}
+        />
+      )}
+    </div>
+  );
+}
+
+function NotificationList() {
+  const s = useStore();
+  const unread = s.notices.filter(n => !n.read).length;
+  return (
+      <section aria-labelledby="notices-heading">
+        <h2 id="notices-heading" className="mb-3 text-lg font-semibold">Notifications{unread > 0 ? " (" + unread + ")" : ""}</h2>
         <div className="space-y-3">
           {unread > 0 && (
             <Button v="secondary" onClick={s.markAllNotices}>
               Mark all as read
             </Button>
           )}
+          {!s.notices.length && <Card className="p-5 text-sm text-slate-600">No notifications yet.</Card>}
           {s.notices.map((n) => (
             <Card
               key={n.id}
@@ -249,72 +297,10 @@ export function Profile() {
             </Card>
           ))}
         </div>
-      )}
-      {tab === "account" && (
-        <Card className="border-red-200 p-5">
-          <h2 className="text-lg font-semibold text-red-800">Deactivate account</h2>
-          <p className="mt-1 text-sm text-slate-700">
-            Your profile, wishlist and offers will be hidden. An administrator can restore your
-            account.
-          </p>
-          {blocking.length > 0 && (
-            <div className="mt-4">
-              <Alert tone="warn" title="You can't deactivate yet">
-                You have {blocking.length} order{blocking.length > 1 ? "s" : ""} in progress. Finish
-                or cancel {blocking.length > 1 ? "them" : "it"} first:
-                <ul className="mt-2 list-disc pl-5">
-                  {blocking.map((o) => (
-                    <li key={o.id}>
-                      <Link to={`/order/${o.id}`} className="font-semibold underline">
-                        {o.id}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </Alert>
-            </div>
-          )}
-          <Button
-            v="danger"
-            className="mt-4"
-            aria-disabled={blocking.length > 0}
-            onClick={() =>
-              blocking.length
-                ? s.toast("Active orders must be finished or cancelled first", "error")
-                : setDeact(true)
-            }
-          >
-            Deactivate my account
-          </Button>
-          {blocking.length > 0 && (
-            <div className="mt-3">
-              <LinkButton to="/orders" v="secondary">
-                View my orders
-              </LinkButton>
-            </div>
-          )}
-        </Card>
-      )}
-      {editing && <AddressForm initial={editing} onClose={() => setEditing(null)} />}
-      {rm && (
-        <Confirm
-          title="Remove this address?"
-          text={`${rm.label} (${rm.fullAddress}) will be deleted.`}
-          confirm="Remove"
-          onConfirm={() => s.removeAddress(rm.id)}
-          onClose={() => setRm(null)}
-        />
-      )}
-      {deact && (
-        <Confirm
-          title="Deactivate your account?"
-          text="Your account will be restricted. An administrator can restore it."
-          confirm="Yes, deactivate"
-          cancel="Cancel"
-          onConfirm={s.deactivate}
-          onClose={() => setDeact(false)}
-        />
-      )}
-    </div>
+      </section>
   );
+}
+
+export function Notifications() {
+  return <div className="mx-auto max-w-3xl"><NotificationList /></div>;
 }

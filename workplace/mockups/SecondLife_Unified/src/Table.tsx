@@ -27,6 +27,8 @@ export function DataTable<T extends { id: string }>({
   emptyTitle,
   emptyHint,
   resetKey,
+  pagination = true,
+  openLabel = "Inspect",
 }: {
   rows: T[];
   cols: Col<T>[];
@@ -36,6 +38,8 @@ export function DataTable<T extends { id: string }>({
   emptyTitle: string;
   emptyHint?: string;
   resetKey?: string;
+  pagination?: boolean;
+  openLabel?: string;
 }) {
   const [page, setPage] = useState(1);
   useEffect(() => setPage(1), [resetKey]);
@@ -95,12 +99,13 @@ export function DataTable<T extends { id: string }>({
                       <Btn
                         v="ghost"
                         className="!py-1"
+                        aria-label={`View ${r.id}`}
                         onClick={(e) => {
                           e.stopPropagation();
                           onOpen(r);
                         }}
                       >
-                        Inspect
+                        {openLabel}
                       </Btn>
                     </td>
                   )}
@@ -121,7 +126,7 @@ export function DataTable<T extends { id: string }>({
           {emptyHint && <p className="mt-1 text-sm text-slate-600">{emptyHint}</p>}
         </div>
       )}
-      <nav
+      {pagination && <nav
         aria-label="Pagination"
         className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-700"
       >
@@ -143,7 +148,7 @@ export function DataTable<T extends { id: string }>({
             Next
           </Btn>
         </div>
-      </nav>
+      </nav>}
     </div>
   );
 }

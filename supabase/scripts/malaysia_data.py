@@ -657,3 +657,7 @@ DATA = {'Users': [{'user_id': 'UID1001',
                        'description': 'Minimum mean rating for trusted-seller badge.',
                        'updated_by': 'UID1006',
                        'updated_at': '2026-10-01 00:00:00'}]}
+
+# Legacy fixture accounts have no collected public region. Never invent one.
+for user in DATA["Users"]:
+    user["region"] = None

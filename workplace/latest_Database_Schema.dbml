@@ -1,15 +1,17 @@
-// updated(1).md baseline: 19 tables, 127 fields, 29 foreign keys.
+// updated(1).md baseline: 19 tables, 128 fields, 29 foreign keys.
 // Cross-record ownership and event chronology are application invariants.
 
 Table Users {
   user_id varchar(8) [pk, not null]
   name varchar(120) [not null]
+  region varchar(120) [null]
   email varchar(120) [not null, unique]
   password_encoded varchar(36) [not null]
   role varchar(20) [not null]
   account_status varchar(50) [not null, default: 'ACTIVE']
   created_at timestamp [not null]
   checks {
+    `region IS NULL OR length(trim(region)) BETWEEN 2 AND 120` [name: 'chk_users_region']
     `user_id ~ '^UID[0-9]{4}$'` [name: 'chk_users_id_format']
     `role IN ('BUYER', 'SELLER', 'ADMIN')` [name: 'chk_users_1']
     `account_status IN ('ACTIVE', 'SUSPENDED', 'DEACTIVATED')` [name: 'chk_users_2']

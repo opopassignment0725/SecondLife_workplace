@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Profile } from "./screens/Profile";
+import { Profile, Notifications } from "./screens/Profile";
 import { ProductDetail, Products, Wishlist } from "./screens/Catalog";
 import { Cart, Checkout, OfferForm, Offers, Pay } from "./screens/Buying";
 import { Cases, OrderDetail, Orders, Reviews } from "./screens/Orders";
@@ -19,6 +19,7 @@ export function BuyerScreen({ route }: { route: string }) {
     reviews: <Reviews />,
     cases: <Cases />,
     profile: <Profile />,
+    notification: <Notifications />,
   };
   return <>{m[a] ?? <Products />}</>;
 }

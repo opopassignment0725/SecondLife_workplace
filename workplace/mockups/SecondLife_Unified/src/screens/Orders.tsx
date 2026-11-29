@@ -58,14 +58,14 @@ export function Orders() {
     <div>
       <PageTitle
         title="My orders"
-        sub="Each seller's items are a separate order that you pay independently."
+
       />
       <Tabs
         tabs={[
-          { id: "all", label: "All" },
-          { id: "unpaid", label: "To pay" },
-          { id: "progress", label: "In progress" },
-          { id: "done", label: "Finished" },
+          { id: "all", label: `All (${s.orders.length})` },
+          { id: "unpaid", label: `To pay (${s.orders.filter(o => s.orderStatus(o) === "AWAITING_PAYMENT").length})` },
+          { id: "progress", label: `In progress (${s.orders.filter(o => s.orderStatus(o) === "PAID").length})` },
+          { id: "done", label: `Finished (${s.orders.filter(o => ["COMPLETED", "CANCELLED", "EXPIRED"].includes(s.orderStatus(o))).length})` },
         ]}
         value={f}
         onChange={setF}
@@ -90,7 +90,7 @@ export function Orders() {
                         {o.id} · {fmtDate(o.createdAt)}
                       </p>
                     </div>
-                    <Chip tone={stTone[st]}>{stLabel[st]}</Chip>
+                    <Chip tone={stTone[st]}>{st === "PAID" ? (o.tracking === "PENDING" ? "To ship" : trLabel[o.tracking]) : stLabel[st]}</Chip>
                   </div>
                   <div className="mt-3 flex -space-x-2">
                     {o.lines.map((l) => (
@@ -107,8 +107,8 @@ export function Orders() {
                   </p>
                   <div className="mt-2 flex items-center justify-between text-sm">
                     <span className="font-bold text-emerald-800">{fmt(o.total)}</span>
-                    {st === "PAID" && <Chip tone="blue">{trLabel[o.tracking]}</Chip>}
-                    {st === "COMPLETED" && <Chip tone="green">Delivered</Chip>}
+
+
                   </div>
                   {st === "AWAITING_PAYMENT" && (
                     <p className="mt-2 flex items-center gap-2 text-sm font-medium text-amber-900">
@@ -121,7 +121,7 @@ export function Orders() {
                       <LinkButton to={`/pay/${o.id}`}>Pay now</LinkButton>
                     )}
                     <LinkButton to={`/order/${o.id}`} v="secondary">
-                      {st === "PAID" ? "Track order" : "View details"}
+                      {["SHIPPED", "IN_TRANSIT", "DELIVERED"].includes(o.tracking) ? "Track order" : "View details"}
                     </LinkButton>
                   </div>
                 </Card>
@@ -222,7 +222,7 @@ export function OrderDetail({ id }: { id: string }) {
       <PageTitle
         title={`Order ${o.id}`}
         sub={`${s.seller(o.sellerId).name} · placed ${fmtDate(o.createdAt)}`}
-        action={<Chip tone={stTone[st]}>{stLabel[st]}</Chip>}
+        action={<Chip tone={stTone[st]}>{st === "PAID" ? (o.tracking === "PENDING" ? "To ship" : trLabel[o.tracking]) : stLabel[st]}</Chip>}
       />
       <div className="grid items-start gap-6 @3xl:grid-cols-[1fr_380px]">
         <div className="space-y-4">
@@ -286,10 +286,6 @@ export function OrderDetail({ id }: { id: string }) {
                 <dt>Items</dt>
                 <dd>{fmt(o.subtotal)}</dd>
               </div>
-              <div className="flex justify-between">
-                <dt>Delivery</dt>
-                <dd>{fmt(o.shipping)}</dd>
-              </div>
               <div className="flex justify-between text-base font-bold">
                 <dt>Total</dt>
                 <dd>{fmt(o.total)}</dd>
@@ -308,14 +304,13 @@ export function OrderDetail({ id }: { id: string }) {
                 <Icon n="truck" className="size-5 text-emerald-700" />
                 Tracking
               </h2>
-              <Chip>Internal demo tracking</Chip>
+
             </div>
             {paid || done ? (
               <>
                 <Timeline o={o} />
                 <p className="mb-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
-                  Shipment deadlines are saved when the seller dispatches. Only the move to in
-                  transit is automatic. You confirm delivery and receipt yourself.
+                  Confirm receipt once your item arrives.
                 </p>
                 {paid && o.tracking === "PENDING" && (
                   <p className="mb-3 text-sm text-slate-600">
@@ -719,7 +714,7 @@ export function Cases() {
               <Card key={c.id} className="p-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-semibold">{c.type}</p>
+                    <p className="font-semibold">{c.type === "ORDER_DISPUTE" ? "Order dispute" : c.type === "PRODUCT_REPORT" ? "Product report" : c.type === "USER_REPORT" ? "User report" : c.type}</p>
                     <p className="text-xs text-slate-600">Opened {fmtDate(c.createdAt)}</p>
                   </div>
                   <Chip tone={caseTone[c.status]}>{caseLabel[c.status]}</Chip>
@@ -753,7 +748,7 @@ export function Cases() {
                   <p className="mt-2 text-sm text-emerald-800">Admin response: {c.resolution}</p>
                 )}
                 {["OPEN", "IN_REVIEW"].includes(c.status) && (
-                  <Button v="secondary" className="mt-3" onClick={() => setW(c.id)}>
+                  <Button v="dangerOutline" className="mt-3 w-full" onClick={() => setW(c.id)}>
                     Withdraw case
                   </Button>
                 )}
@@ -765,7 +760,7 @@ export function Cases() {
       {w && (
         <Confirm
           title="Withdraw this case?"
-          text="We'll stop reviewing it. If the problem comes back you can open a new case."
+          text={<><p className="mb-3 text-slate-500">{(() => { const c = s.cases.find(c => c.id === w)!; return `Order ${c.orderId} · ${s.orders.find(o => o.id === c.orderId)?.lines.map(l => l.title).join(", ") || s.product(c.productId)?.title || "Item details unavailable"}`; })()}</p><p>We'll stop reviewing it. If the problem comes back, you can open a new case.</p></>}
           confirm="Withdraw case"
           cancel="Keep case open"
           onConfirm={() => s.withdrawCase(w)}

@@ -67,10 +67,13 @@ export function Icon({
 }
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  v?: "primary" | "secondary" | "danger" | "ghost";
+  v?: "primary" | "secondary" | "danger" | "ghost" | "dangerOutline" | "muted" | "successOutline";
   sm?: boolean;
 };
 const bv = {
+  successOutline: "border border-emerald-200 bg-white text-emerald-800 hover:bg-emerald-50",
+  muted: "text-slate-500 hover:text-slate-700 hover:bg-slate-50",
+  dangerOutline: "border border-red-300 bg-white text-red-700 hover:bg-red-50 disabled:border-slate-200 disabled:text-slate-400 disabled:bg-slate-50",
   primary:
     "bg-emerald-700 text-white hover:bg-emerald-800 disabled:bg-slate-200 disabled:text-slate-600",
   secondary:
@@ -97,7 +100,7 @@ export function Link({
   return (
     <a
       href={
-        to.startsWith("/buyer") || to.startsWith("/seller") || to.startsWith("/admin")
+        to === "/login" || to.startsWith("/buyer") || to.startsWith("/seller") || to.startsWith("/admin")
           ? to
           : "/buyer" + to
       }
@@ -428,11 +431,13 @@ export function Modal({
   children,
   onClose,
   actions,
+  showClose = true,
 }: {
   title: string;
   children: ReactNode;
   onClose: () => void;
   actions: ReactNode;
+  showClose?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -459,13 +464,13 @@ export function Modal({
       >
         <div className="flex items-start justify-between gap-3">
           <h2 className="text-lg font-semibold">{title}</h2>
-          <button
+          {showClose && <button
             aria-label="Close dialog"
             onClick={onClose}
             className="-m-2 flex size-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
           >
             <Icon n="x" />
-          </button>
+          </button>}
         </div>
         <div className="mt-2 text-sm text-slate-700">{children}</div>
         <div className="mt-5 flex flex-col-reverse gap-2 @xl:flex-row @xl:justify-end">
@@ -482,6 +487,7 @@ export function Confirm({
   confirm,
   cancel = "Keep it",
   danger = true,
+  showClose = true,
   onConfirm,
   onClose,
 }: {
@@ -490,6 +496,7 @@ export function Confirm({
   confirm: string;
   cancel?: string;
   danger?: boolean;
+  showClose?: boolean;
   onConfirm: () => void | boolean | Promise<void | boolean>;
   onClose: () => void;
 }) {
@@ -497,6 +504,7 @@ export function Confirm({
   return (
     <Modal
       title={title}
+      showClose={showClose}
       onClose={() => { if (!pending) onClose(); }}
       actions={
         <>

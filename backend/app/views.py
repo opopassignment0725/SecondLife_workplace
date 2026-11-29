@@ -15,6 +15,32 @@ def resolution(value):
         return {'note': value or ''}
 
 
+def notification_text(n, raw):
+    """Present event-specific copy, including legacy notices, without rewriting history."""
+    kind, _, identity = n.get('event_key', '').partition(':')
+    titles = {'ORDER_PAID': 'Payment received', 'ORDER_COMPLETED': 'Order completed',
+              'ORDER_CANCELLED': 'Order cancelled', 'SHIPPED': 'Order shipped',
+              'IN_TRANSIT': 'Parcel in transit', 'REFUNDED': 'Refund processed',
+              'OFFER_CREATED': 'New offer received', 'OFFER_ACCEPTED': 'Offer accepted',
+              'OFFER_REJECTED': 'Offer declined', 'OFFER_WITHDRAWN': 'Offer withdrawn',
+              'OFFER_EXPIRED': 'Offer expired', 'CASE_CREATED': 'New case opened',
+              'CASE_RESOLVED': 'Case resolved', 'MODERATION': 'Listing availability changed'}
+    body = n['message'].replace('Simulated ', '').replace('simulated ', '')
+    if kind == 'ORDER_PAID':
+        payment = next((p for p in raw.get('payments', []) if p['order_id'] == identity), None)
+        if payment:
+            body = f"Buyer paid RM {payment['amount']:,.2f} for {identity}"
+    elif kind == 'ORDER_COMPLETED':
+        body = 'Buyer confirmed receipt for ' + identity
+    elif kind in ('SHIPPED', 'IN_TRANSIT'):
+        delivery = next((d for d in raw.get('deliveries', []) if d['delivery_id'] == identity), None)
+        if delivery:
+            body = 'Parcel for ' + delivery['order_id'] + (' has shipped.' if kind == 'SHIPPED' else ' is in transit.')
+    elif identity and kind != 'MODERATION' and identity not in body:
+        body = identity + ' · ' + body
+    return dict(title=titles.get(kind, kind.replace('_', ' ').capitalize() or 'Account update'), body=body)
+
+
 def state(u, actor):
     uid = actor['user_id']
     admin = actor['role'] == 'ADMIN'
@@ -60,7 +86,7 @@ def state(u, actor):
         rating = round(sum(ratings)/len(ratings), 2) if ratings else 0
         if admin or r['user_id'] in public_users:
             result['accounts'].append(dict(id=r['user_id'], name=r['name'], email=r['email'] if admin or r['user_id'] == uid else '',
-                phone='', role=r['role'], status=r['account_status'], rating=rating, reviewCount=len(ratings),
+                phone='', region=r.get('region'), role=r['role'], status=r['account_status'], rating=rating, reviewCount=len(ratings),
                 trusted=bool(ratings and len(ratings) >= trusted_minimum and rating >= trusted_threshold),
                 sales=sum(o['seller_id']==r['user_id'] and o['order_status']=='COMPLETED' for o in raw['orders']), since=r['created_at'].year))
     for p in products:
@@ -99,7 +125,7 @@ def state(u, actor):
     for c in cases:
         order = next((o for o in orders if o['order_id'] == c['order_id']), {})
         result['cases'].append(dict(id=c['case_id'], reporterId=c['reporter_id'], sellerId=order.get('seller_id', ''),
-            orderId=c['order_id'] or '', productId=c['product_id'] or '', type=c['case_type'], caseType=c['case_type'],
+            orderId=c['order_id'] or '', productId=c['product_id'] or '', subjectId=c['reported_user_id'] or '', type=c['case_type'], caseType=c['case_type'],
             details=c['description'], status=c['case_status'], createdAt=ms(c['created_at']),
             resolution=resolution(c['resolution_note']).get('note', ''), resolvedBy=c['resolved_by']))
     for r in raw['reviews']:
@@ -112,7 +138,7 @@ def state(u, actor):
             result['addresses'].append(dict(id=a['address_id'], userId=uid, label='Address', name=a['recipient_name'], phone=a['phone'],
                 fullAddress=a['full_address'], isDefault=a['is_default']))
     result['wishlist'] = [dict(userId=uid, productId=w['product_id'], note=w['note'] or '') for w in wishes]
-    result['notices'] = [dict(id=n['notification_id'], recipientId=uid, title='SecondLife', body=n['message'], at=ms(n['created_at']), read=bool(n['read_at']))
+    result['notices'] = [dict(id=n['notification_id'], recipientId=uid, **notification_text(n, raw), at=ms(n['created_at']), read=bool(n['read_at']))
                          for n in raw['notifications'] if n['recipient_id'] == uid]
     delivery_orders = {d['delivery_id']: oid for oid, d in deliveries.items()}
     result['events'] = [dict(id=e['event_id'], orderId=delivery_orders[e['delivery_id']], type=e['event_type'], at=ms(e['event_time']), source={'SHIPPED':'SELLER','CANCELLED':'SELLER','IN_TRANSIT':'SYSTEM','DELIVERED':'BUYER','RECEIPT_CONFIRMED':'BUYER'}[e['event_type']])

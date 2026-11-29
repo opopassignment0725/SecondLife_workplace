@@ -34,7 +34,7 @@ def dictionary():
                 description=description, example=example, pk='PK' in description,
                 unique=bool(re.search(r'\bunique\b', description, re.I)) and 'Unique identifier' not in description, ref=ref.groups() if ref else None,
                 pattern=f'{prefix[1]}[0-9]{{4}}' if prefix else None)
-    if len(result) != 19 or sum(map(len, result.values())) != 127:
+    if len(result) != 19 or sum(map(len, result.values())) != 128:
         raise ValueError('Unexpected final dictionary shape')
     return result
 
