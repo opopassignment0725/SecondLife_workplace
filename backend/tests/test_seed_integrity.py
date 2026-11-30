@@ -11,7 +11,7 @@ class SeedIntegrityTests(unittest.TestCase):
     def test_contract_and_all_foreign_keys(self):
         validate_data(DATA)
         c=dictionary()
-        self.assertEqual((len(c),sum(map(len,c.values()))),(19,127))
+        self.assertEqual((len(c),sum(map(len,c.values()))),(19,128))
         self.assertEqual(sum(bool(f['ref']) for fs in c.values() for f in fs.values()),29)
 
     def test_invalid_data_is_rejected(self):

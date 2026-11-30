@@ -1,4 +1,4 @@
-# Data Dictionary — 19 tables, 127 fields
+# Data Dictionary — 19 tables, 128 fields
 
 
 ### **Users**
@@ -7,6 +7,7 @@
 | ----- | ----- | ----- | ----- | ----- | ----- |
 | user\_id | Text | UIDNNNN | 8 | Unique identifier for the user (PK). | UID1001 |
 | name | Text | \- | 120 | Account display name. | Jane |
+| region | Text | State or city | 120 | Public seller state/city. Required by application on seller registration/profile save; nullable for legacy accounts and other roles. | Selangor |
 | email | Text | xxx@xxx.xxx | 120 | Trimmed, lowercased login email; unique. | jane@gmail.com |
 | password\_encoded  | Text | 24-36 characters; length divisible by 3; a-z, A-Z, 0-9, \$, \#  | 36 | Simulated password encryption using reversible character substitution. Each input character is represented by one of three assigned three-character codes. | Q7\$x4An5ZQ7\$x4An5ZQ7\$x4A |
 | role | Text | \- | 20 | Access role: BUYER, SELLER, or ADMIN. | BUYER |

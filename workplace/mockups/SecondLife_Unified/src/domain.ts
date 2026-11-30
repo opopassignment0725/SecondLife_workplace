@@ -6,6 +6,7 @@ export type Account = {
   name: string;
   email: string;
   phone: string;
+  region?: string | null;
   role: Role;
   status: "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
 };
@@ -26,6 +27,7 @@ export type Purchase = Order & {
 };
 export type Ticket = Case & {
   reporterId: string;
+  subjectId?: string;
   resolution?: string;
   resolvedBy?: string;
   caseType: "ORDER_DISPUTE" | "USER_REPORT" | "PRODUCT_REPORT";

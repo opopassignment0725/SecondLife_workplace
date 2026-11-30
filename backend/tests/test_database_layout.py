@@ -47,3 +47,38 @@ class PreflightTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+class RuntimeRepositorySchemaTests(unittest.TestCase):
+    def repository(self, legacy=False, wrong_region=False):
+        from app.repository import Repository
+        from sqlalchemy import Table, Column, String
+        repository = Repository()
+        contract, _ = preflight.validate_schema()
+        for name, fields in contract.items():
+            columns=[]
+            for field in fields:
+                if field == 'region' and legacy:
+                    continue
+                columns.append(Column('unexpected' if field == 'region' and wrong_region else field, String))
+            Table(name.lower(), repository.metadata, *columns)
+        return repository
+
+    def test_runtime_accepts_128_field_region_schema(self):
+        tables=self.repository().tables(None)
+        self.assertEqual(sum(len(table.c) for table in tables.values()),128)
+        self.assertIn('region',tables['users'].c)
+
+    def test_runtime_rejects_legacy_schema_with_actionable_message(self):
+        from fastapi import HTTPException
+        with self.assertRaises(HTTPException) as raised:
+            self.repository(legacy=True).tables(None)
+        self.assertEqual(raised.exception.status_code,503)
+        self.assertIn('apply_seller_region.py',raised.exception.detail)
+
+    def test_count_alone_cannot_replace_region(self):
+        from fastapi import HTTPException
+        with self.assertRaises(HTTPException):
+            self.repository(wrong_region=True).tables(None)
+
+if __name__ == '__main__':
+    unittest.main()

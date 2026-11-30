@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StoreProvider, useStore, useRoute, go } from "./store";
-import { Button, Icon, Link, Toasts, Confirm, Empty } from "./ui";
+import { Button, Icon, Link, Toasts, Empty } from "./ui";
 import { BuyerScreen } from "./BuyerScreen";
 import { Workplace } from "./Workspaces";
+import { Profile } from "./screens/Profile";
 import { Auth } from "./screens/Auth";
 const NAV = {
   buyer: [
@@ -13,7 +14,6 @@ const NAV = {
     ["orders", "Orders", "box"],
     ["reviews", "Reviews", "star"],
     ["cases", "Cases", "flag"],
-    ["profile", "Account", "user"],
   ],
   seller: [
     ["overview", "Overview", "home"],
@@ -22,7 +22,6 @@ const NAV = {
     ["orders", "Orders", "box"],
     ["delivery", "Delivery", "truck"],
     ["cases", "Cases", "flag"],
-    ["notifications", "Notifications", "bell"],
   ],
   admin: [
     ["overview", "Overview", "home"],
@@ -33,20 +32,75 @@ const NAV = {
     ["delivery", "Delivery", "truck"],
     ["cases", "Reports & disputes", "flag"],
     ["settings", "Settings", "shield"],
-    ["notifications", "Notifications", "bell"],
   ],
 };
+function AccountMenu() {
+  const s = useStore();
+  const [open, setOpen] = useState(false);
+  const container = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const profileButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    profileButton.current?.focus();
+    const outside = (event: PointerEvent) => {
+      if (!container.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") { setOpen(false); trigger.current?.focus(); }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", outside); document.removeEventListener("keydown", escape); };
+  }, [open]);
+  return <div ref={container} className="relative" onBlur={e => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOpen(false);
+  }}>
+    <button ref={trigger} type="button" aria-label="Account options" aria-expanded={open}
+      aria-controls="account-options" onClick={() => setOpen(!open)}
+      className="grid size-11 place-items-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-800 focus-visible:outline-2 focus-visible:outline-emerald-700">
+      {s.account?.name[0] ?? <Icon n="user" />}
+    </button>
+    {open && <div id="account-options" className="absolute right-0 top-full z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+      <div className="flex items-center gap-3 px-3 py-4">
+        <span className="grid size-12 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-800"><Icon n="user" className="size-6" /></span>
+        <div className="min-w-0">
+          <p className="break-words text-base font-semibold text-slate-900">{s.account?.name}</p>
+          <p className="mt-1 break-all text-sm text-slate-500">{s.account?.email}</p>
+        </div>
+      </div>
+      <hr className="border-slate-200" />
+      <button ref={profileButton} type="button" onClick={() => { setOpen(false); go("/" + s.account!.role.toLowerCase() + "/profile"); }}
+        className="flex min-h-11 w-full items-center gap-2 rounded-lg px-4 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50">
+        <Icon n="user" />Profile
+      </button>
+      <hr className="border-slate-200" />
+      <button type="button" onClick={s.logout}
+        className="min-h-11 w-full rounded-lg px-4 text-left text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:bg-red-50">Sign out</button>
+    </div>}
+  </div>;
+}
+
 function Shell() {
   const s = useStore();
   const route = useRoute();
   const [mobile, setMobile] = useState(false);
-  const [, role = "buyer", page = "products"] = route.split("/");
+  useEffect(() => { setMobile(false); }, [route]);
+  const [, role, requestedPage] = route.split("/");
+  const page = requestedPage || (role === "buyer" ? "products" : "overview");
+  const signedIn = !!s.account;
+  const home = s.account ? "/" + s.account.role.toLowerCase() : "/login";
+  useEffect(() => {
+    if (s.demoMode !== "normal") return;
+    if (!signedIn && route !== "/login") go("/login", true);
+    else if (signedIn && (route === "/login" || route === "/")) go(home, true);
+  }, [signedIn, s.demoMode, route, home]);
   const valid = role === "buyer" || role === "seller" || role === "admin";
   const nav = valid ? NAV[role] : [];
   const allowed =
     valid &&
     s.account?.role.toLowerCase() === role &&
-    (role === "buyer" || nav.some((n) => n[0] === page));
+    (page === "profile" || role === "buyer" || nav.some((n) => n[0] === page));
   const restricted = s.account && s.account.status !== "ACTIVE";
   return (
     <div className="min-h-screen bg-slate-50">
@@ -56,25 +110,18 @@ function Shell() {
       >
         Skip to content
       </a>
-      <div className="flex items-center justify-between bg-slate-900 px-6 py-2 text-sm text-white">
-        <span>SecondLife · Academic marketplace · Simulated payments</span>
-        <div className="flex gap-4">
-          {s.busy && <span role="status">Saving...</span>}
-          {s.account && <><button onClick={() => void s.refresh()}>Refresh</button><button onClick={s.logout}>Sign out</button></>}
-        </div>
-      </div>
       <header className="sticky top-0 z-30 flex min-h-18 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
         <div className="flex items-center gap-3">
-          <button
+          {signedIn && <button
             aria-label="Toggle navigation"
             aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
             className="flex size-11 items-center justify-center rounded-lg hover:bg-slate-100 lg:hidden"
           >
             <Icon n="menu" />
-          </button>
+          </button>}
           <Link
-            to={"/" + (valid ? role : "buyer") + (role === "buyer" ? "/products" : "/overview")}
+            to={home}
             className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-emerald-800"
           >
             <span className="grid size-10 place-items-center rounded-xl bg-emerald-700 text-white">
@@ -82,18 +129,18 @@ function Shell() {
             </span>
             SecondLife
           </Link>
-          <span className="hidden border-l border-slate-200 pl-3 text-sm capitalize text-slate-500 sm:block">
-            {role} workplace
+          <span className="border-l border-slate-200 pl-3 text-base font-medium text-slate-600 sm:text-lg">
+            {signedIn ? (s.account!.role === "BUYER" ? "Buyer Marketplace" : s.account!.role[0] + s.account!.role.slice(1).toLowerCase() + " workplace") : "Login page"}
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          <span className="hidden text-right text-xs text-slate-500 sm:block">
+        {signedIn && <div className="flex items-center gap-3">
+          <span className="hidden max-w-48 truncate text-right text-base font-semibold text-slate-900 sm:block">
             {s.account?.name}
-            <span className="block mt-1 font-semibold text-emerald-800">{s.account?.role}</span>
+            <span className="block mt-0.5 text-xs font-medium text-emerald-700">{s.account?.role}</span>
           </span>
           <button
             aria-label="View notifications"
-            onClick={() => go("/" + role + (role === "buyer" ? "/profile" : "/notifications"))}
+            onClick={() => go(home + "/notification")}
             className="relative grid size-11 place-items-center rounded-lg text-slate-600 hover:bg-slate-100"
           >
             <Icon n="bell" />
@@ -101,20 +148,18 @@ function Shell() {
               <span className="absolute right-2 top-2 size-2 rounded-full bg-emerald-600" />
             )}
           </button>
-          <div className="grid size-9 place-items-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-800">
-            {s.account?.name[0] ?? "?"}
-          </div>
-        </div>
+          <AccountMenu />
+        </div>}
       </header>
       <div className="mx-auto flex max-w-[1600px]">
-        <aside
+        {signedIn && <aside
           className={
             (mobile ? "block " : "hidden ") +
-            "fixed bottom-0 top-[122px] z-20 w-64 overflow-y-auto border-r border-slate-200 bg-white p-4 shadow-xl lg:sticky lg:top-18 lg:block lg:h-[calc(100vh-4.5rem)] lg:shrink-0 lg:shadow-none"
+            "fixed bottom-0 top-18 z-20 w-64 overflow-y-auto border-r border-slate-200 bg-white p-4 shadow-xl lg:sticky lg:top-18 lg:block lg:h-[calc(100vh-4.5rem)] lg:shrink-0 lg:shadow-none"
           }
         >
           <p className="px-3 pb-3 pt-2 text-[10px] font-bold uppercase tracking-[.16em] text-slate-400">
-            Your workplace
+            MENU
           </p>
           <nav aria-label="Workplace navigation" className="space-y-1">
             {nav.map(([path, label, icon]) => (
@@ -146,26 +191,17 @@ function Shell() {
               </a>
             ))}
           </nav>
-          <div className="mt-8 rounded-xl border border-emerald-100 bg-emerald-50 p-4">
-            <Icon n="leaf" className="mb-2 size-6 text-emerald-700" />
-            <p className="text-sm font-semibold text-emerald-900">
-              Give good things a second life.
-            </p>
-            <p className="mt-2 text-xs leading-5 text-emerald-800">
-              A connected pre-loved marketplace for Malaysia.
-            </p>
-          </div>
-        </aside>
+        </aside>}
         <main
           id="main"
           tabIndex={-1}
           className="@container min-w-0 flex-1 p-4 outline-none sm:p-6 xl:p-8"
         >
           {s.demoMode === "loading" ? <p role="status">Loading your account...</p> : s.demoMode === "error" ?
-            <Empty title="Connection unavailable" text="Check that the backend is running, then retry." action={<Button onClick={() => void s.refresh()}>Retry</Button>} /> : !valid ? (
-            <Empty title="Page not found" text="Sign in to enter your workplace." />
-          ) : !s.account ? (
+            <Empty title="Connection unavailable" text="Check that the backend is running, then retry." action={<Button onClick={() => void s.refresh()}>Retry</Button>} /> : !s.account ? (
             <Auth />
+          ) : !valid ? (
+            <Empty title="Page not found" text="Sign in to enter your workplace." />
           ) : restricted ? (
             <Empty
               title="Account restricted"
@@ -183,16 +219,15 @@ function Shell() {
                 <Button onClick={() => s.switchActor(s.actor)}>Return to my workplace</Button>
               }
             />
+          ) : page === "profile" ? (
+            <Profile key={s.actor} />
           ) : role === "buyer" ? (
-            <BuyerScreen key={s.actor} route={"/" + route.split("/").slice(2).join("/")} />
+            <BuyerScreen key={s.actor} route={requestedPage ? "/" + route.split("/").slice(2).join("/") : "/products"} />
           ) : (
             <Workplace key={s.actor + page} page={page} />
           )}
         </main>
       </div>
-      <footer className="border-t border-slate-200 bg-white px-6 py-4 text-center text-xs text-slate-500">
-        SecondLife · Academic marketplace · Data saved through the backend
-      </footer>
       <Toasts />
 
     </div>

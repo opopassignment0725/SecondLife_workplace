@@ -1,3 +1,4 @@
+from app.region import seller_region
 """Authenticated API boundary. Every business command commits as one transaction."""
 import hashlib
 import hmac
@@ -24,6 +25,7 @@ class Credentials(BaseModel):
 class Registration(Credentials):
     name: str = Field(min_length=2,max_length=120)
     role: str = 'BUYER'
+    region: str | None = Field(default=None, max_length=120)
 
 
 class Command(BaseModel):
@@ -75,11 +77,12 @@ def register(body: Registration, request: Request):
     require(re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+',email), 'Invalid email')
     require(valid_password(password),'Password requires 8-12 characters: a-z, A-Z, 0-9, !@#$%^&*()?')
     require(body.role in ('BUYER','SELLER'),'Only buyer or seller self-registration is permitted')
+    region = seller_region(body.region) if body.role == 'SELLER' else None
     encoded=encode_password(password)
     with transaction(request.app) as u:
         require(not u.rows('users',email=email),'Email already registered',409)
         user=u.add('users',name=string(body.name,120),email=email,password_encoded=encoded,role=body.role,
-                   account_status='ACTIVE',created_at=utcnow())
+                   account_status='ACTIVE',created_at=utcnow(),region=region)
         token=issue_token(user,request.app.state.settings.auth_secret.get_secret_value())
         return {'token':token,'actor':user['user_id'],'role':user['role']}
 

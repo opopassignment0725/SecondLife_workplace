@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "format": "oxfmt",
     "typecheck": "tsc --noEmit",
-    "test": "node tests/run.cjs"
+    "test": "node tests/run.cjs && node tests/auth-navigation.cjs"
   },
   "dependencies": {
     "react": "^19.0.0",

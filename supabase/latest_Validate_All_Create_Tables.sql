@@ -2,6 +2,7 @@
 WITH expected(table_name,column_name,data_type,nullable) AS (VALUES
 ('users','user_id','character varying(8)',false),
 ('users','name','character varying(120)',false),
+('users','region','character varying(120)',true),
 ('users','email','character varying(120)',false),
 ('users','password_encoded','character varying(36)',false),
 ('users','role','character varying(20)',false),
@@ -136,7 +137,7 @@ SELECT 'Users: f constraints',abs((SELECT count(*) FROM pg_constraint WHERE conr
 UNION ALL
 SELECT 'Users: u constraints',abs((SELECT count(*) FROM pg_constraint WHERE conrelid=to_regclass('public.users') AND contype='u')-1)
 UNION ALL
-SELECT 'Users: c constraints',abs((SELECT count(*) FROM pg_constraint WHERE conrelid=to_regclass('public.users') AND contype='c')-4)
+SELECT 'Users: c constraints',abs((SELECT count(*) FROM pg_constraint WHERE conrelid=to_regclass('public.users') AND contype='c')-5)
 UNION ALL
 SELECT 'Addresses: p constraints',abs((SELECT count(*) FROM pg_constraint WHERE conrelid=to_regclass('public.addresses') AND contype='p')-1)
 UNION ALL

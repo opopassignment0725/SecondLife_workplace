@@ -424,7 +424,7 @@ Each table belongs to one logical store. Multiple modules may access the same st
 
 | No. | Table / Store | Attributes | Purpose |
 |---:|---|---|---|
-| 1 | **Users — D1** | `user_id` **PK**, `name`, `email`, `password_encoded`, `role`, `account_status`, `created_at` | Account identity, access role, account state, and reputation derived from eligible reviews. |
+| 1 | **Users — D1** | `user_id` **PK**, `name`, `region`, `email`, `password_encoded`, `role`, `account_status`, `created_at` | Account identity, access role, account state, and reputation derived from eligible reviews. |
 | 2 | **Addresses — D1** | `address_id` **PK**, `user_id`, `recipient_name`, `phone`, `full_address`, `is_default` | Reusable user addresses. |
 | 3 | **Categories — D2** | `category_id` **PK**, `category_name` | Administrator-managed product categories. |
 | 4 | **ProductModels — D2** | `model_id` **PK**, `category_id`, `model_name`, `brand`, `model_description`, `created_at` | Shared model information reused by seller listings. |
@@ -727,7 +727,7 @@ The project design is aligned when:
 
 ### Physical implementation notes
 
-The final dictionary contains 19 tables and 127 fields. Data Format is authoritative for identifiers: UID, ADD, CAT, MOD, PROD, WISH, CART, CTI, OFR, ORD, OIT, PAY, DLV, EVT, REV, CAS and NTF are followed by exactly four digits; revisions use CLR plus four digits. Field Size 8 is the maximum text capacity. Date / Time values use UTC, represented as YYYY-MM-DD HH:MM:SS. Decimal sizes specify precision and scale, not character counts; Boolean display size does not describe PostgreSQL storage bytes.
+The final dictionary contains 19 tables and 128 fields. Data Format is authoritative for identifiers: UID, ADD, CAT, MOD, PROD, WISH, CART, CTI, OFR, ORD, OIT, PAY, DLV, EVT, REV, CAS and NTF are followed by exactly four digits; revisions use CLR plus four digits. Field Size 8 is the maximum text capacity. Date / Time values use UTC, represented as YYYY-MM-DD HH:MM:SS. Decimal sizes specify precision and scale, not character counts; Boolean display size does not describe PostgreSQL storage bytes.
 
 Declared DBML constraints define nullability, keys, uniqueness and row-local checks. Existing rules not superseded by the final dictionary are retained. Supplementary PostgreSQL indexes enforce one default address per user and unique current cart revisions. Cross-table ownership, eligible offer redemption, snapshot immutability, non-reuse of historical revisions, status transitions and inventory transactions remain application invariants.
 
@@ -735,7 +735,7 @@ The dictionary examples illustrate individual fields, not a transactionally cons
 
 ## Existing UML reference notes
 
-The current editable UML sources describe 19 persistent classes and 127 attributes. The approved editable sources are [UML Class.drawio](<diagrams/drawio/UML Class.drawio>) and [UML Class.drawio.xml](<diagrams/drawio/UML Class.drawio.xml>).
+The current editable UML sources describe 19 persistent classes and 128 attributes. The approved editable sources are [UML Class.drawio](<diagrams/drawio/UML Class.drawio>) and [UML Class.drawio.xml](<diagrams/drawio/UML Class.drawio.xml>).
 
 ![UML Class Diagram](<diagrams/images/UML Class Diagram.jpg>)
 

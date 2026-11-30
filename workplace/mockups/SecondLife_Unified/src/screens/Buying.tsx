@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { SHIPPING_FEE, PAY_WINDOW_MIN, type CartLine } from "../data";
+import { PAY_WINDOW_MIN, type CartLine } from "../data";
 import { countdown, fmt, fmtDate, go, useStore, type Issue } from "../store";
 import {
   Alert,
@@ -31,8 +31,7 @@ export function Cart() {
   const groups = [...new Set(lines.map((l) => s.product(l.productId).sellerId))];
   const sel = s.cart.filter((l) => l.status === "ACTIVE" && s.selected.includes(l.id));
   const selSellers = new Set(sel.map((l) => s.product(l.productId).sellerId));
-  const sub = sel.reduce((t, l) => t + l.qty * s.linePrice(l), 0),
-    ship = selSellers.size * SHIPPING_FEE;
+  const sub = sel.reduce((t, l) => t + l.qty * s.linePrice(l), 0);
   const toggle = (ids: string[], on: boolean) =>
     s.setSelected((x) => (on ? [...new Set([...x, ...ids])] : x.filter((y) => !ids.includes(y))));
 
@@ -80,7 +79,6 @@ export function Cart() {
                       )}
                       <Icon n="home" className="size-5 text-emerald-700" />
                       <span className="font-semibold">{sl.name}</span>
-                      <span className="hidden text-xs text-slate-600 @xl:inline">{sl.city}</span>
                     </div>
                     <ul className="divide-y divide-slate-100">
                       {gl.map((l) => (
@@ -103,15 +101,9 @@ export function Cart() {
                     <dt>Subtotal</dt>
                     <dd>{fmt(sub)}</dd>
                   </div>
-                  <div className="flex justify-between">
-                    <dt>
-                      Delivery ({selSellers.size} seller{selSellers.size === 1 ? "" : "s"})
-                    </dt>
-                    <dd>{fmt(ship)}</dd>
-                  </div>
                   <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold">
                     <dt>Total</dt>
-                    <dd>{fmt(sub + ship)}</dd>
+                    <dd>{fmt(sub)}</dd>
                   </div>
                 </dl>
                 {selSellers.size > 1 && (
@@ -191,6 +183,8 @@ function Row({ l, tab, onRemove }: { l: CartLine; tab: string; onRemove: () => v
             {l.offerId && <Chip tone="green">Offer price</Chip>}
             {(out || p.stock <= 2) && <StockChip p={p} />}
           </div>
+          <p className="mt-1 text-xs text-slate-600">{p.category}</p>
+          <p className="mt-1 text-xs text-slate-600">{s.seller(p.sellerId).name}{s.seller(p.sellerId).region ? ` · ${s.seller(p.sellerId).region}` : ""}</p>
           {price !== l.unitPrice && !out && (
             <p className="mt-1 text-xs font-medium text-amber-800">
               Price changed since you added this ({fmt(l.unitPrice)}).{" "}
@@ -216,15 +210,15 @@ function Row({ l, tab, onRemove }: { l: CartLine; tab: string; onRemove: () => v
           />
         )}
         {tab === "ACTIVE" ? (
-          <Button v="ghost" onClick={() => s.moveLine(l.id, "SAVED_FOR_LATER")}>
+          <Button onClick={() => s.moveLine(l.id, "SAVED_FOR_LATER")}>
             Save for later
           </Button>
         ) : (
-          <Button v="ghost" disabled={out} onClick={() => s.moveLine(l.id, "ACTIVE")}>
+          <Button disabled={out} onClick={() => s.moveLine(l.id, "ACTIVE")}>
             Move to cart
           </Button>
         )}
-        <Button v="ghost" className="text-red-700" onClick={onRemove}>
+        <Button v="danger" onClick={onRemove}>
           Remove
         </Button>
       </div>
@@ -235,7 +229,7 @@ function Row({ l, tab, onRemove }: { l: CartLine; tab: string; onRemove: () => v
       )}
       {out && (
         <p className="mt-2 pl-8 text-sm font-medium text-red-700">
-          Out of stock. Save it or remove it.
+          Unavailable. Save it or remove it.
         </p>
       )}
     </li>
@@ -251,7 +245,7 @@ export function Checkout() {
   const [issues, setIssues] = useState<Issue[] | null>(null);
   const [busy, setBusy] = useState(false);
   const sellers = [...new Set(lines.map((l) => s.product(l.productId).sellerId))];
-  const total = lines.reduce((t, l) => t + l.qty * l.unitPrice, 0) + sellers.length * SHIPPING_FEE;
+  const total = lines.reduce((t, l) => t + l.qty * l.unitPrice, 0);
 
   if (!lines.length)
     return (
@@ -263,7 +257,10 @@ export function Checkout() {
       />
     );
 
+  const hasAddress = s.addresses.some(a => a.id === addr);
+
   function place() {
+    if (!hasAddress || busy) return;
     setBusy(true);
     setIssues(null);
     setTimeout(async () => {
@@ -308,6 +305,7 @@ export function Checkout() {
           )}
           <Card className="p-4">
             <h2 className="mb-2 font-semibold">Delivery address</h2>
+            {!s.addresses.length && <div role="status" className="mb-3 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">No saved address yet.<br /><br />Add one before placing your order.</div>}
             <div role="radiogroup" aria-label="Delivery address" className="space-y-2">
               {s.addresses.map((a) => (
                 <label
@@ -332,17 +330,17 @@ export function Checkout() {
               ))}
             </div>
             <Link
-              to="/profile"
-              className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-emerald-800"
+              to="/buyer/profile?redirect=/buyer/checkout"
+              className={`mt-3 inline-flex min-h-11 items-center rounded-lg px-4 text-sm font-semibold ${s.addresses.length ? "bg-emerald-50 text-emerald-800" : "bg-emerald-700 text-white"}`}
             >
-              Manage addresses
+              {s.addresses.length ? "Manage address" : "Set up address"}
             </Link>
           </Card>
           {sellers.map((sid) => (
             <Card key={sid}>
               <div className="flex min-h-12 items-center justify-between border-b border-slate-100 px-4">
                 <span className="font-semibold">{s.seller(sid).name}</span>
-                <Chip>Separate order</Chip>
+
               </div>
               <ul className="divide-y divide-slate-100">
                 {lines
@@ -357,7 +355,7 @@ export function Checkout() {
                       <div className="min-w-0 flex-1">
                         <p className="line-clamp-2 font-medium">{s.product(l.productId).title}</p>
                         <p className="text-slate-600">
-                          Qty {l.qty}
+                          Quantity : {l.qty}
                           {l.offerId && " · Offer price"}
                         </p>
                       </div>
@@ -367,13 +365,6 @@ export function Checkout() {
               </ul>
             </Card>
           ))}
-          <Card className="border-dashed p-4">
-            <p className="text-sm font-semibold">Shared inventory validation</p>
-            <p className="mt-1 text-sm text-slate-600">
-              Prices, stock and cart revisions are checked together when you place orders. Changes
-              made in the seller workplace are reflected here.
-            </p>
-          </Card>
         </div>
         <Card className="p-4 @4xl:sticky @4xl:top-20">
           <h2 className="font-semibold">Payment summary</h2>
@@ -381,10 +372,6 @@ export function Checkout() {
             <div className="flex justify-between">
               <dt>Items</dt>
               <dd>{fmt(lines.reduce((t, l) => t + l.qty * l.unitPrice, 0))}</dd>
-            </div>
-            <div className="flex justify-between">
-              <dt>Delivery</dt>
-              <dd>{fmt(sellers.length * SHIPPING_FEE)}</dd>
             </div>
             <div className="flex justify-between border-t border-slate-200 pt-2 text-base font-bold">
               <dt>Total</dt>
@@ -396,13 +383,13 @@ export function Checkout() {
             You'll have {s.data.settings.paymentMinutes} minutes to pay each order. Items stay in
             your cart until payment goes through.
           </p>
-          <Button className="mt-4 w-full" disabled={busy || !addr} onClick={place}>
+          <Button className="mt-4 w-full" disabled={busy || !hasAddress} onClick={place}>
             {busy
               ? "Placing orders..."
               : `Place ${sellers.length} order${sellers.length > 1 ? "s" : ""}`}
           </Button>
           <p className="mt-2 text-center text-xs text-slate-600">
-            Payment is on the next step. It's a simulation for this prototype.
+{hasAddress ? "Payment is on the next step." : "Add a delivery address first."}
           </p>
         </Card>
       </div>
@@ -678,7 +665,7 @@ export function Offers() {
                       </Link>
                       <div className="mt-1.5 flex flex-wrap gap-1.5">
                         <Chip tone={offerTone[st]}>{offerLabel[st]}</Chip>
-                        {p.stock <= 0 && <Chip tone="red">Out of stock</Chip>}
+                        {p.stock <= 0 && <Chip tone="red">Unavailable</Chip>}
                       </div>
                     </div>
                   </div>
@@ -688,7 +675,7 @@ export function Offers() {
                       <dd className="font-medium">{fmt(p.price)}</dd>
                     </div>
                     <div>
-                      <dt className="text-xs text-slate-600">Proposed</dt>
+                      <dt className="text-xs text-slate-600">Your offer</dt>
                       <dd className="font-medium">{fmt(o.proposed)}</dd>
                     </div>
                     <div>
@@ -726,11 +713,11 @@ export function Offers() {
                         </LinkButton>
                       ) : (
                         <Button disabled={p.stock <= 0} onClick={() => s.addToCart(p.id, 1, o.id)}>
-                          {p.stock <= 0 ? "Out of stock" : `Add to cart at ${fmt(o.accepted!)}`}
+                          {p.stock <= 0 ? "Unavailable" : `Add to cart at ${fmt(o.accepted!)}`}
                         </Button>
                       ))}
                     {live && (
-                      <Button v="secondary" onClick={() => setW(o.id)}>
+                      <Button v="dangerOutline" className="w-full" onClick={() => setW(o.id)}>
                         Withdraw offer
                       </Button>
                     )}
@@ -739,11 +726,7 @@ export function Offers() {
                         Make a new offer
                       </LinkButton>
                     )}
-                    {st === "PENDING" && (
-                      <p className="text-xs text-slate-600">
-                        Waiting for a response in the seller workplace.
-                      </p>
-                    )}
+
                   </div>
                 </Card>
               );
@@ -754,7 +737,8 @@ export function Offers() {
       {w && (
         <Confirm
           title="Withdraw this offer?"
-          text="The seller will be told you withdrew it. You can make a new offer later."
+          showClose={false}
+          text={<><p className="mb-3 text-slate-500">{s.product(s.offers.find(o => o.id === w)!.productId).title} · {fmt(s.offers.find(o => o.id === w)!.proposed)}</p><p>The seller will be notified. You can still make a new offer later.</p></>}
           confirm="Withdraw offer"
           cancel="Keep offer"
           onConfirm={() => s.withdrawOffer(w)}

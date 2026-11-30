@@ -1,6 +1,8 @@
+import { RegionFields } from "../RegionFields";
+import { joinRegion, regionError } from "../region";
 import { useState } from "react";
-import { useStore, go } from "../store";
-import { Alert, Button, Card, Icon, TextInput, Tabs } from "../ui";
+import { useStore } from "../store";
+import { Alert, Button, Card, Icon, TextInput, Tabs, Field } from "../ui";
 
 export function Auth() {
   const s = useStore();
@@ -9,6 +11,8 @@ export function Auth() {
     name: "",
     email: "",
     phone: "",
+    city: "",
+    state: "",
     pw: "",
     pw2: "",
     terms: false,
@@ -26,10 +30,11 @@ export function Auth() {
     if (tab === "login") {
       if (!f.pw) er.pw = "Enter your password.";
     } else {
-      if (f.name.trim().length < 2) er.name = "Enter your full name.";
+      if (f.name.trim().length < 2) er.name = "Enter your username.";
       if (!/^[a-zA-Z0-9!@#$%^&*()?]{8,12}$/.test(f.pw))
         er.pw = "Use 8-12 characters: letters, digits or !@#$%^&*()?";
       if (f.pw2 !== f.pw) er.pw2 = "Passwords do not match.";
+      if (role === "SELLER" && regionError(f.city,f.state)) er.region = regionError(f.city,f.state);
       if (!f.terms) er.terms = "Please accept the terms to continue.";
     }
     setErr(er);
@@ -42,14 +47,14 @@ export function Auth() {
         s.toast("Welcome back");
       }
     } else {
-      const message = await s.register(f.name,f.email,f.pw,role);
+      const message = await s.register(f.name,f.email,f.pw,role,joinRegion(f.city,f.state));
       if(message)setFormErr(message); else s.toast("Account created");
     }
   }
 
   return (
-    <div className="mx-auto grid min-h-[70vh] max-w-5xl items-center gap-8 px-4 py-8 @3xl:grid-cols-2 @3xl:py-16">
-      <div className="@max-3xl:hidden">
+    <div className="mx-auto grid min-h-[calc(100dvh-9rem)] max-w-5xl items-center gap-8 px-4 py-8 @3xl:grid-cols-2 @3xl:py-16">
+      <div>
         <span className="inline-flex items-center gap-2 text-xl font-extrabold text-emerald-800">
           <span className="flex size-9 items-center justify-center rounded-lg bg-emerald-700 text-white">
             <Icon n="tag" />
@@ -57,17 +62,16 @@ export function Auth() {
           SecondLife
         </span>
         <h1 className="mt-6 text-4xl font-extrabold tracking-tight text-slate-900">
-          Good things deserve a second life.
+          Great finds, second-hand prices.
         </h1>
         <p className="mt-4 text-lg text-slate-600">
-          Buy preloved electronics, fashion and home goods from trusted Malaysian sellers. Make
-          offers, track orders and pay securely.
+          Make offers, pay safely, and track every order in one place.
         </p>
         <ul className="mt-6 space-y-3 text-slate-700">
           {[
-            "Offers with clear expiry times",
-            "One order per seller, paid independently",
-            "Rate sellers after your order is complete",
+            "Clear expiry on every offer",
+            "Pay each seller separately",
+            "Rate sellers after delivery",
           ].map((t) => (
             <li key={t} className="flex items-center gap-3">
               <span className="flex size-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-800">
@@ -79,12 +83,6 @@ export function Auth() {
         </ul>
       </div>
       <Card className="p-5 @xl:p-8">
-        <div className="mb-4 flex items-center gap-2 text-lg font-extrabold text-emerald-800 @3xl:hidden">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-emerald-700 text-white">
-            <Icon n="tag" className="size-4" />
-          </span>
-          SecondLife
-        </div>
         <Tabs
           tabs={[
             { id: "login", label: "Log in" },
@@ -101,30 +99,28 @@ export function Auth() {
           {formErr && <Alert tone="error">{formErr}</Alert>}
           {tab === "register" && (
             <TextInput
-              label="Full name"
+              label="Username"
               autoComplete="name"
               value={f.name}
               onChange={(e) => set("name", e.target.value)}
               error={err.name}
-              placeholder="Aisyah binti Rahman"
+              placeholder="SecondLife user's name"
             />
           )}
           <TextInput
             label="Email"
             type="email"
+            placeholder="secondlifeuser@example.com"
             autoComplete="email"
             value={f.email}
             onChange={(e) => set("email", e.target.value)}
             error={err.email}
           />
-          {tab === "register" && <label className="block text-sm">Account type
-            <select className="ml-3 rounded border p-2" value={role} onChange={e=>setRole(e.target.value as "BUYER"|"SELLER")}>
-              <option value="BUYER">Buyer</option><option value="SELLER">Seller</option>
-            </select>
-          </label>}
+
           <TextInput
             label="Password"
             type="password"
+              placeholder="8 - 12 characters"
             maxLength={12}
             autoComplete={tab === "login" ? "current-password" : "new-password"}
             value={f.pw}
@@ -135,12 +131,24 @@ export function Auth() {
             <TextInput
               label="Confirm password"
               type="password"
+              placeholder="8 - 12 characters"
             maxLength={12}
               autoComplete="new-password"
               value={f.pw2}
               onChange={(e) => set("pw2", e.target.value)}
               error={err.pw2}
             />
+          )}
+          {tab === "register" && (
+            <Field label="What is your role?">
+              {(props) => <select {...props} value={role} onChange={e => setRole(e.target.value as "BUYER" | "SELLER")}>
+                <option value="BUYER">Buyer</option>
+                <option value="SELLER">Seller</option>
+              </select>}
+            </Field>
+          )}
+          {tab === "register" && role === "SELLER" && (
+            <RegionFields city={f.city} state={f.state} onCity={v=>set("city",v)} onState={v=>set("state",v)} error={err.region} />
           )}
           {tab === "register" && (
             <div>
@@ -151,17 +159,17 @@ export function Auth() {
                   checked={f.terms}
                   onChange={(e) => set("terms", e.target.checked)}
                 />
-                I agree to the Terms of Use and Privacy Policy
+                I agree to use SecondLife responsibly
               </label>
               {err.terms && <p className="mt-1 text-sm font-medium text-red-700">{err.terms}</p>}
             </div>
           )}
           <Button type="submit" className="w-full" disabled={s.busy}>
-            {tab === "login" ? "Log in" : "Create account"}
+            {s.busy ? "Please wait..." : tab === "login" ? "Log in" : "Create account"}
           </Button>
           {tab === "login" && (
             <p className="rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
-              Use your registered email and password. Existing sample accounts require a password to be set by the project operator.
+              Use your registered email and password.
             </p>
           )}
         </form>

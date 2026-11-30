@@ -13,8 +13,11 @@ import {
   Confirm,
   Alert,
   DataGate,
+  Link,
+  LinkButton,
+  Tabs,
 } from "./ui";
-import { DataTable } from "./Table";
+import { DataTable, type Col } from "./Table";
 import { available, productStatus, type Listing, type Purchase } from "./domain";
 
 export function Status({ value }: { value: string }) {
@@ -39,7 +42,7 @@ export function Status({ value }: { value: string }) {
   return (
     <Chip
       tone={
-        green
+        value === "WITHDRAWN" ? "gray" : green
           ? "green"
           : red
             ? "red"
@@ -91,77 +94,56 @@ function Stat({ label, value, icon }: { label: string; value: ReactNode; icon: s
 }
 export function Overview() {
   const s = useStore();
-  const admin = s.account?.role === "ADMIN";
-  const listings = s.data.products.filter((p) => admin || p.sellerId === s.actor);
-  const os = s.orders;
-  return (
-    <>
-      <PageTitle
-        title={admin ? "Platform overview" : "Seller overview"}
-        sub={
-          admin
-            ? "A shared view of your marketplace, transactions and community."
-            : "Your listings, incoming orders and next actions in one place."
-        }
-      />
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat
-          icon="tag"
-          label={admin ? "Total listings" : "Your listings"}
-          value={listings.length}
-        />
-        <Stat icon="box" label="Orders" value={os.length} />
-        <Stat
-          icon="truck"
-          label="Ready to ship"
-          value={os.filter((o) => o.status === "PAID" && o.tracking === "PENDING").length}
-        />
-        <Stat
-          icon="flag"
-          label="Open cases"
-          value={s.cases.filter((c) => ["OPEN", "IN_REVIEW"].includes(c.status)).length}
-        />
-      </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
-        <Card className="p-5">
-          <h2 className="mb-4 text-lg font-semibold">Recent transactions</h2>
-          <DataTable
-            rows={os.slice(0, 6)}
-            cols={[
-              {
-                header: "Order",
-                render: (o) => <span className="break-all font-medium">{o.id}</span>,
-              },
-              { header: "Status", render: (o) => <Status value={o.status} /> },
-              { header: "Total", render: (o) => fmt(o.total) },
-            ]}
-            emptyTitle="No orders yet"
-            emptyHint="Buyer checkout creates orders here."
-          />
-        </Card>
-        <Card className="p-5">
-          <span className="flex size-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-            <Icon n="shield" className="size-7" />
-          </span>
-          <h2 className="mt-4 text-lg font-semibold">One marketplace. Connected.</h2>
-          <p className="mt-2 text-sm leading-6 text-slate-600">
-            Listings, offers, orders and cases are stored in the shared database. Sign in with
-            the appropriate account in separate tabs to follow a transaction across workplaces.
-          </p>
-          <div className="mt-5 border-t border-slate-200 pt-4 text-sm text-slate-600">
-            Paid volume{" "}
-            <strong className="float-right text-slate-900">
-              {fmt(
-                os
-                  .filter((o) => ["PAID", "COMPLETED"].includes(o.status))
-                  .reduce((n, o) => n + o.total - (o.refund?.executedAt ? o.refund.amount : 0), 0),
-              )}
-            </strong>
-          </div>
-        </Card>
-      </div>
-    </>
-  );
+  if(s.account?.role !== "ADMIN") return <SellerOverview />;
+  const paid = s.orders.filter(o=>["PAID","COMPLETED"].includes(o.status));
+  const volume = paid.reduce((n,o)=>n+o.total-(o.refund?.executedAt?o.refund.amount:0),0);
+  const top = s.data.accounts.filter(a=>a.role==="SELLER").map(a=>({name:a.name,id:a.id,units:s.orders.filter(o=>o.sellerId===a.id && o.status==="COMPLETED").reduce((n,o)=>n+o.lines.reduce((t,l)=>t+l.qty,0),0)})).filter(a=>a.units>0).sort((a,b)=>b.units-a.units || a.name.localeCompare(b.name)).slice(0,3);
+  const stats=[
+    {label:"Active listings",icon:"tag",value:s.data.products.filter(p=>productStatus(p)==="AVAILABLE").length,to:"/admin/listings"},
+    {label:"Pending offers",icon:"tag",value:s.offers.filter(o=>s.offerStatus(o)==="PENDING").length,to:"/admin/offers"},
+    {label:"Ready to ship",icon:"truck",value:s.orders.filter(o=>o.status==="PAID" && o.tracking==="PENDING").length,to:"/admin/delivery"},
+    {label:"Open cases",icon:"flag",value:s.cases.filter(c=>["OPEN","IN_REVIEW"].includes(c.status)).length,to:"/admin/cases"}
+  ];
+  return <><PageTitle title="Platform overview" sub="Monitor marketplace activity and pending tasks." />
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(stat=><Link key={stat.label} to={stat.to} className="rounded-xl hover:shadow-md"><Stat {...stat} /></Link>)}</div>
+    <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <Card className="p-5"><h2 className="mb-4 text-lg font-semibold">Recent transactions</h2><DataTable rows={[...s.orders].sort((a,b)=>b.createdAt-a.createdAt).slice(0,6)} cols={[
+        {header:"Order",render:o=>o.id},{header:"Seller",render:o=>s.seller(o.sellerId).name},{header:"Status",render:o=><Status value={o.status} />},{header:"Total",render:o=>fmt(o.total)}
+      ]} emptyTitle="No orders yet" /></Card>
+      <Card className="p-5"><h2 className="text-2xl font-bold">Paid volume: {fmt(volume)}</h2>
+        <LinkButton className="mt-5 w-full" to="/admin/listings">Manage listings</LinkButton>
+        <h3 className="mt-6 font-semibold">Top sellers</h3><p className="mt-1 text-xs text-slate-500">By items sold in completed orders</p>
+        {top.length?<ol className="mt-3 space-y-3">{top.map((a,i)=><li key={a.id} className="flex justify-between gap-3 text-sm"><span>{i+1}. {a.name}</span><span className="text-slate-500">{a.units} sold</span></li>)}</ol>:<p className="mt-3 text-sm text-slate-500">No completed sales yet.</p>}
+      </Card>
+    </div>
+  </>;
+}
+
+function SellerOverview() {
+  const s = useStore();
+  const stats = [
+    {label:"Active listings",icon:"tag",value:s.data.products.filter(p=>p.sellerId===s.actor && productStatus(p)==="AVAILABLE").length,to:"/seller/listings"},
+    {label:"Pending offers",icon:"tag",value:s.offers.filter(o=>s.offerStatus(o)==="PENDING").length,to:"/seller/offers"},
+    {label:"Ready to ship",icon:"truck",value:s.orders.filter(o=>o.status==="PAID" && o.tracking==="PENDING").length,to:"/seller/delivery"},
+    {label:"Open cases",icon:"flag",value:s.cases.filter(c=>["OPEN","IN_REVIEW"].includes(c.status)).length,to:"/seller/cases"},
+  ];
+  const recent = [...s.orders].sort((a,b)=>b.createdAt-a.createdAt).slice(0,4);
+  const sales = s.orders.filter(o=>["PAID","COMPLETED"].includes(o.status)).reduce((n,o)=>n+o.total-(o.refund?.executedAt?o.refund.amount:0),0);
+  return <>
+    <PageTitle title="Seller overview" sub="Your listings, incoming orders and next actions in one place." />
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(stat=><Link key={stat.label} to={stat.to} className="rounded-xl focus-visible:outline-emerald-700 hover:shadow-md"><Stat {...stat} /></Link>)}</div>
+    <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
+      <Link to="/seller/orders" className="block rounded-xl focus-visible:outline-emerald-700 hover:shadow-md"><Card className="p-5">
+        <h2 className="mb-4 text-lg font-semibold">Recent orders</h2>
+        <DataTable rows={recent} pagination={false} cols={[
+          {header:"Order",render:o=>o.id},{header:"Status",render:o=><Status value={o.status} />},{header:"Total",render:o=>fmt(o.total)}
+        ]} emptyTitle="No orders yet" emptyHint="Your latest orders will appear here." />
+      </Card></Link>
+      <Card className="p-5"><h2 className="text-2xl font-bold">Total sales: {fmt(sales)}</h2>
+        <LinkButton className="mt-6 w-full" to="/seller/listings?new=1"><Icon n="plus" />List a new item</LinkButton>
+      </Card>
+    </div>
+  </>;
 }
 
 export function Listings() {
@@ -169,7 +151,7 @@ export function Listings() {
   const admin = s.account?.role === "ADMIN";
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("ALL");
-  const [edit, setEdit] = useState<Listing | null | undefined>();
+  const [edit, setEdit] = useState<Listing | null | undefined>(() => !admin && new URLSearchParams(window.location.search).get("new") === "1" ? null : undefined);
   const [target, setTarget] = useState<Listing>();
   const rows = s.data.products.filter(
     (p) =>
@@ -180,11 +162,11 @@ export function Listings() {
   return (
     <>
       <PageTitle
-        title={admin ? "Listing moderation" : "My listings"}
+        title={admin ? "Listing moderation" : "Product listing"}
         sub={
           admin
-            ? "Review shared listings and control marketplace availability."
-            : "Manage prices and inventory. Reserved units are protected."
+            ? "Review marketplace listings and manage their availability."
+            : "Manage your items, prices, and availability."
         }
         action={
           !admin && (
@@ -218,7 +200,7 @@ export function Listings() {
               render: (p) => (
                 <div>
                   <p className="font-semibold">{p.title}</p>
-                  <p className="mt-1 text-xs text-slate-500">{s.seller(p.sellerId).name}</p>
+                  {admin && <p className="mt-1 text-xs text-slate-500">{s.seller(p.sellerId).name}</p>}
                 </div>
               ),
             },
@@ -227,10 +209,7 @@ export function Listings() {
               header: "Stock",
               render: (p) => (
                 <div>
-                  {p.stock} on hand
-                  <p className="text-xs text-slate-500">
-                    {p.reserved} reserved · {available(p)} available
-                  </p>
+                  {productStatus(p) === "SOLD" ? "-" : <>{available(p)} available{p.reserved > 0 && <p className="text-xs text-slate-500">{p.reserved} reserved</p>}</>}
                 </div>
               ),
             },
@@ -238,14 +217,14 @@ export function Listings() {
             {
               header: "Actions",
               render: (p) =>
-                admin ? (
-                  <Button v="secondary" onClick={() => setTarget(p)}>
+                admin ? (productStatus(p) === "SOLD" ? <span>-</span> :
+                  <Button v={p.enabled ? "dangerOutline" : "successOutline"} onClick={() => setTarget(p)}>
                     {p.enabled ? "Disable" : "Restore"}
                   </Button>
                 ) : (
                   <Button v="secondary" onClick={() => setEdit(p)}>
-                    <Icon n="edit" />
-                    Edit
+                    <Icon n={productStatus(p) === "SOLD" ? "eye" : "edit"} />
+                    {productStatus(p) === "SOLD" ? "View" : "Edit"}
                   </Button>
                 ),
             },
@@ -279,7 +258,9 @@ function ListingForm({ listing, onClose }: { listing: Listing | null; onClose: (
     desc: listing?.desc ?? "",
     enabled: listing?.enabled ?? true,
   });
+  const readOnly = !!listing && productStatus(listing) === "SOLD";
   const save = async () => {
+    if (readOnly) return;
     if (
       await s.saveListing({
         ...f,
@@ -293,18 +274,18 @@ function ListingForm({ listing, onClose }: { listing: Listing | null; onClose: (
   };
   return (
     <Modal
-      title={listing ? "Edit listing" : "Create listing"}
+      title={readOnly ? "Listing details" : listing ? "Edit listing" : "Create listing"}
       onClose={onClose}
       actions={
         <>
           <Button v="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button onClick={save}>Save listing</Button>
+          {!readOnly && <Button onClick={save}>Save listing</Button>}
         </>
       }
     >
-      <div className="space-y-4">
+      <fieldset disabled={readOnly} className="space-y-4">
         <Field label="Catalogue model">
           {(p) => (
             <select
@@ -371,13 +352,14 @@ function ListingForm({ listing, onClose }: { listing: Listing | null; onClose: (
         {listing && !listing.enabled && (
           <p className="text-xs">Ask Admin to restore a disabled listing.</p>
         )}
-      </div>
+      </fieldset>
     </Modal>
   );
 }
 
 export function IncomingOffers() {
   const s = useStore();
+  const admin = s.account?.role === "ADMIN";
   const [q, setQ] = useState("");
   const rows = s.offers.filter((o) =>
     s.product(o.productId)?.title.toLowerCase().includes(q.toLowerCase()),
@@ -386,8 +368,9 @@ export function IncomingOffers() {
     <>
       <PageTitle
         title="Incoming offers"
-        sub="Accepting an offer does not reserve stock. The original deadline is retained."
+        sub="Accepting an offer doesn't hold the item—it stays available until the buyer checks out."
       />
+      {!s.offers.length && !q.trim() ? <Empty title="No offers yet" text="Offers submitted by buyers will appear here." /> : <>
       <Search value={q} set={setQ} placeholder="Search offered products" />
       <Card>
         <DataTable
@@ -408,9 +391,9 @@ export function IncomingOffers() {
             { header: "Offer", render: (o) => fmt(o.proposed) },
             { header: "Status", render: (o) => <Status value={s.offerStatus(o)} /> },
             { header: "Remaining", render: (o) => countdown(o.expiresAt - s.now) },
-            {
+            ...(!admin ? [{
               header: "Decision",
-              render: (o) => (
+              render: (o: (typeof rows)[number]) => (
                 <div className="flex gap-2">
                   <Button
                     disabled={s.offerStatus(o) !== "PENDING"}
@@ -427,12 +410,12 @@ export function IncomingOffers() {
                   </Button>
                 </div>
               ),
-            },
+            }] : []),
           ]}
           emptyTitle="No offers found"
           emptyHint="Offers submitted by buyers will appear here."
         />
-      </Card>
+      </Card></>}
     </>
   );
 }
@@ -441,79 +424,57 @@ export function ManagedOrders({ deliveryOnly = false }: { deliveryOnly?: boolean
   const s = useStore();
   const admin = s.account?.role === "ADMIN";
   const [q, setQ] = useState("");
+  const [filter, setFilter] = useState("ALL");
   const [chosen, setChosen] = useState<string>();
-  const rows = s.orders.filter(
-    (o) =>
-      (!deliveryOnly || ["PAID", "COMPLETED"].includes(o.status)) &&
-      (o.id.toLowerCase().includes(q.toLowerCase()) ||
-        o.lines.some((l) => l.title.toLowerCase().includes(q.toLowerCase()))),
+  const [shipping, setShipping] = useState<string>();
+  const matches = (o: Purchase) => filter === "ALL" ||
+    (filter === "PAID" && o.status === "PAID") || (filter === "COMPLETED" && o.status === "COMPLETED") || (filter === "CANCELLED" && o.status === "CANCELLED") ||
+    (filter === "READY" && o.status === "PAID" && o.tracking === "PENDING") ||
+    (filter === "UNPAID" && o.status === "AWAITING_PAYMENT") ||
+    (filter === "SHIPPED" && ["SHIPPED", "IN_TRANSIT"].includes(o.tracking)) ||
+    (filter === "DELIVERED" && o.tracking === "DELIVERED") ||
+    (filter === "FINISHED" && ["COMPLETED", "CANCELLED", "EXPIRED"].includes(s.orderStatus(o)));
+  const rows = s.orders.filter(o => (!deliveryOnly || ["PAID", "COMPLETED"].includes(o.status)) && matches(o) &&
+    (o.id + " " + o.lines.map(l=>l.title).join(" ")).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>b.createdAt-a.createdAt);
+  const order = s.data.orders.find(o=>o.id===chosen);
+  const shipment = s.data.orders.find(o=>o.id===shipping);
+  const cols: Col<Purchase>[] = [
+    {header:"Order ID",render:o=><div className="max-w-64 break-all font-medium">{o.id}<p className="mt-1 text-xs text-slate-500">{o.lines.map(l=>l.title).join(", ")}</p></div>},
+    {header:"Buyer",render:o=>s.data.accounts.find(a=>a.id===o.buyerId)?.name},
+    ...(admin ? [{header:"Seller",render:(o:Purchase)=>s.seller(o.sellerId).name}] : []),
+  ];
+  if(deliveryOnly) cols.push(
+    {header:"Delivery",render:o=>o.tracking==="PENDING"?<Chip tone="amber">Ready to ship</Chip>:<Status value={o.tracking} />},
+    {header:"Courier",render:o=>o.courier || <span className="text-slate-400">Not shipped yet</span>},
+    {header:"Tracking ID",render:o=>o.trackingNumber || <span className="text-slate-400">Not shipped yet</span>},
+    {header:"Actions",render:o=>!admin && o.status==="PAID" && o.tracking==="PENDING"?<Button onClick={()=>setShipping(o.id)}>Ship order</Button>:<Button v="secondary" onClick={()=>setChosen(o.id)}>View order</Button>},
   );
-  const order = s.data.orders.find((o) => o.id === chosen);
-  return (
-    <>
-      <PageTitle
-        title={deliveryOnly ? "Delivery tracking" : "Orders & payments"}
-        sub={
-          admin
-            ? "Inspect the same transaction records shown to buyers and sellers."
-            : "Register shipping after payment and follow buyer confirmation."
-        }
-      />
-      <Search value={q} set={setQ} placeholder="Search orders or products" />
-      <Card>
-        <DataTable
-          rows={rows}
-          resetKey={q}
-          cols={[
-            {
-              header: "Order",
-              render: (o) => (
-                <div className="max-w-64 break-all font-medium">
-                  {o.id}
-                  <p className="mt-1 text-xs text-slate-500">
-                    {o.lines.map((l) => l.title).join(", ")}
-                  </p>
-                </div>
-              ),
-            },
-            {
-              header: "Buyer / seller",
-              render: (o) => (
-                <div>
-                  {s.data.accounts.find((a) => a.id === o.buyerId)?.name}
-                  <p className="text-xs text-slate-500">{s.seller(o.sellerId).name}</p>
-                </div>
-              ),
-            },
-            { header: "Total", render: (o) => fmt(o.total) },
-            {
-              header: "Order / delivery",
-              render: (o) => (
-                <div className="flex flex-col items-start gap-2">
-                  <Status value={o.status} />
-                  <Status value={o.tracking} />
-                  {o.refund && (
-                    <Status value={o.refund.executedAt ? "REFUNDED" : "REFUND AUTHORISED"} />
-                  )}
-                </div>
-              ),
-            },
-            {
-              header: "Actions",
-              render: (o) => (
-                <Button v="secondary" onClick={() => setChosen(o.id)}>
-                  View order
-                </Button>
-              ),
-            },
-          ]}
-          emptyTitle="No matching orders"
-          emptyHint="Checkout and successful payments appear here."
-        />
-      </Card>
-      {order && <OrderPanel order={order} onClose={() => setChosen(undefined)} admin={admin} />}
-    </>
+  else cols.push(
+    {header:"Total",render:o=>fmt(o.total)},
+    {header:"Order",render:o=><div className="flex flex-col items-start gap-2"><Status value={o.status} />{o.refund && <Status value={o.refund.executedAt?"REFUNDED":"REFUND AUTHORISED"} />}</div>},
+
   );
+  const tabs = admin && !deliveryOnly ? [{id:"ALL",label:"All"},{id:"PAID",label:"Paid"},{id:"COMPLETED",label:"Completed"},{id:"CANCELLED",label:"Cancelled"}] : deliveryOnly ? [{id:"ALL",label:"All"},{id:"READY",label:"Ready to ship"},{id:"SHIPPED",label:"Shipped"},{id:"DELIVERED",label:"Delivered"}] :
+    [{id:"ALL",label:"All"},{id:"UNPAID",label:"To pay"},{id:"READY",label:"Ready to ship"},{id:"SHIPPED",label:"Shipped"},{id:"DELIVERED",label:"Delivered"},{id:"FINISHED",label:"Finished"}];
+  return <>
+    <PageTitle title={deliveryOnly?"Delivery":admin?"Orders & payments":"Orders"} sub={admin?"Monitor all marketplace orders, payments, and transaction statuses.":deliveryOnly?"Ship paid orders and follow their delivery progress.":"Track buyer payments, ship orders, and follow delivery status."} />
+    <Tabs tabs={tabs} value={filter} onChange={setFilter} />
+    <Search value={q} set={setQ} placeholder="Search orders or products" />
+    <Card><DataTable rows={rows} resetKey={q+filter+deliveryOnly} cols={cols} onOpen={!deliveryOnly?o=>setChosen(o.id):undefined} openLabel={"\u2192"} emptyTitle="No matching orders" emptyHint="Orders matching your filters will appear here." /></Card>
+    {order && <OrderPanel order={order} onClose={()=>setChosen(undefined)} admin={admin} />}
+    {shipment && <ShipPanel order={shipment} onClose={()=>setShipping(undefined)} />}
+  </>;
+}
+function ShipPanel({order, onClose}: {order: Purchase; onClose:()=>void}) {
+  const s = useStore();
+  const [courier, setCourier] = useState("");
+  const [tracking, setTracking] = useState("");
+  const [pending, setPending] = useState(false);
+  const ready = order.status === "PAID" && order.tracking === "PENDING";
+  return <Modal title="Ship order" onClose={onClose} actions={<><Button v="secondary" disabled={pending} onClick={onClose}>Cancel</Button><Button disabled={pending || !ready || !courier.trim() || !tracking.trim()} onClick={async()=>{setPending(true);try {if(await s.ship(order.id,courier.trim(),tracking.trim())) onClose();} finally {setPending(false);}}}>{pending?"Saving...":"Ship order"}</Button></>}>
+    <p className="mb-4 text-slate-500">{order.id} · {order.lines.map(l=>l.title).join(", ")}</p>
+    <div className="space-y-3"><TextInput label="Courier" maxLength={100} value={courier} onChange={e=>setCourier(e.target.value)} /><TextInput label="Tracking ID" maxLength={100} value={tracking} onChange={e=>setTracking(e.target.value)} /></div>
+  </Modal>;
 }
 function OrderPanel({
   order: o,
@@ -539,10 +500,7 @@ function OrderPanel({
     >
       <div className="space-y-4">
         <p className="break-all text-xs text-slate-500">{o.id}</p>
-        <div className="flex gap-2">
-          <Status value={o.status} />
-          <Status value={o.tracking} />
-        </div>
+        <div className="space-y-2"><p>Order status : <Status value={o.status} /></p><p>Delivery status : <Status value={o.status === "CANCELLED" ? "CANCELLED" : o.tracking} /></p></div>
         <p>{o.address}</p>
         <ul className="divide-y divide-slate-100">
           {o.lines.map((l) => (
@@ -556,7 +514,7 @@ function OrderPanel({
         </ul>
         <p className="font-semibold">Total {fmt(o.total)}</p>
         <p className="text-xs text-slate-500">
-          Created {fmtDate(o.createdAt)} · Payment deadline {fmtDate(o.payDeadline)}
+          Created on : {fmtDate(o.createdAt)}<br />Payment deadline : {fmtDate(o.payDeadline)}
         </p>
         {!admin && o.status === "PAID" && o.tracking === "PENDING" && (
           <div className="space-y-3 border-t border-slate-200 pt-4">
@@ -577,7 +535,7 @@ function OrderPanel({
           <p>
             Courier: {o.courier}
             <br />
-            Tracking: {o.trackingNumber}
+            Tracking ID: {o.trackingNumber}
           </p>
         )}
         {o.tracking === "SHIPPED" && (
@@ -593,7 +551,7 @@ function OrderPanel({
               <li key={e.id}>
                 <strong>{e.type.replaceAll("_", " ")}</strong>
                 <p className="text-xs text-slate-500">
-                  {fmtDate(e.at)} · {e.source}
+                  {fmtDate(e.at)}
                 </p>
               </li>
             ))}
@@ -616,18 +574,20 @@ function OrderPanel({
 export function Users() {
   const s = useStore();
   const [q, setQ] = useState("");
+  const [filter, setFilter] = useState("ALL");
   const [target, setTarget] = useState<string>();
   const user = s.data.accounts.find((a) => a.id === target);
   return (
     <>
       <PageTitle title="User management" sub="Account restrictions apply across all workplaces." />
+      <Tabs tabs={[{id:"ALL",label:"All"},{id:"BUYER",label:"Buyers"},{id:"SELLER",label:"Sellers"},{id:"SUSPENDED",label:"Suspended"}]} value={filter} onChange={setFilter} />
       <Search value={q} set={setQ} placeholder="Search names or emails" />
       <Card>
         <DataTable
           rows={s.data.accounts.filter((a) =>
-            (a.name + " " + a.email).toLowerCase().includes(q.toLowerCase()),
+            (filter === "ALL" || a.role === filter || (filter === "SUSPENDED" && a.status === "SUSPENDED")) && (a.name + " " + a.email).toLowerCase().includes(q.toLowerCase()),
           )}
-          resetKey={q}
+          resetKey={q+filter}
           cols={[
             {
               header: "Account",
@@ -644,7 +604,7 @@ export function Users() {
               header: "Action",
               render: (a) => (
                 <Button v="secondary" disabled={a.role === "ADMIN"} onClick={() => setTarget(a.id)}>
-                  {a.status === "ACTIVE" ? "Suspend" : "Restore"}
+                  {a.role === "ADMIN" ? "Admin user" : a.status === "ACTIVE" ? "Suspend" : "Restore"}
                 </Button>
               ),
             },
@@ -656,7 +616,8 @@ export function Users() {
       {user && (
         <Confirm
           title={user.status === "ACTIVE" ? "Suspend account?" : "Restore account?"}
-          text={`${user.name}. Suspending a seller disables their listings. Restoring an account does not automatically restore listings.`}
+          cancel="Cancel"
+          text={<><p className="font-semibold">{user.name} <Chip>{user.role === "SELLER" ? "Seller" : "Buyer"}</Chip></p><p className="mt-1 text-slate-500">{user.email}</p><p className="mt-3">{user.status === "ACTIVE" ? (user.role === "SELLER" ? "This seller will not be able to sign in. Their listings will be disabled and must be restored manually after the account is restored." : "This buyer will not be able to sign in or place new orders.") : (user.role === "SELLER" ? "This seller can sign in again. Restore their listings separately to make them available." : "This buyer can sign in and place orders again.")}</p></>}
           confirm={user.status === "ACTIVE" ? "Suspend" : "Restore"}
           danger={user.status === "ACTIVE"}
           onClose={() => setTarget(undefined)}
@@ -672,82 +633,27 @@ export function Categories() {
   const s = useStore();
   const [name, setName] = useState("");
   const [edit, setEdit] = useState<string>();
-  return (
-    <>
-      <PageTitle
-        title="Categories"
-        sub="Shared catalogue categories used in buyer discovery and seller listings."
-      />
-      <Card className="mb-5 p-5">
-        <form
-          className="flex flex-wrap items-end gap-3"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            if (await s.saveCategory(name, edit)) {
-              setName("");
-              setEdit(undefined);
-            }
-          }}
-        >
-          <TextInput
-            label={edit ? "Rename category" : "New category"}
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <Button type="submit">Save category</Button>
-          {edit && (
-            <Button
-              v="secondary"
-              onClick={() => {
-                setEdit(undefined);
-                setName("");
-              }}
-            >
-              Cancel
-            </Button>
-          )}
-        </form>
-      </Card>
-      <Card>
-        <DataTable
-          rows={s.data.categories.map((name) => ({ id: name, name }))}
-          cols={[
-            { header: "Name", render: (c) => c.name },
-            {
-              header: "Models",
-              render: (c) => s.data.models.filter((m) => m.category === c.name).length,
-            },
-            {
-              header: "Actions",
-              render: (c) => (
-                <div className="flex gap-2">
-                  <Button
-                    v="secondary"
-                    onClick={() => {
-                      setEdit(c.name);
-                      setName(c.name);
-                    }}
-                  >
-                    Rename
-                  </Button>
-                  <Button v="ghost" onClick={() => s.deleteCategory(c.name)}>
-                    Remove
-                  </Button>
-                </div>
-              ),
-            },
-          ]}
-          emptyTitle="No categories"
-          emptyHint="Create the first category above."
-        />
-      </Card>
-    </>
-  );
+  const [open, setOpen] = useState(false);
+  const items = (name:string) => s.data.products.filter(p=>p.category===name).length;
+  const linked = (name:string) => s.data.models.some(m=>m.category===name);
+  const save = async () => {if(name.trim() && await s.saveCategory(name.trim(),edit)) {setOpen(false);setName("");setEdit(undefined);}};
+  return <><PageTitle title="Categories" sub="Manage marketplace categories for buyers and sellers." />
+    <Button className="mb-5 w-full" onClick={()=>{setEdit(undefined);setName("");setOpen(true);}}><Icon n="plus" />Add new category</Button>
+    <Card><DataTable rows={s.data.categories.map(name=>({id:name,name}))} cols={[
+      {header:"Name",render:c=>c.name},{header:"Items",render:c=>items(c.name)},
+      {header:"Actions",render:c=><div className="flex gap-2"><Button v="secondary" onClick={()=>{setEdit(c.name);setName(c.name);setOpen(true);}}>Rename</Button>
+        <Button v="dangerOutline" disabled={items(c.name)>0 || linked(c.name)} title={items(c.name)>0?"This category contains items.":linked(c.name)?"This category is used by catalogue models.":undefined} onClick={()=>s.deleteCategory(c.name)}>Remove</Button></div>}
+    ]} emptyTitle="No categories" emptyHint="Add your first category above." /></Card>
+    {open && <Modal title={edit?"Rename category":"Add new category"} onClose={()=>setOpen(false)} actions={<><Button v="secondary" onClick={()=>setOpen(false)}>Cancel</Button><Button disabled={!name.trim() || s.busy} onClick={save}>Save category</Button></>}>
+      <TextInput label="Category name" autoFocus maxLength={100} placeholder="Enter a new name for category..." value={name} onChange={e=>setName(e.target.value)} />
+    </Modal>}
+  </>;
 }
 export function ManagedCases() {
   const s = useStore();
   const admin = s.account?.role === "ADMIN";
   const [q, setQ] = useState("");
+  const [filter, setFilter] = useState("ALL");
   const [chosen, setChosen] = useState<string>();
   const [note, setNote] = useState("");
   const [refund, setRefund] = useState("0");
@@ -762,20 +668,24 @@ export function ManagedCases() {
             : "Follow cases involving your transactions and administrator decisions."
         }
       />
+      {admin && <Tabs tabs={[{id:"ALL",label:"All"},{id:"OPEN",label:"Open"},{id:"RESOLVED",label:"Resolved"},{id:"WITHDRAWN",label:"Withdrawn"}]} value={filter} onChange={setFilter} />}
       <Search value={q} set={setQ} placeholder="Search cases" />
       <Card>
         <DataTable
           rows={s.cases.filter((c) =>
-            (c.id + " " + c.details).toLowerCase().includes(q.toLowerCase()),
-          )}
-          resetKey={q}
+            (filter === "ALL" || c.status === filter) && (c.id + " " + c.details).toLowerCase().includes(q.toLowerCase()),
+          ).sort((a,b)=>Number(b.status === "OPEN")-Number(a.status === "OPEN") || b.createdAt-a.createdAt)}
+          resetKey={q+filter}
           cols={[
             {
               header: "Case",
               render: (c) => (
                 <div>
-                  <span className="font-medium">{c.type}</span>
+                  <span className="font-medium">{c.type.toLowerCase().replaceAll("_", " ").replace(/^./, ch=>ch.toUpperCase())}</span>
                   <p className="max-w-xs truncate text-xs text-slate-500">{c.details}</p>
+                  {c.caseType === "USER_REPORT" && <p className="mt-1 text-xs text-slate-400">User: {s.data.accounts.find(a=>a.id===c.subjectId)?.name || c.subjectId || "Unavailable"}</p>}
+                  {c.caseType === "PRODUCT_REPORT" && <p className="mt-1 text-xs text-slate-400">Listing: {s.product(c.productId)?.title || c.productId}</p>}
+                  {c.orderId && <p className="mt-1 text-xs text-slate-400">{c.orderId} · {s.orders.find(o=>o.id===c.orderId)?.lines.map(l=>l.title).join(", ") || s.product(c.productId)?.title}</p>}
                 </div>
               ),
             },
@@ -788,14 +698,14 @@ export function ManagedCases() {
               header: "Action",
               render: (c) => (
                 <Button
-                  v="secondary"
+                  v={["OPEN", "IN_REVIEW"].includes(c.status) ? "secondary" : "muted"}
                   onClick={() => {
                     setChosen(c.id);
                     setNote(c.resolution ?? "");
                     setRefund("0");
                   }}
                 >
-                  Open case
+                  {["OPEN", "IN_REVIEW"].includes(c.status) ? "Open case" : "View details"}
                 </Button>
               ),
             },
@@ -863,46 +773,20 @@ export function ManagedCases() {
 export function Settings() {
   const s = useStore();
   const [f, set] = useState(s.data.settings);
-  return (
-    <>
-      <PageTitle
-        title="Platform settings"
-        sub="New transactions use these values. Existing persisted deadlines are preserved."
-      />
-      <Card className="max-w-2xl p-6">
-        <form
-          onSubmit={async (e) => {
-            e.preventDefault();
-            s.saveSettings(f);
-          }}
-          className="space-y-5"
-        >
-          {(["paymentMinutes", "offerHours", "cooldownSeconds"] as const).map((k) => (
-            <TextInput
-              key={k}
-              label={
-                {
-                  paymentMinutes: "Payment timeout (minutes)",
-                  offerHours: "Offer validity (hours)",
-                  cooldownSeconds: "Shipping cooldown (seconds)",
-                }[k]
-              }
-              type="number"
-              min="1"
-              step="1"
-              value={f[k]}
-              onChange={(e) => set({ ...f, [k]: Number(e.target.value) })}
-            />
-          ))}
-          <Alert title="Internal tracking">
-            Only SHIPPED → IN_TRANSIT advances automatically. Buyers confirm delivery and then
-            receipt.
-          </Alert>
-          <Button type="submit">Save settings</Button>
-        </form>
-      </Card>
-    </>
-  );
+  const [saved, setSaved] = useState(false);
+  const [pending, setPending] = useState(false);
+  const keys = ["paymentMinutes", "offerHours", "cooldownSeconds"] as const;
+  const max = {paymentMinutes:1440,offerHours:168,cooldownSeconds:86400};
+  const valid = keys.every(k=>Number.isInteger(f[k]) && f[k]>=1 && f[k]<=max[k]);
+  const changed = keys.some(k=>f[k]!==s.data.settings[k]);
+  const hints = {paymentMinutes:"Unpaid orders are automatically cancelled after this window.",offerHours:"Pending buyer offers expire if not accepted within this time.",cooldownSeconds:"Wait time before a shipped order automatically advances to In transit."};
+  return <><PageTitle title="Platform settings" sub="Changes apply to new orders and offers only. Existing deadlines remain unchanged." />
+    <Card className="max-w-2xl p-6"><form className="space-y-5" onSubmit={async e=>{e.preventDefault();if(!valid || !changed || pending)return;setPending(true);setSaved(false);try {if(await s.saveSettings(f))setSaved(true);} finally {setPending(false);}}}>
+      {keys.map(k=><TextInput key={k} label={{paymentMinutes:"Payment timeout (minutes)",offerHours:"Offer validity (hours)",cooldownSeconds:"Shipping cooldown (seconds)"}[k]} hint={hints[k]} type="number" min={1} max={max[k]} step={1} required value={Number.isNaN(f[k])?"":f[k]} error={!Number.isInteger(f[k]) || f[k]<1 || f[k]>max[k] ? "Enter a whole number from 1 to " + max[k] + "." : undefined} onChange={e=>{setSaved(false);set({...f,[k]:e.target.value===""?NaN:Number(e.target.value)});}} />)}
+      <Alert title="Delivery status rules">Only Shipped {"\u2192"} In transit updates automatically. Buyers confirm delivery and receipt manually.</Alert>
+      <div className="flex items-center gap-3"><Button type="submit" disabled={!changed || !valid || pending || s.busy}>Save settings</Button>{saved && !changed && <span role="status" className="text-sm text-emerald-700">Saved</span>}</div>
+    </form></Card>
+  </>;
 }
 export function Notices() {
   const s = useStore();
@@ -947,14 +831,16 @@ export function Workplace({ page }: { page: string }) {
   const pages: Record<string, ReactNode> = {
     overview: <Overview />,
     listings: <Listings />,
+    listing: <Listings />,
     offers: <IncomingOffers />,
-    orders: <ManagedOrders />,
-    delivery: <ManagedOrders deliveryOnly />,
+    orders: <ManagedOrders key="orders" />,
+    delivery: <ManagedOrders key="delivery" deliveryOnly />,
     users: <Users />,
     categories: <Categories />,
     cases: <ManagedCases />,
     settings: <Settings />,
     notifications: <Notices />,
+    notification: <Notices />,
   };
   return (
     <DataGate>

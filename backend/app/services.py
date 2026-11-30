@@ -1,3 +1,4 @@
+from app.region import seller_region
 """M1-M8 transactional operations against the authoritative 19-table schema."""
 import json
 import re
@@ -48,7 +49,7 @@ def maintenance(u):
             u.put('deliveries', d['delivery_id'], delivery_status='IN_TRANSIT')
             event(u, d, 'IN_TRANSIT', 'SYSTEM', now)
             order = u.one('orders', d['order_id'])
-            u.notify(order['buyer_id'], 'IN_TRANSIT:' + d['delivery_id'], 'Your parcel is in transit.')
+            u.notify(order['buyer_id'], 'IN_TRANSIT:' + d['delivery_id'], 'Your parcel for ' + order['order_id'] + ' is in transit.')
 
 
 def checkout(u, actor, data):
@@ -139,7 +140,7 @@ def payment(u, actor, data, settings):
     u.put('payments', p['payment_id'], payment_status='SUCCESS', paid_at=now, transaction_ref='SIM:' + p['payment_id'])
     u.put('orders', o['order_id'], order_status='PAID')
     for recipient in (o['buyer_id'], o['seller_id']):
-        u.notify(recipient, 'ORDER_PAID:' + o['order_id'], 'Simulated payment recorded for ' + o['order_id'])
+        u.notify(recipient, 'ORDER_PAID:' + o['order_id'], f"Buyer paid RM {p['amount']:,.2f} for {o['order_id']}")
     return dict(ok=True, removed=removed, kept=kept)
 
 
@@ -155,7 +156,8 @@ def command(u, actor, name, d, settings):
     if name == 'profile':
         email = string(d.get('email'), 120).lower()
         require(re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email), 'Invalid email')
-        u.put('users', uid, name=string(d.get('name'), 120), email=email)
+        region = seller_region(d.get('region')) if actor['role'] == 'SELLER' else actor.get('region')
+        u.put('users', uid, name=string(d.get('name'), 120), email=email, region=region)
     elif name == 'deactivate':
         require(not any(uid in (o['buyer_id'], o['seller_id']) and o['order_status'] in ('PENDING', 'PAID') for o in u.rows('orders')), 'Active orders prevent deactivation', 409)
         u.put('users', uid, account_status='DEACTIVATED')
@@ -233,7 +235,7 @@ def command(u, actor, name, d, settings):
             require(o['offer_status']=='PENDING','Offer already decided',409)
             require(type(d.get('accept')) is bool,'Invalid decision'); status='ACCEPTED' if d['accept'] else 'REJECTED'
         u.put('offers',o['offer_id'],offer_status=status,decided_at=now)
-        u.notify(o['buyer_id'],'OFFER_'+status+':'+o['offer_id'],'Offer '+status.lower())
+        u.notify(u.one('products',o['product_id'])['seller_id'] if status == 'WITHDRAWN' else o['buyer_id'],'OFFER_'+status+':'+o['offer_id'],'Offer '+o['offer_id']+' '+status.lower())
     elif name == 'order.cancel':
         role(actor,'BUYER'); cancel(u,owned(u,'orders',d.get('id'),actor,'buyer_id'),'BUYER_CANCELLED')
     elif name in ('delivery.register','delivery.ship','delivery.cancel','delivery.delivered','delivery.receipt'):
@@ -256,7 +258,7 @@ def command(u, actor, name, d, settings):
                 u.put('deliveries',delivery['delivery_id'],delivery_status='SHIPPED',
                       next_auto_advance_at=now+timedelta(seconds=float(u.setting('delivery_cooldown_seconds'))))
                 event(u,delivery,'SHIPPED','SELLER',now)
-                u.notify(o['buyer_id'],'SHIPPED:'+delivery['delivery_id'],'Your parcel has shipped.')
+                u.notify(o['buyer_id'],'SHIPPED:'+delivery['delivery_id'],'Your parcel for ' + o['order_id'] + ' has shipped.')
         else:
             require(delivery is not None,'Delivery not registered',409)
             if name=='delivery.cancel':
@@ -271,7 +273,7 @@ def command(u, actor, name, d, settings):
                 require(delivery['delivery_status']=='DELIVERED','Confirm delivery before receipt',409)
                 u.put('deliveries',delivery['delivery_id'],receipt_confirmed_at=now); event(u,delivery,'RECEIPT_CONFIRMED','BUYER',now)
                 u.put('orders',o['order_id'],order_status='COMPLETED')
-                for recipient in (o['buyer_id'],o['seller_id']): u.notify(recipient,'ORDER_COMPLETED:'+o['order_id'],'Order completed.')
+                for recipient in (o['buyer_id'],o['seller_id']): u.notify(recipient,'ORDER_COMPLETED:'+o['order_id'],'Buyer confirmed receipt for ' + o['order_id'])
     elif name in ('review.save','review.remove'):
         role(actor,'BUYER'); o=owned(u,'orders',d.get('id'),actor,'buyer_id')
         require(o['order_status']=='COMPLETED','Reviews require a completed order',409)
@@ -315,7 +317,7 @@ def command(u, actor, name, d, settings):
         c=sorted(cases,key=lambda c:c['resolved_at'])[-1]; info=resolution(c['resolution_note']); amount=money(info['refund_amount'])
         require(amount<=p['amount'],'Refund exceeds payment')
         u.put('payments',p['payment_id'],payment_status='REFUNDED',refund_amount=amount,refund_reason=info['note'],refunded_at=now)
-        u.notify(o['buyer_id'],'REFUNDED:'+o['order_id'],'Authorised simulated refund recorded.')
+        u.notify(o['buyer_id'],'REFUNDED:'+o['order_id'],f"Refund of RM {amount:,.2f} processed for {o['order_id']}")
     elif name=='listing.save':
         role(actor,'SELLER'); model=u.one('productmodels',d.get('modelId')); price=money(d.get('price'),Decimal('.01'))
         pct=money(d.get('minOfferPct')); require(pct<=100,'Invalid minimum offer percentage')

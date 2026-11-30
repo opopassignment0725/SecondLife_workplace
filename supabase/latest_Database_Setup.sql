@@ -24,6 +24,7 @@ setup_stage := 'CREATE TABLE public.users';
 CREATE TABLE public.users (
     user_id varchar(8) NOT NULL,
     name varchar(120) NOT NULL,
+    region varchar(120),
     email varchar(120) NOT NULL,
     password_encoded varchar(36) NOT NULL,
     role varchar(20) NOT NULL,
@@ -31,6 +32,7 @@ CREATE TABLE public.users (
     created_at timestamp NOT NULL,
     CONSTRAINT pk_users PRIMARY KEY (user_id),
     CONSTRAINT uq_users_1 UNIQUE (email),
+    CONSTRAINT chk_users_region CHECK (region IS NULL OR length(trim(region)) BETWEEN 2 AND 120),
     CONSTRAINT chk_users_id_format CHECK (user_id ~ '^UID[0-9]{4}$'),
     CONSTRAINT chk_users_1 CHECK (role IN ('BUYER', 'SELLER', 'ADMIN')),
     CONSTRAINT chk_users_2 CHECK (account_status IN ('ACTIVE', 'SUSPENDED', 'DEACTIVATED')),
@@ -326,7 +328,7 @@ GET STACKED DIAGNOSTICS error_context = PG_EXCEPTION_CONTEXT;
 RAISE EXCEPTION USING ERRCODE = SQLSTATE, MESSAGE = format('SecondLife setup failed at [%s]: %s', setup_stage, SQLERRM), DETAIL = error_context;
 END;
 $secondlife_setup$;
-DO $$ BEGIN IF (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('users','addresses','categories','productmodels','products','wishlist','cart','cartitems','offers','orders','orderitems','offerredemptions','payments','deliveries','trackingevents','reviews','reportsdisputes','notifications','platformsettings')) <> 127 THEN RAISE EXCEPTION 'Expected exactly 127 project fields'; END IF; END $$;
+DO $$ BEGIN IF (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('users','addresses','categories','productmodels','products','wishlist','cart','cartitems','offers','orders','orderitems','offerredemptions','payments','deliveries','trackingevents','reviews','reportsdisputes','notifications','platformsettings')) <> 128 THEN RAISE EXCEPTION 'Expected exactly 128 project fields'; END IF; END $$;
 COMMIT;
 SELECT count(DISTINCT table_name) AS project_tables, count(*) AS project_fields FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('users','addresses','categories','productmodels','products','wishlist','cart','cartitems','offers','orders','orderitems','offerredemptions','payments','deliveries','trackingevents','reviews','reportsdisputes','notifications','platformsettings');
 -- Continue with step 2: latest_Validate_All_Create_Tables.sql

@@ -4,7 +4,7 @@ import type { Address, Case, CartLine, Offer } from "./data";
 import { api, ApiError, sessionToken, saveToken } from "./api";
 export { fmt, fmtDate, countdown } from "./format";
 export type DemoMode = "normal" | "loading" | "error";
-export type User = { name: string; email: string; phone: string };
+export type User = { name: string; email: string; phone: string; region?: string | null };
 type Toast = { id: number; msg: string; kind: "success" | "error" | "info" };
 type RemoteState = E.State & { actor: string };
 const empty = (): E.State => ({ version: 1, accounts: [], products: [], cart: [], offers: [], orders: [], cases: [], reviews: [], addresses: [], wishlist: [], notices: [], events: [], categories: [], models: [], settings: { paymentMinutes: 0, offerHours: 0, cooldownSeconds: 0 } });
@@ -26,7 +26,7 @@ function useImpl() {
     setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 5000);
   };
   const accept = (next: RemoteState) => { setData(next); setActor(next.actor); setDemoMode("normal"); };
-  const logout = () => { epoch.current++; saveToken(""); setActor(""); setData(empty()); setSelected([]); setOfferSelection({}); setDemoMode("normal"); };
+  const logout = () => { epoch.current++; saveToken(""); setActor(""); setData(empty()); setSelected([]); setOfferSelection({}); setDemoMode("normal"); go("/login", true); };
   const error = (e: unknown) => {
     if (e instanceof ApiError && e.status === 401) logout();
     toast((e as Error).message, "error");
@@ -69,7 +69,7 @@ function useImpl() {
       saveToken(reply.token); const next=await api<RemoteState>("/api/state");
       if(current!==epoch.current)return 'Sign-in cancelled.';
       accept(next);
-      go("/" + reply.role.toLowerCase() + (reply.role === "BUYER" ? "/products" : "/overview"));
+      go("/" + reply.role.toLowerCase(), true);
       return null;
     } catch (e) { return (e as Error).message; }
     finally{lock.current=false;setBusy(false);}
@@ -87,13 +87,13 @@ function useImpl() {
   return {
     data,account,actor,now,selected,setSelected,demoMode,busy,toasts,toast,
     setDemoMode: (_mode:DemoMode)=>{void refresh();}, refresh,logout,
-    user:account ? {name:account.name,email:account.email,phone:""} : null,
+    user:account ? {name:account.name,email:account.email,phone:"",region:account.region??""} : null,
     deactivated:account?.status==="DEACTIVATED",
     products:data.products.map(p=>({...p,stock:p.enabled?p.stock-p.reserved:0})).filter(p=>p.enabled && data.accounts.find(a=>a.id===p.sellerId)?.status==="ACTIVE"),
     product,
     seller:(id:string)=>{
       const a=data.accounts.find(a=>a.id===id) as (E.Account & {rating?:number;reviewCount?:number;sales?:number;since?:number;trusted?:boolean})|undefined;
-      return {id,name:a?.name??"Seller",city:"Malaysia",rating:a?.rating??0,reviews:a?.reviewCount??0,sales:a?.sales??0,positive:0,response:"Not available",since:a?.since??2026,trusted:a?.trusted??false};
+      return {id,name:a?.name??"Seller",region:a?.region??"",rating:a?.rating??0,reviews:a?.reviewCount??0,sales:a?.sales??0,activeListings:data.products.filter(p=>p.sellerId===id && p.enabled && p.stock-p.reserved>0 && a?.status==="ACTIVE").length,since:a?.since??2026,trusted:a?.trusted??false};
     },
     addresses:data.addresses,notices:data.notices,wishlist:data.wishlist,cart,offers:data.offers,orders,
     reviews:data.reviews.filter(r=>r.reviewerId===actor&&!r.removed),cases:data.cases,
@@ -103,10 +103,10 @@ function useImpl() {
     switchActor:(_id:string)=>{if(account)go('/'+account.role.toLowerCase()+(account.role==='BUYER'?'/products':'/overview'));},
     reset:()=>{void refresh();},
     login:(email:string,password:string)=>auth('/api/auth/login',{email,password}),
-    register:async(name:string,email:string,password:string,role:'BUYER'|'SELLER')=>auth('/api/auth/register',{name,email,password,role}),
+    register:async(name:string,email:string,password:string,role:'BUYER'|'SELLER',region?:string)=>auth('/api/auth/register',{name,email,password,role,region:role==='SELLER'?region:undefined}),
     reactivate:()=>toast('Ask an administrator to restore your account.','info'),
     deactivate:()=>act('deactivate',{},'Account deactivated'),
-    updateProfile:(p:User)=>act('profile',{name:p.name,email:p.email},'Profile updated'),
+    updateProfile:(p:User)=>act('profile',{name:p.name,email:p.email,region:p.region},'Profile updated'),
     saveAddress:(a:Address)=>act('address.save',a,'Address saved'),
     setDefaultAddress:(id:string)=>act('address.default',{id}),
     removeAddress:(id:string)=>act('address.delete',{id},'Address removed'),
@@ -155,10 +155,10 @@ const Ctx=createContext<Store>(null!);
 export function StoreProvider({children}:{children:ReactNode}) {return <Ctx.Provider value={useImpl()}>{children}</Ctx.Provider>;}
 export const useStore=()=>useContext(Ctx);
 export function useRoute() {
-  const get=()=>location.pathname==='/'?'/buyer/products':location.pathname;
+  const get=()=>location.pathname;
   const [r,setR]=useState(get);
   useEffect(()=>{const f=()=>{setR(get());window.scrollTo(0,0);};window.addEventListener('popstate',f);return()=>window.removeEventListener('popstate',f);},[]);
   return r;
 }
-export function go(path:string) {const target=/^\/(buyer|seller|admin)(\/|$)/.test(path)?path:'/buyer'+path;history.pushState({},'',target);window.dispatchEvent(new PopStateEvent('popstate'));}
+export function go(path:string, replace=false) {const target=/^\/(buyer|seller|admin|login)(\/|$)/.test(path)?path:'/buyer'+path;history[replace ? 'replaceState' : 'pushState']({},'',target);window.dispatchEvent(new PopStateEvent('popstate'));}
 export type Issue={lineId:string;title:string;reason:string};

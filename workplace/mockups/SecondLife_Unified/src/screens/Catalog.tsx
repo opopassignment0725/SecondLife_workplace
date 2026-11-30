@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CATEGORIES, CONDITIONS, SELLER_REVIEWS, type Product } from "../data";
+import { CONDITIONS, type Product } from "../data";
 import { fmt, go, useStore } from "../store";
 import {
   Alert,
@@ -18,30 +18,31 @@ import {
 } from "../ui";
 
 export function StockChip({ p }: { p: Product }) {
-  if (p.stock <= 0) return <Chip tone="red">Out of stock</Chip>;
-  if (p.stock <= 2) return <Chip tone="amber">Only {p.stock} left</Chip>;
-  return <Chip tone="green">In stock</Chip>;
+  const s = useStore();
+  const listing = s.data.products.find(item => item.id === p.id);
+  if (listing && listing.stock <= 0) return <Chip>SOLD</Chip>;
+  if (p.stock <= 0) return <Chip>Unavailable</Chip>;
+  return null;
 }
 const condTone = { "Like new": "green", Good: "blue", Fair: "amber" } as const;
 
 function Card1({ p }: { p: Product }) {
   const s = useStore();
   const wished = s.wishlist.some((w) => w.productId === p.id);
+  const sold = s.data.products.find(item => item.id === p.id)?.stock === 0;
   return (
-    <Card className="group relative overflow-hidden">
+    <Card className={`group relative overflow-hidden ${sold ? "grayscale opacity-75" : ""}`}>
       <Link to={`/product/${p.id}`} className="block rounded-xl">
         <Img
           p={p}
-          className={`aspect-square w-full ${p.stock <= 0 ? "opacity-60 grayscale" : ""}`}
+          className="aspect-square w-full"
         />
+        {sold && <span className="absolute left-2 top-2 rounded bg-slate-800 px-3 py-1.5 text-sm font-bold tracking-wide text-white">SOLD</span>}
         <div className="space-y-1.5 p-3">
           <p className="line-clamp-2 min-h-10 text-sm font-semibold text-slate-900">{p.title}</p>
           <p className="text-lg font-bold text-emerald-800">{fmt(p.price)}</p>
-          <div className="flex flex-wrap gap-1.5">
-            <Chip tone={condTone[p.condition]}>{p.condition}</Chip>
-            <StockChip p={p} />
-          </div>
           <p className="truncate text-xs text-slate-600">{s.seller(p.sellerId).name}</p>
+          {s.seller(p.sellerId).region && <p className="truncate text-xs text-slate-500">{s.seller(p.sellerId).region}</p>}
         </div>
       </Link>
       <button
@@ -76,7 +77,7 @@ export function Products() {
   const list = useMemo(() => {
     let l = s.products.filter(
       (p) =>
-        (!q || p.title.toLowerCase().includes(q.toLowerCase())) &&
+        (!q.trim() || p.title.toLowerCase().includes(q.trim().toLowerCase())) &&
         (!cat || p.category === cat) &&
         (!cond.length || cond.includes(p.condition)) &&
         (bad || (p.price >= lo && p.price <= hi)),
@@ -156,8 +157,7 @@ export function Products() {
   return (
     <div>
       <PageTitle
-        title="Discover preloved"
-        sub={`${list.length} items from sellers across Malaysia`}
+        title="Browse items"
       />
       <div className="mb-4 flex gap-2">
         <div className="relative flex-1">
@@ -168,7 +168,7 @@ export function Products() {
           <input
             type="search"
             aria-label="Search items"
-            placeholder="Search iPad, baju kurung, air fryer..."
+            placeholder="Search"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             className="min-h-11 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 text-sm"
@@ -180,7 +180,7 @@ export function Products() {
           onChange={(e) => setSort(e.target.value)}
           className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-sm"
         >
-          <option value="rel">Recommended</option>
+          <option value="rel">Default</option>
           <option value="lo">Price: low to high</option>
           <option value="hi">Price: high to low</option>
         </select>
@@ -193,6 +193,7 @@ export function Products() {
           Filters
         </Button>
       </div>
+      {q.trim() && <p role="status" className="mb-4 text-sm text-slate-600">{list.filter(p => p.stock > 0).length} items available</p>}
       {open && <Card className="mb-4 p-4 @3xl:hidden">{filters}</Card>}
       <div className="grid gap-6 @3xl:grid-cols-[250px_1fr]">
         <Card className="hidden h-fit p-4 @3xl:block">{filters}</Card>
@@ -253,15 +254,15 @@ export function ProductDetail({ id }: { id: string }) {
           <div className="flex flex-wrap gap-2">
             <Chip tone={condTone[p.condition]}>{p.condition}</Chip>
             <Chip>{p.category}</Chip>
-            <StockChip p={p} />
           </div>
           <h1 className="mt-3 text-2xl font-bold tracking-tight @3xl:text-3xl">{p.title}</h1>
           <p className="mt-2 text-3xl font-extrabold text-emerald-800">{fmt(p.price)}</p>
           <p className="mt-4 text-slate-700">{p.desc}</p>
+          <p className="mt-2 text-sm font-medium text-slate-700">Stock: {p.stock}</p>
           {out && (
             <div className="mt-4">
-              <Alert tone="error" title="Out of stock">
-                This item is sold out right now. Save it to your wishlist and check back later.
+              <Alert tone="error" title="Unavailable">
+                This item is currently unavailable to purchase. Save it to your wishlist and check back later.
               </Alert>
             </div>
           )}
@@ -285,7 +286,7 @@ export function ProductDetail({ id }: { id: string }) {
               className="flex-1 @xl:flex-none"
             >
               <Icon n="cart" className="size-4" />
-              {out ? "Out of stock" : "Add to cart"}
+              {out ? "Unavailable" : "Add to cart"}
             </Button>
           </div>
           <div className="mt-3 flex flex-wrap gap-3">
@@ -313,17 +314,14 @@ export function ProductDetail({ id }: { id: string }) {
               </span>
               <div className="min-w-0">
                 <p className="truncate font-semibold">{sl.name}</p>
-                <p className="flex items-center gap-1 text-sm text-slate-600">
-                  <Icon n="pin" className="size-4" />
-                  {sl.city}
-                </p>
+                {sl.region && <p className="mt-1 flex items-center gap-1 text-sm text-slate-600"><Icon n="pin" className="size-4" />{sl.region}</p>}
               </div>
               {sl.trusted && <Chip tone="green">Trusted seller</Chip>}
             </div>
             <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
               {[
-                [`${sl.rating.toFixed(1)}`, `${sl.reviews} ratings`],
-                [`${sl.positive}%`, "positive"],
+                [sl.reviews ? sl.rating.toFixed(1) : "—", `${sl.reviews} ratings`],
+                [`${sl.activeListings}`, "Active listings"],
                 [`${sl.sales}`, "items sold"],
               ].map(([a, b]) => (
                 <div key={b} className="rounded-lg bg-slate-50 p-2">
@@ -334,12 +332,8 @@ export function ProductDetail({ id }: { id: string }) {
             </dl>
             <p className="mt-3 flex items-center gap-2 text-sm text-slate-700">
               <Icon n="clock" className="size-4" />
-              Replies {sl.response} · Selling since {sl.since}
+              Member since {sl.since}
             </p>
-            <div className="mt-3 flex items-center gap-2">
-              <Stars value={sl.rating} />
-              <span className="text-sm font-medium">{sl.rating.toFixed(1)}</span>
-            </div>
             <ul className="mt-3 divide-y divide-slate-100">
               {s.data.reviews
                 .filter(
@@ -396,12 +390,15 @@ export function Wishlist() {
 function WishRow({ pid, note }: { pid: string; note: string }) {
   const s = useStore();
   const p = s.product(pid);
+  const seller = s.seller(p.sellerId);
+  const raw = s.data.products.find(x => x.id === pid);
+  const sold = !!raw && (raw.stock <= 0 || !raw.enabled);
   const [editing, setEditing] = useState(false);
   const [v, setV] = useState(note);
   const err = v.length > 120 ? "Notes can be up to 120 characters." : "";
   return (
-    <Card className="p-3">
-      <div className="flex gap-3">
+    <Card className={`p-3 ${sold ? "bg-slate-50" : ""}`}>
+      <div className={`flex gap-3 ${sold ? "grayscale opacity-75" : ""}`}>
         <Link to={`/product/${p.id}`} className="shrink-0">
           <Img
             p={p}
@@ -417,8 +414,10 @@ function WishRow({ pid, note }: { pid: string; note: string }) {
             {p.title}
           </Link>
           <p className="mt-1 font-bold text-emerald-800">{fmt(p.price)}</p>
+          <p className="mt-1 text-xs text-slate-600">{p.category}</p>
+          <p className="mt-1 text-xs text-slate-600">{seller.name}{seller.region ? ` · ${seller.region}` : ""}</p>
           <div className="mt-1.5 flex gap-1.5">
-            <StockChip p={p} />
+            {sold ? <Chip>Sold</Chip> : <StockChip p={p} />}
           </div>
         </div>
       </div>
@@ -428,7 +427,7 @@ function WishRow({ pid, note }: { pid: string; note: string }) {
             <label htmlFor={"n" + pid} className="mb-1 block text-sm font-medium">
               Your note
             </label>
-            <textarea maxLength={120}
+            <textarea autoFocus maxLength={120}
               id={"n" + pid}
               rows={2}
               value={v}
@@ -464,10 +463,11 @@ function WishRow({ pid, note }: { pid: string; note: string }) {
         ) : (
           <div className="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-sm">
             <p className={`flex-1 ${note ? "text-slate-800" : "text-slate-600"}`}>
-              {note || "No note yet"}
+              {note || <button type="button" className="min-h-11 font-semibold text-emerald-800 hover:underline" onClick={() => setEditing(true)}>+ Add a note</button>}
             </p>
             <button
               onClick={() => setEditing(true)}
+              hidden={!note}
               aria-label={`Edit note for ${p.title}`}
               className="-m-1.5 flex size-11 items-center justify-center rounded-lg text-emerald-800 hover:bg-white"
             >
@@ -484,10 +484,10 @@ function WishRow({ pid, note }: { pid: string; note: string }) {
             if (await s.addToCart(pid)) go("/cart");
           }}
         >
-          {p.stock <= 0 ? "Out of stock" : "Add to cart"}
+          {sold ? "Sold" : p.stock <= 0 ? "Unavailable" : "Add to cart"}
         </Button>
         <Button
-          v="secondary"
+          v="danger"
           aria-label={`Remove ${p.title} from wishlist`}
           onClick={() => s.toggleWish(pid)}
         >
