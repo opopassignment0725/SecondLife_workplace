@@ -73,6 +73,23 @@ for (const role of ['BUYER','SELLER','ADMIN']) {
 reset({role:'SELLER',name:'Test user',status:'ACTIVE'});route='/admin/profile';assert.match(render(),/Access denied/);
 console.log('PASS all role profile pages, stacked sections, buyer-only addresses and cross-role restriction');
 
+for (const role of ['SELLER','ADMIN']) {
+  for (const page of ['notification','notifications']) {
+    reset({role,name:'Test user',status:'ACTIVE'});
+    route='/'+role.toLowerCase()+'/'+page;
+    assert.match(render(),new RegExp('workspace-content:'+page));
+    assert.doesNotMatch(render(),/Access denied/);
+    for (const other of ['buyer','seller','admin'].filter(other=>other!==role.toLowerCase())) {
+      route='/'+other+'/'+page;
+      assert.match(render(),/Access denied/);
+    }
+    reset({role,name:'Test user',status:'SUSPENDED'});
+    route='/'+role.toLowerCase()+'/'+page;
+    assert.match(render(),/Account restricted/);
+  }
+}
+console.log('PASS seller/admin notification routes and aliases, cross-role denial and suspended-account restriction');
+
 const catalogData=load('data.ts', {});
 const catalog=load('screens/Catalog.tsx', {'react':react, '../data':catalogData, '../store':{...store,fmt:n=>'RM '+n}, '../ui':ui});
 const example={id:'p1',title:'Camera',category:'Cameras',condition:'Good',price:850,stock:1,reserved:0,enabled:true,sellerId:'s1',desc:'Minor cosmetic marks',hue:160};

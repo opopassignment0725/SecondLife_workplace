@@ -100,7 +100,7 @@ function Shell() {
   const allowed =
     valid &&
     s.account?.role.toLowerCase() === role &&
-    (page === "profile" || role === "buyer" || nav.some((n) => n[0] === page));
+    (page === "profile" || page === "notification" || page === "notifications" || role === "buyer" || nav.some((n) => n[0] === page));
   const restricted = s.account && s.account.status !== "ACTIVE";
   return (
     <div className="min-h-screen bg-slate-50">
