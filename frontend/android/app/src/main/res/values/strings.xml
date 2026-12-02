@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">SecondLife</string>
+    <string name="loading">Loading SecondLife…</string>
+    <string name="load_failed">Unable to load SecondLife</string>
+    <string name="connection_help">Check your connection and try again. The server may take a moment to wake up.</string>
+    <string name="retry">Retry</string>
+    <string name="home">Return to sign in</string>
+    <string name="photo_failed">Cannot open this photo. Choose a JPG, PNG or WebP file.</string>
+    <string name="picker_unavailable">No file picker is available on this device.</string>
+    <string name="browser_unavailable">No browser is available to open this link.</string>
+</resources>
