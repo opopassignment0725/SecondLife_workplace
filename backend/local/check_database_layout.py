@@ -1,4 +1,4 @@
-"""Read-only 128-field layout verification. Prints aggregate counts, never credentials or row data."""
+"""Read-only 129-field layout verification. Prints aggregate counts, never credentials or row data."""
 import sys
 from pathlib import Path
 from sqlalchemy import text
@@ -22,9 +22,9 @@ def inspect(connection):
     print('Project tables:', sum(t in actual for t in expected))
     print('Project fields:', sum(len(actual.get(t, ())) for t in expected))
     if all(actual.get(t) == fields for t, fields in expected.items()):
-        print('PASS: exact 19-table, 128-field layout; do not run setup again.')
+        print('PASS: exact 19-table, 129-field layout; do not run setup again.')
         return 0
-    print('BLOCKED: database differs from the approved 128-field layout.')
+    print('BLOCKED: database differs from the approved 129-field layout.')
     print('Use latest_Database_Setup.sql only when intentionally replacing disposable test data.')
     return 1
 

@@ -6,6 +6,7 @@ import {
   Chip,
   PageTitle,
   Icon,
+  Img,
   Field,
   TextInput,
   Empty,
@@ -18,6 +19,7 @@ import {
   Tabs,
 } from "./ui";
 import { DataTable, type Col } from "./Table";
+import { validImageUrl } from "./productImage";
 import { available, productStatus, type Listing, type Purchase } from "./domain";
 
 export function Status({ value }: { value: string }) {
@@ -199,6 +201,7 @@ export function Listings() {
               header: "Listing",
               render: (p) => (
                 <div>
+                  <Img p={p} className="mb-2 h-16 w-20 rounded-lg" label={false} />
                   <p className="font-semibold">{p.title}</p>
                   {admin && <p className="mt-1 text-xs text-slate-500">{s.seller(p.sellerId).name}</p>}
                 </div>
@@ -256,11 +259,13 @@ function ListingForm({ listing, onClose }: { listing: Listing | null; onClose: (
     minOfferPct: String(listing?.minOfferPct ?? 75),
     condition: listing?.condition ?? "Good",
     desc: listing?.desc ?? "",
+    imageUrl: listing?.imageUrl ?? "",
     enabled: listing?.enabled ?? true,
   });
   const readOnly = !!listing && productStatus(listing) === "SOLD";
+  const imageValid = validImageUrl(f.imageUrl);
   const save = async () => {
-    if (readOnly) return;
+    if (readOnly || !imageValid) return;
     if (
       await s.saveListing({
         ...f,
@@ -281,11 +286,17 @@ function ListingForm({ listing, onClose }: { listing: Listing | null; onClose: (
           <Button v="secondary" onClick={onClose}>
             Cancel
           </Button>
-          {!readOnly && <Button onClick={save}>Save listing</Button>}
+          {!readOnly && <Button onClick={save} disabled={!imageValid}>Save listing</Button>}
         </>
       }
     >
       <fieldset disabled={readOnly} className="space-y-4">
+        <TextInput label="Product image link (optional)" type="url" maxLength={120}
+          placeholder="https://example.com/product.jpg" value={f.imageUrl}
+          onChange={e => set({ ...f, imageUrl: e.target.value })} />
+        <p className="text-xs text-slate-500">Public HTTPS image link, up to 120 characters. Leave blank to remove the image.</p>
+        {!imageValid && <p role="alert" className="text-sm text-red-700">Enter a valid HTTPS image link without credentials or a fragment.</p>}
+        <Img p={{ title: listing?.title ?? s.data.models.find(m => m.id === f.modelId)?.name ?? "Product", category: "", hue: 160, imageUrl: f.imageUrl }} className="h-40 w-full rounded-lg" />
         <Field label="Catalogue model">
           {(p) => (
             <select

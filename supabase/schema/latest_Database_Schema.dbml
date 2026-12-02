@@ -1,4 +1,4 @@
-// updated(1).md baseline: 19 tables, 128 fields, 29 foreign keys.
+// Current baseline: 19 tables, 129 fields, 29 foreign keys.
 // Cross-record ownership and event chronology are application invariants.
 
 Table Users {
@@ -58,6 +58,7 @@ Table Products {
   price decimal(10,2) [not null]
   condition varchar(50) [not null]
   appearance_note varchar(120) [null]
+  image_url varchar(120) [null]
   minimum_offer_price decimal(10,2) [not null]
   on_hand_qty integer [not null]
   reserved_qty integer [not null, default: 0]
@@ -65,6 +66,7 @@ Table Products {
   created_at timestamp [not null]
   checks {
     `product_id ~ '^PROD[0-9]{4}$'` [name: 'chk_products_id_format']
+    `image_url IS NULL OR image_url ~ '^https://[^[:space:]]+$'` [name: 'chk_products_image_url']
     `price > 0 AND minimum_offer_price >= 0 AND minimum_offer_price <= price` [name: 'chk_products_2']
     `on_hand_qty >= 0 AND reserved_qty >= 0 AND reserved_qty <= on_hand_qty` [name: 'chk_products_3']
   }

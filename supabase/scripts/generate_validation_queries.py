@@ -45,7 +45,7 @@ def main():
     access+='\nUNION ALL\n'.join(f"SELECT 'sl_{p}_seq'::text AS check_name,CASE WHEN to_regclass('public.sl_{p}_seq') IS NOT NULL THEN 'PASS' ELSE 'FAIL' END AS result" for p in prefixes)+';\n'
     access+=f"SELECT r AS role_name,t AS table_name,CASE WHEN NOT(has_table_privilege(r,'public.'||t,'SELECT') OR has_table_privilege(r,'public.'||t,'INSERT') OR has_table_privilege(r,'public.'||t,'UPDATE') OR has_table_privilege(r,'public.'||t,'DELETE')) THEN 'PASS' ELSE 'FAIL' END AS result FROM unnest(ARRAY['anon','authenticated']) r CROSS JOIN unnest(ARRAY[{names}]) t ORDER BY r,t;\n"
     (ROOT/'supabase/latest_API_Sequences_And_Access.sql').write_text('-- STEP 5: initialize API identifiers and restrict browser table access.\n'+access,encoding='utf-8')
-    print('Generated steps 2-5: 128 column expectations, 19 exact fixture comparisons, 18 sequence checks and 38 table-access checks.')
+    print('Generated steps 2-5: 129 column expectations, 19 exact fixture comparisons, 18 sequence checks and 38 table-access checks.')
 
 
 if __name__=='__main__':main()

@@ -94,7 +94,7 @@ def state(u, actor):
         result['products'].append(dict(id=p['product_id'], title=m['model_name'], category=categories[m['category_id']],
             modelId=p['model_id'], condition=p['condition'], price=float(p['price']), stock=p['on_hand_qty'], reserved=p['reserved_qty'],
             enabled=p['listing_enabled'], sellerId=p['seller_id'], minOfferPct=float(p['minimum_offer_price'] / p['price'] * 100),
-            desc=p['appearance_note'] or m['model_description'] or '', hue=160))
+            desc=p['appearance_note'] or m['model_description'] or '', imageUrl=p.get('image_url'), hue=160))
     for c in cart:
         result['cart'].append(dict(id=c['cart_item_id'], buyerId=uid, productId=c['product_id'], qty=c['quantity'],
             unitPrice=float(product_map[c['product_id']]['price']), status=c['item_status'], revision=c['line_revision']))

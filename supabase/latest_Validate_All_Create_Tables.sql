@@ -28,6 +28,7 @@ WITH expected(table_name,column_name,data_type,nullable) AS (VALUES
 ('products','price','numeric(10,2)',false),
 ('products','condition','character varying(50)',false),
 ('products','appearance_note','character varying(120)',true),
+('products','image_url','character varying(120)',true),
 ('products','minimum_offer_price','numeric(10,2)',false),
 ('products','on_hand_qty','integer',false),
 ('products','reserved_qty','integer',false),
@@ -169,7 +170,7 @@ SELECT 'Products: f constraints',abs((SELECT count(*) FROM pg_constraint WHERE c
 UNION ALL
 SELECT 'Products: u constraints',abs((SELECT count(*) FROM pg_constraint WHERE conrelid=to_regclass('public.products') AND contype='u')-0)
 UNION ALL
-SELECT 'Products: c constraints',abs((SELECT count(*) FROM pg_constraint WHERE conrelid=to_regclass('public.products') AND contype='c')-3)
+SELECT 'Products: c constraints',abs((SELECT count(*) FROM pg_constraint WHERE conrelid=to_regclass('public.products') AND contype='c')-4)
 UNION ALL
 SELECT 'Wishlist: p constraints',abs((SELECT count(*) FROM pg_constraint WHERE conrelid=to_regclass('public.wishlist') AND contype='p')-1)
 UNION ALL

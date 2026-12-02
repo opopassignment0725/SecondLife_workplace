@@ -63,9 +63,9 @@ class RuntimeRepositorySchemaTests(unittest.TestCase):
             Table(name.lower(), repository.metadata, *columns)
         return repository
 
-    def test_runtime_accepts_128_field_region_schema(self):
+    def test_runtime_accepts_129_field_region_schema(self):
         tables=self.repository().tables(None)
-        self.assertEqual(sum(len(table.c) for table in tables.values()),128)
+        self.assertEqual(sum(len(table.c) for table in tables.values()),129)
         self.assertIn('region',tables['users'].c)
 
     def test_runtime_rejects_legacy_schema_with_actionable_message(self):
@@ -73,12 +73,21 @@ class RuntimeRepositorySchemaTests(unittest.TestCase):
         with self.assertRaises(HTTPException) as raised:
             self.repository(legacy=True).tables(None)
         self.assertEqual(raised.exception.status_code,503)
-        self.assertIn('apply_seller_region.py',raised.exception.detail)
+        self.assertIn('005_product_image_url.sql',raised.exception.detail)
 
     def test_count_alone_cannot_replace_region(self):
         from fastapi import HTTPException
         with self.assertRaises(HTTPException):
             self.repository(wrong_region=True).tables(None)
+
+    def test_old_schema_without_image_requires_migration(self):
+        from fastapi import HTTPException
+        repository=self.repository()
+        table=repository.metadata.tables['public.products']
+        table._columns.remove(table.c.image_url)
+        with self.assertRaises(HTTPException) as raised:
+            repository.tables(None)
+        self.assertIn('005_product_image_url.sql',raised.exception.detail)
 
 if __name__ == '__main__':
     unittest.main()

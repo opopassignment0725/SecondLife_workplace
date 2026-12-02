@@ -61,7 +61,7 @@ def main(argv=None):
         print('SQL matches latest dictionary and DBML (no files changed)')
     else:
         target.write_text(ddl, encoding='utf-8')
-        print('Generated backend SQL: 19 tables, 128 fields, 29 foreign keys; diagram files untouched')
+        print('Generated backend SQL: 19 tables, 129 fields, 29 foreign keys; diagram files untouched')
 
 
 if __name__ == '__main__': main()

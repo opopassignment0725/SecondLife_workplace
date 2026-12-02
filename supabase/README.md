@@ -1,6 +1,6 @@
 # Supabase PostgreSQL database project
 
-The physical contract has 19 tables, 127 fields and 29 foreign keys. Formal DBML and dictionary stay in workplace. This directory owns executable database SQL and tooling.
+The physical contract has 19 tables, 129 fields and 29 foreign keys. Formal DBML and dictionary stay in workplace. This directory owns executable database SQL and tooling.
 
 | File or directory | Purpose |
 |---|---|

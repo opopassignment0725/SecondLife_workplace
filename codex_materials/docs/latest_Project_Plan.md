@@ -428,7 +428,7 @@ Each table belongs to one logical store. Multiple modules may access the same st
 | 2 | **Addresses — D1** | `address_id` **PK**, `user_id`, `recipient_name`, `phone`, `full_address`, `is_default` | Reusable user addresses. |
 | 3 | **Categories — D2** | `category_id` **PK**, `category_name` | Administrator-managed product categories. |
 | 4 | **ProductModels — D2** | `model_id` **PK**, `category_id`, `model_name`, `brand`, `model_description`, `created_at` | Shared model information reused by seller listings. |
-| 5 | **Products — D2** | `product_id` **PK**, `model_id`, `seller_id`, `price`, `condition`, `appearance_note`, `minimum_offer_price`, `on_hand_qty`, `reserved_qty`, `listing_enabled`, `created_at` | Seller-specific pricing, condition, inventory, and synchronised product status. |
+| 5 | **Products — D2** | `product_id` **PK**, `model_id`, `seller_id`, `price`, `condition`, `appearance_note`, `image_url`, `minimum_offer_price`, `on_hand_qty`, `reserved_qty`, `listing_enabled`, `created_at` | Seller-specific pricing, condition, inventory, and synchronised product status. |
 | 6 | **Wishlist — D3** | `wishlist_id` **PK**, `user_id`, `product_id`, `note`, `created_at` | Saved listings with a unique user-product combination. |
 | 7 | **Cart — D4** | `cart_id` **PK**, `user_id` | A buyer’s cart across sellers. |
 | 8 | **CartItems — D4** | `cart_item_id` **PK**, `cart_id`, `product_id`, `quantity`, `item_status`, `line_revision` | Mutable cart lines and revision information. |
@@ -727,7 +727,7 @@ The project design is aligned when:
 
 ### Physical implementation notes
 
-The final dictionary contains 19 tables and 128 fields. Data Format is authoritative for identifiers: UID, ADD, CAT, MOD, PROD, WISH, CART, CTI, OFR, ORD, OIT, PAY, DLV, EVT, REV, CAS and NTF are followed by exactly four digits; revisions use CLR plus four digits. Field Size 8 is the maximum text capacity. Date / Time values use UTC, represented as YYYY-MM-DD HH:MM:SS. Decimal sizes specify precision and scale, not character counts; Boolean display size does not describe PostgreSQL storage bytes.
+The final dictionary contains 19 tables and 129 fields. Data Format is authoritative for identifiers: UID, ADD, CAT, MOD, PROD, WISH, CART, CTI, OFR, ORD, OIT, PAY, DLV, EVT, REV, CAS and NTF are followed by exactly four digits; revisions use CLR plus four digits. Field Size 8 is the maximum text capacity. Date / Time values use UTC, represented as YYYY-MM-DD HH:MM:SS. Decimal sizes specify precision and scale, not character counts; Boolean display size does not describe PostgreSQL storage bytes.
 
 Declared DBML constraints define nullability, keys, uniqueness and row-local checks. Existing rules not superseded by the final dictionary are retained. Supplementary PostgreSQL indexes enforce one default address per user and unique current cart revisions. Cross-table ownership, eligible offer redemption, snapshot immutability, non-reuse of historical revisions, status transitions and inventory transactions remain application invariants.
 
@@ -735,7 +735,7 @@ The dictionary examples illustrate individual fields, not a transactionally cons
 
 ## Existing UML reference notes
 
-The current editable UML sources describe 19 persistent classes and 128 attributes. The approved editable sources are [UML Class.drawio](<diagrams/drawio/UML Class.drawio>) and [UML Class.drawio.xml](<diagrams/drawio/UML Class.drawio.xml>).
+The current editable UML sources describe 19 persistent classes and 129 attributes. The approved editable sources are [UML Class.drawio](<diagrams/drawio/UML Class.drawio>) and [UML Class.drawio.xml](<diagrams/drawio/UML Class.drawio.xml>).
 
 ![UML Class Diagram](<diagrams/images/UML Class Diagram.jpg>)
 
@@ -751,3 +751,5 @@ Orders to OrderItems is 1..* in the business model; a foreign key alone cannot e
 ## Backend implementation status
 
 The target architecture above is the implementation specification. The existing backend provides FastAPI configuration, health/readiness endpoints, PostgreSQL connection/session infrastructure, fresh-install schema generation and a validated 99-row demonstration fixture. Business authentication, ORM models, checkout services and scheduling workflows are not claimed to be implemented. The JSON fixture export is retained for regression checking; `supabase/scripts/malaysia_data.py` supplies the seed runner.
+
+Product image revision: Products.image_url is an optional HTTPS image reference (Text, 120). The current schema contains 19 tables, 129 fields and 29 foreign keys. Image URLs are supplied by the seller; existing listings remain NULL until supplied. External image loading is performed by the client, with a placeholder for missing or failed images. No image-upload service or additional entity is introduced.

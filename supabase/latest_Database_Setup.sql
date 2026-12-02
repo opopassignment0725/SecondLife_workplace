@@ -80,6 +80,7 @@ CREATE TABLE public.products (
     price decimal(10,2) NOT NULL,
     condition varchar(50) NOT NULL,
     appearance_note varchar(120),
+    image_url varchar(120),
     minimum_offer_price decimal(10,2) NOT NULL,
     on_hand_qty integer NOT NULL,
     reserved_qty integer DEFAULT 0 NOT NULL,
@@ -87,6 +88,7 @@ CREATE TABLE public.products (
     created_at timestamp NOT NULL,
     CONSTRAINT pk_products PRIMARY KEY (product_id),
     CONSTRAINT chk_products_id_format CHECK (product_id ~ '^PROD[0-9]{4}$'),
+    CONSTRAINT chk_products_image_url CHECK (image_url IS NULL OR image_url ~ '^https://[^[:space:]]+$'),
     CONSTRAINT chk_products_2 CHECK (price > 0 AND minimum_offer_price >= 0 AND minimum_offer_price <= price),
     CONSTRAINT chk_products_3 CHECK (on_hand_qty >= 0 AND reserved_qty >= 0 AND reserved_qty <= on_hand_qty)
 );
@@ -328,7 +330,7 @@ GET STACKED DIAGNOSTICS error_context = PG_EXCEPTION_CONTEXT;
 RAISE EXCEPTION USING ERRCODE = SQLSTATE, MESSAGE = format('SecondLife setup failed at [%s]: %s', setup_stage, SQLERRM), DETAIL = error_context;
 END;
 $secondlife_setup$;
-DO $$ BEGIN IF (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('users','addresses','categories','productmodels','products','wishlist','cart','cartitems','offers','orders','orderitems','offerredemptions','payments','deliveries','trackingevents','reviews','reportsdisputes','notifications','platformsettings')) <> 128 THEN RAISE EXCEPTION 'Expected exactly 128 project fields'; END IF; END $$;
+DO $$ BEGIN IF (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('users','addresses','categories','productmodels','products','wishlist','cart','cartitems','offers','orders','orderitems','offerredemptions','payments','deliveries','trackingevents','reviews','reportsdisputes','notifications','platformsettings')) <> 129 THEN RAISE EXCEPTION 'Expected exactly 129 project fields'; END IF; END $$;
 COMMIT;
 SELECT count(DISTINCT table_name) AS project_tables, count(*) AS project_fields FROM information_schema.columns WHERE table_schema='public' AND table_name IN ('users','addresses','categories','productmodels','products','wishlist','cart','cartitems','offers','orders','orderitems','offerredemptions','payments','deliveries','trackingevents','reviews','reportsdisputes','notifications','platformsettings');
 -- Continue with step 2: latest_Validate_All_Create_Tables.sql

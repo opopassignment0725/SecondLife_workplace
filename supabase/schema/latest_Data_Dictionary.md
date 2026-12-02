@@ -57,6 +57,7 @@
 | price | Decimal | NNNNNNNN.NN | 10,2 | Current seller unit price; greater than zero. | 850.00 |
 | condition | Text | \- | 50 | Required item condition description. | Good |
 | appearance\_note | Text | \- | 120 | Optional seller-specific appearance details. | Minor cosmetic marks |
+| image\_url | Text | HTTPS URL | 120 | Optional public product image link; NULL displays a placeholder. DB checks HTTPS prefix and no whitespace; API also rejects credentials, fragments and non-HTTPS URLs. | https://example.com/product.jpg |
 | minimum\_offer\_price | Decimal | NNNNNNNN.NN | 10,2 | Minimum acceptable offer price. | 750.00 |
 | on\_hand\_qty | Integer | \- | 10 | Physical quantity; non-negative. | 1 |
 | reserved\_qty | Integer | \- | 10 | Units reserved by pending orders. | 0 |

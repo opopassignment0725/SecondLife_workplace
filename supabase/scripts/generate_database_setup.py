@@ -53,7 +53,7 @@ def generate():
         '$secondlife_setup$;',
     ]
     names = ','.join("'" + name.lower() + "'" for name in contract)
-    parts += [f"DO $$ BEGIN IF (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name IN ({names})) <> 128 THEN RAISE EXCEPTION 'Expected exactly 128 project fields'; END IF; END $$;",
+    parts += [f"DO $$ BEGIN IF (SELECT count(*) FROM information_schema.columns WHERE table_schema='public' AND table_name IN ({names})) <> 129 THEN RAISE EXCEPTION 'Expected exactly 129 project fields'; END IF; END $$;",
               'COMMIT;',
               f"SELECT count(DISTINCT table_name) AS project_tables, count(*) AS project_fields FROM information_schema.columns WHERE table_schema='public' AND table_name IN ({names});",
               '-- Continue with step 2: latest_Validate_All_Create_Tables.sql', '']

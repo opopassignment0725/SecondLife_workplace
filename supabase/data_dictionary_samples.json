@@ -199,7 +199,8 @@
         "on_hand_qty": "1",
         "reserved_qty": "0",
         "listing_enabled": "TRUE",
-        "created_at": "2026-10-03 00:00:00"
+        "created_at": "2026-10-03 00:00:00",
+        "image_url": null
       },
       {
         "product_id": "PROD1002",
@@ -212,7 +213,8 @@
         "on_hand_qty": "1",
         "reserved_qty": "0",
         "listing_enabled": "TRUE",
-        "created_at": "2026-10-03 00:00:00"
+        "created_at": "2026-10-03 00:00:00",
+        "image_url": null
       },
       {
         "product_id": "PROD1003",
@@ -225,7 +227,8 @@
         "on_hand_qty": "1",
         "reserved_qty": "0",
         "listing_enabled": "TRUE",
-        "created_at": "2026-10-03 00:00:00"
+        "created_at": "2026-10-03 00:00:00",
+        "image_url": null
       },
       {
         "product_id": "PROD1004",
@@ -238,7 +241,8 @@
         "on_hand_qty": "0",
         "reserved_qty": "0",
         "listing_enabled": "TRUE",
-        "created_at": "2026-10-03 00:00:00"
+        "created_at": "2026-10-03 00:00:00",
+        "image_url": null
       },
       {
         "product_id": "PROD1005",
@@ -251,7 +255,8 @@
         "on_hand_qty": "1",
         "reserved_qty": "0",
         "listing_enabled": "FALSE",
-        "created_at": "2026-10-03 00:00:00"
+        "created_at": "2026-10-03 00:00:00",
+        "image_url": null
       }
     ],
     "Wishlist": [

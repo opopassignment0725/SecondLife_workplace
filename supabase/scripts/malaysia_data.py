@@ -661,3 +661,7 @@ DATA = {'Users': [{'user_id': 'UID1001',
 # Legacy fixture accounts have no collected public region. Never invent one.
 for user in DATA["Users"]:
     user["region"] = None
+
+# Existing sample listings have no seller-supplied photograph.
+for product in DATA["Products"]:
+    product["image_url"] = None

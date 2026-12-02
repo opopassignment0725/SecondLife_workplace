@@ -519,7 +519,7 @@ Result and records. D7 retains the delivery and append-only TrackingEvents; D9 s
 
 ## **2.2.3 UML Class Diagram**
 
-The final UML class diagram contains 19 persistent classes and 128 attributes, matching the names and logical types in `latest_Data_Dictionary.md`. The approved editable sources are [UML Class.drawio](<diagrams/drawio/UML Class.drawio>) and [UML Class.drawio.xml](<diagrams/drawio/UML Class.drawio.xml>).
+The final UML class diagram contains 19 persistent classes and 129 attributes, matching the names and logical types in `latest_Data_Dictionary.md`. The approved editable sources are [UML Class.drawio](<diagrams/drawio/UML Class.drawio>) and [UML Class.drawio.xml](<diagrams/drawio/UML Class.drawio.xml>).
 
 ![UML Class Diagram](<diagrams/images/UML Class Diagram.jpg>)
 
@@ -535,7 +535,7 @@ Orders to OrderItems is 1..* in the business model; a foreign key alone cannot e
 
 ## **2.3.1 Entity Relationship Diagram (ERD)**
 
-[Current physical ERD source](diagrams/mermaid/SecondLife_ERD.mmd) — 19 tables, 128 fields and 29 foreign keys.
+[Current physical ERD source](diagrams/mermaid/SecondLife_ERD.mmd) — 19 tables, 129 fields and 29 foreign keys.
 
 SecondLife uses a relational PostgreSQL database containing 19 tables, represented in an Entity-Relationship Diagram. The schema integrates account management, product discovery, negotiation, purchasing, fulfilment, feedback, administration, and system configuration.
 
@@ -559,7 +559,7 @@ PlatformSettings is the nineteenth table. It stores configuration values used by
 
 **ProductModels_1NF**(<u>model_id</u>, category_id\*, model_name, brand, model_description, created_at, category_name)
 
-**ProductCatalogue_1NF**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, product_created_at, category_id\*, model_name, brand, model_description, model_created_at, category_name)
+**ProductCatalogue_1NF**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, image_url, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, product_created_at, category_id\*, model_name, brand, model_description, model_created_at, category_name)
 
 **Wishlist_1NF**(<u>wishlist_id</u>, user_id\*, product_id\*, note, created_at)
 
@@ -597,7 +597,7 @@ PlatformSettings is the nineteenth table. It stores configuration values used by
 
 **ProductModels_2NF**(<u>model_id</u>, category_id\*, model_name, brand, model_description, created_at, category_name)
 
-**ProductCatalogue_2NF**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, product_created_at, category_id\*, model_name, brand, model_description, model_created_at, category_name)
+**ProductCatalogue_2NF**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, image_url, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, product_created_at, category_id\*, model_name, brand, model_description, model_created_at, category_name)
 
 **Wishlist_2NF**(<u>wishlist_id</u>, user_id\*, product_id\*, note, created_at)
 
@@ -637,7 +637,7 @@ PlatformSettings is the nineteenth table. It stores configuration values used by
 
 **ProductModels**(<u>model_id</u>, category_id\*, model_name, brand, model_description, created_at)
 
-**Products**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, created_at)
+**Products**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, image_url, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, created_at)
 
 **Wishlist**(<u>wishlist_id</u>, user_id\*, product_id\*, note, created_at)
 
@@ -764,6 +764,7 @@ Counts include repeated linking keys. These are documentation requirements; this
 | price | Decimal | NNNNNNNN.NN | 10,2 | Current seller unit price; greater than zero. | 850.00 |
 | condition | Text | \- | 50 | Required item condition description. | Good |
 | appearance\_note | Text | \- | 120 | Optional seller-specific appearance details. | Minor cosmetic marks |
+| image\_url | Text | HTTPS URL | 120 | Optional public product image link; NULL displays a placeholder. DB checks HTTPS prefix and no whitespace; API also rejects credentials, fragments and non-HTTPS URLs. | https://example.com/product.jpg |
 | minimum\_offer\_price | Decimal | NNNNNNNN.NN | 10,2 | Minimum acceptable offer price. | 750.00 |
 | on\_hand\_qty | Integer | \- | 10 | Physical quantity; non-negative. | 1 |
 | reserved\_qty | Integer | \- | 10 | Units reserved by pending orders. | 0 |
@@ -949,7 +950,7 @@ Counts include repeated linking keys. These are documentation requirements; this
 
 ### Physical implementation notes
 
-The final dictionary contains 19 tables and 128 fields. Data Format is authoritative for identifiers: UID, ADD, CAT, MOD, PROD, WISH, CART, CTI, OFR, ORD, OIT, PAY, DLV, EVT, REV, CAS and NTF are followed by exactly four digits; revisions use CLR plus four digits. Field Size 8 is the maximum text capacity. Date / Time values use UTC, represented as YYYY-MM-DD HH:MM:SS. Decimal sizes specify precision and scale, not character counts; Boolean display size does not describe PostgreSQL storage bytes.
+The final dictionary contains 19 tables and 129 fields. Data Format is authoritative for identifiers: UID, ADD, CAT, MOD, PROD, WISH, CART, CTI, OFR, ORD, OIT, PAY, DLV, EVT, REV, CAS and NTF are followed by exactly four digits; revisions use CLR plus four digits. Field Size 8 is the maximum text capacity. Date / Time values use UTC, represented as YYYY-MM-DD HH:MM:SS. Decimal sizes specify precision and scale, not character counts; Boolean display size does not describe PostgreSQL storage bytes.
 
 Declared DBML constraints define nullability, keys, uniqueness and row-local checks. Existing rules not superseded by the final dictionary are retained. Supplementary PostgreSQL indexes enforce one default address per user and unique current cart revisions. Cross-table ownership, eligible offer redemption, snapshot immutability, non-reuse of historical revisions, status transitions and inventory transactions remain application invariants.
 
@@ -958,7 +959,7 @@ The dictionary examples illustrate individual fields, not a transactionally cons
 
 ## 2.3.4 3NF Solution in Sample Data
 
-The following fictional dataset illustrates all 19 final relations and all 128 fields. It is a consistent snapshot at **2026-11-08 09:10:00 UTC**. Amounts are in MYR. NULL means no recorded value, not the literal text "NULL". Each table header underlines its PK and appends an asterisk to FK columns.
+The following fictional dataset illustrates all 19 final relations and all 129 fields. It is a consistent snapshot at **2026-11-08 09:10:00 UTC**. Amounts are in MYR. NULL means no recorded value, not the literal text "NULL". Each table header underlines its PK and appends an asterisk to FK columns.
 
 ORD1001 contains a camera and a lens. The accepted offer reduces the camera price from MYR 850.00 to MYR 780.00; its original payment is MYR 980.00. After delivery and completion, an order dispute produces a MYR 100.00 partial refund, leaving a net payment of MYR 880.00. REFUNDED records that a refund occurred; refund_amount records its extent. The completed order is retained.
 
@@ -997,10 +998,10 @@ The single Reviews row belongs to ORD1001's buyer. A subsequent edit or restorat
 
 ### Products
 
-| <u>product_id</u> | model_id\* | seller_id\* | price | condition | appearance_note | minimum_offer_price | on_hand_qty | reserved_qty | listing_enabled | created_at |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| PROD1001 | MOD1001 | UID1005 | 850.00 | Good | Minor marks on camera body. | 750.00 | 0 | 0 | TRUE | 2026-10-03 08:00:00 |
-| PROD1002 | MOD1002 | UID1005 | 200.00 | Good | Clean glass and working focus. | 180.00 | 3 | 1 | TRUE | 2026-10-03 08:10:00 |
+| <u>product_id</u> | model_id\* | seller_id\* | price | condition | appearance_note | image_url | minimum_offer_price | on_hand_qty | reserved_qty | listing_enabled | created_at |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| PROD1001 | MOD1001 | UID1005 | 850.00 | Good | Minor marks on camera body. | NULL | 750.00 | 0 | 0 | TRUE | 2026-10-03 08:00:00 |
+| PROD1002 | MOD1002 | UID1005 | 200.00 | Good | Clean glass and working focus. | NULL | 180.00 | 3 | 1 | TRUE | 2026-10-03 08:10:00 |
 
 ### Wishlist
 
@@ -1211,3 +1212,5 @@ Module coverage. M7 provides platform administration; M1 supplies authenticated 
 [image9]: <diagrams/images/UML Class Diagram.jpg>
 
 Experimental region revision: Users.region is a public seller state/city (Text, 120). Seller registration and profile updates require it; legacy accounts may be NULL until supplied. DFD processes and stores are unchanged. Editable UML sources include the field; previously exported diagram images must be re-exported before final report submission.
+
+Product image revision: Products.image_url stores an optional public HTTPS image link (maximum 120 characters). Existing listings retain NULL until the seller supplies a link. The web client displays the image or a placeholder when unavailable. The current design has 19 tables, 129 fields and 29 foreign keys. The editable UML and Mermaid ERD include this field; historical raster diagram exports require re-export before submission.

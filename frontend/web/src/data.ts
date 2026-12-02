@@ -21,6 +21,7 @@ export type Product = {
   minOfferPct: number;
   desc: string;
   hue: number;
+  imageUrl?: string | null;
 };
 export type CartLine = {
   id: string;

@@ -10,7 +10,7 @@
 
 **ProductModels_1NF**(<u>model_id</u>, category_id\*, model_name, brand, model_description, created_at, category_name)
 
-**ProductCatalogue_1NF**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, product_created_at, category_id\*, model_name, brand, model_description, model_created_at, category_name)
+**ProductCatalogue_1NF**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, image_url, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, product_created_at, category_id\*, model_name, brand, model_description, model_created_at, category_name)
 
 **Wishlist_1NF**(<u>wishlist_id</u>, user_id\*, product_id\*, note, created_at)
 
@@ -48,7 +48,7 @@
 
 **ProductModels_2NF**(<u>model_id</u>, category_id\*, model_name, brand, model_description, created_at, category_name)
 
-**ProductCatalogue_2NF**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, product_created_at, category_id\*, model_name, brand, model_description, model_created_at, category_name)
+**ProductCatalogue_2NF**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, image_url, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, product_created_at, category_id\*, model_name, brand, model_description, model_created_at, category_name)
 
 **Wishlist_2NF**(<u>wishlist_id</u>, user_id\*, product_id\*, note, created_at)
 
@@ -88,7 +88,7 @@
 
 **ProductModels**(<u>model_id</u>, category_id\*, model_name, brand, model_description, created_at)
 
-**Products**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, created_at)
+**Products**(<u>product_id</u>, model_id\*, seller_id\*, price, condition, appearance_note, image_url, minimum_offer_price, on_hand_qty, reserved_qty, listing_enabled, created_at)
 
 **Wishlist**(<u>wishlist_id</u>, user_id\*, product_id\*, note, created_at)
 
@@ -150,10 +150,10 @@ The independent model and category source relations preserve models without list
 |---|---:|---:|
 | 1NF | 18 | 133 |
 | 2NF | 19 | 134 |
-| 3NF / Data Dictionary | 19 | 128 |
+| 3NF / Data Dictionary | 19 | 129 |
 
 Counts include repeated linking keys. These are documentation requirements; this revision does not migrate the physical database, diagrams or running application.
 
 
 
-Experimental extension: Users.region (Text, 120) is a public seller state/city, functionally dependent only on user_id. The schema now has 19 tables and 128 fields. Seller registration/profile updates require region; legacy rows may be NULL.
+Experimental extension: Users.region (Text, 120) is a public seller state/city, functionally dependent only on user_id. The schema now has 19 tables and 129 fields. Seller registration/profile updates require region; legacy rows may be NULL.

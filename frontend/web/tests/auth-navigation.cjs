@@ -14,11 +14,12 @@ let profileSearch = '';
 function load(name, mocks, extra = '') {
   const module = { exports: {} };
   const js = ts.transpileModule(source(name) + extra, { compilerOptions: {module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, target: ts.ScriptTarget.ES2022} }).outputText;
-  vm.runInNewContext(js, {module, exports: module.exports, React, URLSearchParams, window: {location: {get search() { return profileSearch; }}}, require: id => mocks[id] ?? (id==='../region'?region:id==='../RegionFields'?regionFields:require(id))}, {filename:name});
+  vm.runInNewContext(js, {module, exports: module.exports, React, URL, URLSearchParams, window: {location: {get search() { return profileSearch; }}}, require: id => mocks[id] ?? (id==='../region'?region:id==='../RegionFields'?regionFields:require(id))}, {filename:name});
   return module.exports;
 }
 const react = {...React, useEffect: fn => effects.push(fn), useState: initial => React.useState(register && initial === 'login' ? 'register' : initial)};
-const ui = load('ui.tsx', {'react': react, './store':store});
+const productImage = load('productImage.ts', {});
+const ui = load('ui.tsx', {'react': react, './store':store, './productImage':productImage});
 const region = load('region.ts', {});
 const regionFields = load('RegionFields.tsx', {'./ui':ui,'./region':region});
 const auth = load('screens/Auth.tsx', {'react':react, '../store':store, '../ui':ui});
@@ -174,7 +175,7 @@ console.log('PASS wishlist availability, checkout address gating, order delivery
 
 const domain=load('domain.ts',{'./data':catalogData});
 const table=load('Table.tsx',{'react':react,'./ui':ui});
-const wsMocks={'react':react,'./store':buyStore,'./ui':ui,'./Table':table,'./domain':domain};
+const wsMocks={'react':react,'./store':buyStore,'./ui':ui,'./Table':table,'./domain':domain,'./productImage':productImage};
 const ws=load('Workspaces.tsx',wsMocks);
 reset({role:'SELLER',name:'Seller',status:'ACTIVE'});profileSearch='';
 const orderExample={id:'ORD1',buyerId:'b1',sellerId:'test',status:'PAID',tracking:'PENDING',total:23,createdAt:1,lines:[{productId:'p1',title:'Camera',qty:1,unitPrice:23}]};
@@ -200,6 +201,29 @@ state.data.events=[{id:'e1',orderId:'ORD1',type:'SHIPPED',at:0,source:'SELLER'}]
 formHtml=renderToStaticMarkup(React.createElement(forms.OrderPanel,{order:{...orderExample,tracking:'SHIPPED',courier:'Courier',trackingNumber:'ABC123'},admin:false,onClose(){}}));
 assert.match(formHtml,/Order status :/);assert.match(formHtml,/Delivery status :/);assert.match(formHtml,/Created on :/);assert.match(formHtml,/Tracking ID: ABC123/);assert.doesNotMatch(formHtml,/SELLER/);
 console.log('PASS sold listing read-only view and shipping/detail modal presentation');
+
+const imageProduct={...example,imageUrl:'https://example.com/camera.jpg'};
+const photoHtml=renderToStaticMarkup(React.createElement(ui.Img,{p:imageProduct}));
+assert.match(photoHtml,/<img[^>]*src="https:\/\/example.com\/camera.jpg"/);
+assert.match(photoHtml,/alt="Camera"/);assert.match(photoHtml,/referrerPolicy="no-referrer"/i);
+for(const url of ['',null,'http://example.com/image.jpg','javascript:alert(1)','https://user:pass@example.com/a.jpg']) {
+  const output=renderToStaticMarkup(React.createElement(ui.Img,{p:{...example,imageUrl:url}}));
+  assert.doesNotMatch(output,/<img /);assert.match(output,/Photo placeholder/);
+}
+let failedImage=null;
+const imageHooks={...React,useState:initial=>[failedImage,value=>{failedImage=value;}],useEffect(){}};
+const imageUI=load('ui.tsx',{'react':imageHooks,'./store':store,'./productImage':productImage});
+let photo=imageUI.Img({p:imageProduct});
+let imageNode=React.Children.toArray(photo.props.children).find(child=>child.type==='img');
+assert(imageNode);imageNode.props.onError();
+photo=imageUI.Img({p:imageProduct});assert(!React.Children.toArray(photo.props.children).some(child=>child.type==='img'));
+photo=imageUI.Img({p:{...imageProduct,imageUrl:'https://example.com/new.jpg'}});
+assert(React.Children.toArray(photo.props.children).some(child=>child.type==='img'));
+formHtml=renderToStaticMarkup(React.createElement(forms.ListingForm,{listing:{...imageProduct,stock:1},onClose(){}}));
+assert.match(formHtml,/Product image link/);assert.match(formHtml,/value="https:\/\/example.com\/camera.jpg"/);
+formHtml=renderToStaticMarkup(React.createElement(forms.ListingForm,{listing:{...example,stock:1,imageUrl:'javascript:alert(1)'},onClose(){}}));
+assert.match(formHtml,/role="alert"/);assert.match(formHtml,/disabled=""[^>]*>Save listing/);
+console.log('PASS product images, invalid-link placeholder, failed-load fallback, URL replacement and listing preview validation');
 
 reset({role:'ADMIN',name:'Admin',status:'ACTIVE'});profileSearch='';
 const adminOrders=[{...orderExample,id:'OLDER',createdAt:1,status:'CANCELLED'},{...orderExample,id:'LATEST',createdAt:9,status:'COMPLETED'}];

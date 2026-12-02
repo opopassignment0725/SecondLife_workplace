@@ -59,12 +59,13 @@ class Repository:
             if not self.metadata.tables:
                 self.metadata.reflect(bind=connection, only=TABLES)
         tables = {name: self.metadata.tables['public.' + name] for name in TABLES}
-        require(sum(len(t.c) for t in tables.values()) == 128
+        require(sum(len(t.c) for t in tables.values()) == 129
+                and 'image_url' in tables['products'].c
                 and 'region' in tables['users'].c
                 and 'password_encoded' in tables['users'].c
                 and 'full_address' in tables['addresses'].c
                 and 'shipping_address_snapshot' in tables['orders'].c,
-                'Database schema requires 128 fields including Users.region. Run backend/local/apply_seller_region.py, then restart the API.', 503)
+                'Database schema requires 129 fields including Users.region and Products.image_url. Apply supabase/migrations/004_seller_region.sql and 005_product_image_url.sql as needed, then restart the API.', 503)
         return tables
 
 

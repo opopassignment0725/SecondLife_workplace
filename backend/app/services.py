@@ -319,11 +319,14 @@ def command(u, actor, name, d, settings):
         u.put('payments',p['payment_id'],payment_status='REFUNDED',refund_amount=amount,refund_reason=info['note'],refunded_at=now)
         u.notify(o['buyer_id'],'REFUNDED:'+o['order_id'],f"Refund of RM {amount:,.2f} processed for {o['order_id']}")
     elif name=='listing.save':
+        from app.product_image import image_url
         role(actor,'SELLER'); model=u.one('productmodels',d.get('modelId')); price=money(d.get('price'),Decimal('.01'))
         pct=money(d.get('minOfferPct')); require(pct<=100,'Invalid minimum offer percentage')
         stock=integer(d.get('stock')); enabled=d.get('enabled',True); require(type(enabled) is bool,'Invalid listing flag')
         values=dict(model_id=model['model_id'],price=price,minimum_offer_price=(price*pct/100).quantize(Decimal('.01')),
                     condition=string(d.get('condition'),50),appearance_note=string(d.get('desc',''),120,True),on_hand_qty=stock,listing_enabled=enabled)
+        if 'imageUrl' in d or not d.get('id'):
+            values['image_url'] = image_url(d.get('imageUrl'))
         if d.get('id'):
             p=owned(u,'products',d['id'],actor,'seller_id'); require(stock>=p['reserved_qty'],'Stock cannot be below reservations')
             require(not enabled or p['listing_enabled'],'Ask Admin to restore disabled listings',403)

@@ -8,6 +8,7 @@ import {
   type InputHTMLAttributes,
 } from "react";
 import type { Product } from "./data";
+import { validImageUrl } from "./productImage";
 import { useStore, go } from "./store";
 
 const P: Record<string, string> = {
@@ -196,22 +197,27 @@ export function Img({
   className = "",
   label = true,
 }: {
-  p: Pick<Product, "hue" | "category" | "title">;
+  p: Pick<Product, "hue" | "category" | "title" | "imageUrl">;
   className?: string;
   label?: boolean;
 }) {
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const url = p.imageUrl?.trim() || "";
+  const showImage = !!url && validImageUrl(url) && failedUrl !== url;
+  useEffect(() => { setFailedUrl(null); }, [url]);
   return (
     <div
-      role="img"
-      aria-label={`Photo placeholder for ${p.title}`}
+      role={showImage ? undefined : "img"}
+      aria-label={showImage ? undefined : `Photo placeholder for ${p.title}`}
       className={`relative flex items-center justify-center overflow-hidden ${className}`}
       style={{
         background: `linear-gradient(135deg, hsl(${p.hue} 55% 90%), hsl(${(p.hue + 40) % 360} 45% 78%))`,
         color: `hsl(${p.hue} 40% 28%)`,
       }}
     >
-      <Icon n="image" className="size-1/4 opacity-70" />
-      {label && (
+      {showImage ? <img src={url} alt={p.title} loading="lazy" decoding="async" referrerPolicy="no-referrer"
+        onError={() => setFailedUrl(url)} className="absolute inset-0 h-full w-full object-cover" /> : <Icon n="image" className="size-1/4 opacity-70" />}
+      {!showImage && label && (
         <span className="absolute bottom-1.5 left-2 text-[10px] font-medium opacity-80">
           Photo placeholder
         </span>
