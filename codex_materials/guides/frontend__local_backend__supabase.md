@@ -4,7 +4,7 @@ TASK 3 connects the existing React interface to authenticated Python APIs. The d
 
 | Directory | Responsibility |
 |---|---|
-| workplace/mockups/SecondLife_Unified | React UI; API requests, no database secrets |
+| frontend/web | React UI; API requests, no database secrets |
 | backend/app | Shared authentication, business transactions and view models |
 | backend/local | Local startup and environment template |
 | backend/render | Render startup using the same application |
@@ -37,7 +37,7 @@ Set-Location 'C:\Users\lcc0i\Downloads\AMCS2194_SecondLife'
 5. Start the frontend in terminal B and leave it running:
 
 ```powershell
-Set-Location 'C:\Users\lcc0i\Downloads\AMCS2194_SecondLife\workplace\mockups\SecondLife_Unified'
+Set-Location 'C:\Users\lcc0i\Downloads\AMCS2194_SecondLife\frontend\web'
 npm.cmd run dev -- --host 127.0.0.1 --port 5173 --strictPort
 ```
 

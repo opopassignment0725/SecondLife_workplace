@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-FRONTEND = ROOT / 'workplace/mockups/SecondLife_Unified'
+FRONTEND = ROOT / 'frontend/web'
 
 
 def main():

@@ -4,7 +4,7 @@ The full-site entry is https://secondlife-workplace.onrender.com. Render serves 
 
 | Location | Responsibility |
 |---|---|
-| workplace/mockups/SecondLife_Unified | UI, local/cloud API selection |
+| frontend/web | UI, local/cloud API selection |
 | backend/app | Shared authentication and business transactions |
 | backend/render | Cloud startup, environment template and verification |
 | supabase | Existing tables, seeds and migration 003 |
@@ -56,7 +56,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File 'C:\Users\lcc0i\Download
 Stop the previous Vite process with Ctrl+C in its terminal. Stop the local backend during cloud acceptance so the tested path is unambiguous. Start the frontend with:
 
 ```powershell
-Set-Location 'C:\Users\lcc0i\Downloads\AMCS2194_SecondLife\workplace\mockups\SecondLife_Unified'
+Set-Location 'C:\Users\lcc0i\Downloads\AMCS2194_SecondLife\frontend\web'
 npm.cmd run dev:render
 ```
 

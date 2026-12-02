@@ -10,3 +10,9 @@ __pycache__/
 node_modules/
 tmp/
 backups/
+.idea/
+codex_materials/local/
+frontend/web/dist/
+frontend/android/.gradle/
+frontend/android/local.properties
+frontend/android/**/build/

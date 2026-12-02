@@ -12,7 +12,7 @@ NOTES = '### Physical implementation notes\n\nThe final dictionary contains 19 t
 
 def main():
     validate_data(DATA)
-    w = ROOT / 'workplace'
+    w = ROOT / 'codex_materials/docs'
     report_path = w / 'latest_report_mini_project.md'
     plan_path = w / 'latest_Project_Plan.md'
     report = report_path.read_text(encoding='utf-8')

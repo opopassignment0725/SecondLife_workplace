@@ -39,7 +39,7 @@ Keep credentials only in the backend .env or Render secrets. Do not put them in 
 
 ## Frontend connection (next stage)
 
-In SecondLife_Unified/.env.local:
+In frontend/web/.env.local:
 
 ```dotenv
 VITE_API_BASE_URL=http://192.168.0.6:8000
@@ -79,13 +79,13 @@ Tests cover health, missing database configuration, CORS, safe database errors a
 - Pin the tested Python version using PYTHON_VERSION or .python-version.
 - Production startup requires DATABASE_URL. Do not use --reload in production.
 
-Next implementation order: schema migrations matching workplace/latest_Database_Schema.dbml and v1_Database_Integrity.sql; authentication and ownership checks; catalogue API; cart/offers; atomic checkout and payment; delivery and dispute workflows. All mutations must be validated by FastAPI. Database transactions and row locks must protect reservations across devices; a browser timer is not a backend worker.
+Next implementation order: schema migrations matching supabase/schema/latest_Database_Schema.dbml and v1_Database_Integrity.sql; authentication and ownership checks; catalogue API; cart/offers; atomic checkout and payment; delivery and dispute workflows. All mutations must be validated by FastAPI. Database transactions and row locks must protect reservations across devices; a browser timer is not a backend worker.
 
 The reviewed 19-table text-identifier schema is in `seed/001_schema.sql`; its consistent Malaysia sample and execution order are in `seed/README.md`. Apply the schema only to a fresh Supabase database or through a separately reviewed migration: the generated DDL deliberately fails when tables already exist and does not migrate an existing database.
 
 ## Current schema and seed workflow
 
-The project sources are `workplace/latest_Project_Plan.md`, `workplace/latest_Data_Dictionary.md`, `workplace/latest_Database_Schema.dbml` and `supabase/v1_Database_Integrity.sql`. The dictionary defines 19 tables and 127 fields; the schema declares 29 foreign keys.
+The project sources are `codex_materials/docs/latest_Project_Plan.md`, `supabase/schema/latest_Data_Dictionary.md`, `supabase/schema/latest_Database_Schema.dbml` and `supabase/v1_Database_Integrity.sql`. The dictionary defines 19 tables and 127 fields; the schema declares 29 foreign keys.
 
 | File | Responsibility |
 |---|---|

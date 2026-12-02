@@ -5,8 +5,8 @@ from decimal import Decimal
 from datetime import datetime
 
 ROOT = Path(__file__).resolve().parents[2]
-DICTIONARY = ROOT / 'workplace/latest_Data_Dictionary.md'
-DBML = ROOT / 'workplace/latest_Database_Schema.dbml'
+DICTIONARY = ROOT / 'supabase/schema/latest_Data_Dictionary.md'
+DBML = ROOT / 'supabase/schema/latest_Database_Schema.dbml'
 
 
 def dictionary():

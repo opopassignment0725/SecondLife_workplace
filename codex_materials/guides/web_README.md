@@ -7,7 +7,7 @@
 在此目录打开 PowerShell：
 
 ```powershell
-cd C:\Users\lcc0i\Downloads\AMCS2194_SecondLife\workplace\mockups\SecondLife_Unified
+cd C:\Users\lcc0i\Downloads\AMCS2194_SecondLife\frontend\web
 npm run dev
 ```
 

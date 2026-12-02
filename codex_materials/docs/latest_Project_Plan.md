@@ -14,7 +14,7 @@ The project comprises:
 - **9 logical DFD data stores:** D1–D9.
 - **3 external roles:** Buyer, Seller, and Admin.
 
-**Source alignment:** The formal report is `workplace/latest_report_mini_project.md`; the field-format authority is `workplace/latest_Data_Dictionary.md`. The physical schema is `workplace/latest_Database_Schema.dbml`, supplemented by `supabase/v1_Database_Integrity.sql`. This plan is the current architecture baseline. Module names retain the established canonical M1-M8 names. Protected diagram and reference assets were not re-audited during this cleanup.
+**Source alignment:** The formal report is `codex_materials/docs/latest_report_mini_project.md`; the field-format authority is `supabase/schema/latest_Data_Dictionary.md`. The physical schema is `supabase/schema/latest_Database_Schema.dbml`, supplemented by `supabase/v1_Database_Integrity.sql`. This plan is the current architecture baseline. Module names retain the established canonical M1-M8 names. Protected diagram and reference assets were not re-audited during this cleanup.
 
 All business timeouts, offer-expiration periods, and delivery cooldowns are **dynamically configured through `PlatformSettings`**. No fixed duration forms part of the business baseline.
 

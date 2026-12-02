@@ -27,28 +27,31 @@ class SeedIntegrityTests(unittest.TestCase):
         data['OfferRedemptions'].append(dict(order_item_id='OIT1002',offer_id='OFR1001'))
         with self.assertRaises(ValueError):validate_data(data)
 
+    @unittest.skipUnless((ROOT/'codex_materials/docs').is_dir(), 'Documentation excluded from source-only package')
     def test_generated_ddl_and_erd_match(self):
         ddl,erd=generate()
         self.assertEqual(ddl,(BACKEND.parent/'supabase/scripts/001_schema.sql').read_text(encoding='utf-8'))
-        self.assertEqual(erd,(ROOT/'workplace/diagrams/mermaid/SecondLife_ERD.mmd').read_text(encoding='utf-8'))
+        self.assertEqual(erd,(ROOT/'codex_materials/docs/diagrams/mermaid/SecondLife_ERD.mmd').read_text(encoding='utf-8'))
         self.assertEqual(ddl.count('CREATE TABLE '),19)
         self.assertEqual(ddl.count('ON DELETE RESTRICT'),29)
         self.assertNotIn('CREATE TABLE IF NOT EXISTS',ddl)
         for required in ['^PROD[0-9]{4}$','^CLR[0-9]{4}$','remarks varchar(120)','uq_cartitems_line_revision']:self.assertIn(required,ddl)
 
+    @unittest.skipUnless((ROOT/'codex_materials/docs').is_dir(), 'Documentation excluded from source-only package')
     def test_uml_fields_and_types(self):
         sources=[]
         for filename in ['UML Class.drawio','UML Class.drawio.xml']:
-            root=ET.parse(ROOT/'workplace/diagrams/drawio'/filename)
+            root=ET.parse(ROOT/'codex_materials/docs/diagrams/drawio'/filename)
             source=next(json.loads(n.attrib['mermaidData'])['data'] for n in root.iter() if 'mermaidData' in n.attrib)
             sources.append(source)
             classes={name:dict(re.findall(r'([a-z_]+): ([^\n]+)',body)) for name,body in re.findall(r'class (\w+) \{(.*?)\}',source,re.S)}
             self.assertEqual(classes,{t:{n:f['kind'] for n,f in fs.items()} for t,fs in dictionary().items()})
         self.assertEqual(*sources)
 
+    @unittest.skipUnless((ROOT/'codex_materials/docs').is_dir(), 'Documentation excluded from source-only package')
     def test_report_and_sample_json(self):
-        report=(ROOT/'workplace/latest_report_mini_project.md').read_text(encoding='utf-8')
-        self.assertIn((ROOT/'workplace/latest_Data_Dictionary.md').read_text(encoding='utf-8').strip(),report)
+        report=(ROOT/'codex_materials/docs/latest_report_mini_project.md').read_text(encoding='utf-8')
+        self.assertIn((ROOT/'supabase/schema/latest_Data_Dictionary.md').read_text(encoding='utf-8').strip(),report)
         self.assertIn('diagrams/images/UML Class Diagram.jpg',report)
         self.assertEqual(json.loads((ROOT/'supabase/data_dictionary_samples.json').read_text(encoding='utf-8'))['tables'],DATA)
 

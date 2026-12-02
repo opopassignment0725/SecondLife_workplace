@@ -19,6 +19,6 @@ def install_frontend(app, directory: Path):
     # Registered after all APIs. Missing APIs/files remain 404, never HTML.
     @app.get('/{path:path}', include_in_schema=False)
     def frontend_page(path: str):
-        if path.split('/', 1)[0] not in {'buyer', 'seller', 'admin'}:
+        if path != 'login' and path.split('/', 1)[0] not in {'buyer', 'seller', 'admin'}:
             raise HTTPException(404, 'Not found')
         return FileResponse(index, headers={'Cache-Control': 'no-store'})

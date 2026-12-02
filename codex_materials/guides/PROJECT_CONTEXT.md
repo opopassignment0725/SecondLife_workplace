@@ -6,7 +6,7 @@ Updated: 2026-11-29 (Asia/Kuala_Lumpur). Status: login UI revision implemented i
 
 Workspace: C:/Users/lcc0i/Downloads/AMCS2194_SecondLife_Refactor. Branch: refactor-sandbox. Frozen source baseline: 2713822948179b8f0aa1ac6ded90dccd9fffc9dc; see BASELINE.md (unchanged).
 Preserve the original project directory, main branch, cloud environment and Render deployment. Experimental adoption is not formal project adoption.
-Keep 19 tables / 127 fields / 9 logical stores / Android WebView Container / Three-Tier Architecture / four assessed unique features (M2, M4, M5, M8). Exact module names come from workplace/references/Module_DFD_process_name.md. Current explicit files take precedence over older conversation memory.
+Keep 19 tables / 127 fields / 9 logical stores / Android WebView Container / Three-Tier Architecture / four assessed unique features (M2, M4, M5, M8). Exact module names come from codex_materials/docs/references/Module_DFD_process_name.md. Current explicit files take precedence over older conversation memory.
 
 ## Approved and implemented login revision
 
@@ -27,7 +27,7 @@ Keep 19 tables / 127 fields / 9 logical stores / Android WebView Container / Thr
 | Seller | Overview, My listings, Incoming offers, Orders, Delivery, Cases, Notifications |
 | Admin | Overview, Users, Listings, Categories, Orders & payments, Delivery, Reports & disputes, Settings, Notifications |
 
-Source: workplace/mockups/SecondLife_Unified/src. App.tsx owns the shell; BuyerScreen.tsx dispatches buyer pages; Workspaces.tsx dispatches seller/admin pages. Orders and Delivery share ManagedOrders, with a paid/completed filter for Delivery. Buyer notifications remain in Account; seller/admin have separate Notifications pages.
+Source: frontend/web/src. App.tsx owns the shell; BuyerScreen.tsx dispatches buyer pages; Workspaces.tsx dispatches seller/admin pages. Orders and Delivery share ManagedOrders, with a paid/completed filter for Delivery. Buyer notifications remain in Account; seller/admin have separate Notifications pages.
 Possible later consolidation of Orders/Delivery, Reviews/Cases, and notification navigation remains unapproved. No business feature has been deleted.
 
 ## Verification

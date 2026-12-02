@@ -17,7 +17,7 @@ def create_render_app():
         raise ValueError("Render requires AUTH_SECRET with at least 32 characters")
     application = create_app(settings)
     from app.frontend import install_frontend
-    install_frontend(application, Path(__file__).resolve().parents[2] / 'workplace/mockups/SecondLife_Unified/dist')
+    install_frontend(application, Path(__file__).resolve().parents[2] / 'frontend/web/dist')
     return application
 
 

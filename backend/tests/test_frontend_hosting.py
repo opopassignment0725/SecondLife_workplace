@@ -30,7 +30,7 @@ class FrontendHostingTests(unittest.TestCase):
         self.fail('No route matched')
 
     def test_nested_pages_return_index_without_caching(self):
-        for path in ('/', '/buyer/cases', '/seller/orders', '/admin/settings'):
+        for path in ('/', '/login', '/buyer/cases', '/seller/orders', '/admin/settings'):
             route, child = self.resolve(path)
             response = route.endpoint(**child.get('path_params', {}))
             self.assertEqual(response.path, self.root.resolve() / 'index.html')
