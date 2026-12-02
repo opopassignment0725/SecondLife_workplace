@@ -325,8 +325,13 @@ def command(u, actor, name, d, settings):
         stock=integer(d.get('stock')); enabled=d.get('enabled',True); require(type(enabled) is bool,'Invalid listing flag')
         values=dict(model_id=model['model_id'],price=price,minimum_offer_price=(price*pct/100).quantize(Decimal('.01')),
                     condition=string(d.get('condition'),50),appearance_note=string(d.get('desc',''),120,True),on_hand_qty=stock,listing_enabled=enabled)
-        if 'imageUrl' in d or not d.get('id'):
-            values['image_url'] = image_url(d.get('imageUrl'))
+        from app.photo_upload import verify_receipt
+        existing = owned(u,'products',d['id'],actor,'seller_id') if d.get('id') else None
+        photo = image_url(d.get('imageUrl', existing.get('image_url') if existing else None))
+        require(bool(photo), 'Upload a photo before publishing or saving this listing')
+        if not existing or photo != existing.get('image_url'):
+            verify_receipt(photo, uid, d.get('uploadToken'), settings)
+        values['image_url'] = photo
         if d.get('id'):
             p=owned(u,'products',d['id'],actor,'seller_id'); require(stock>=p['reserved_qty'],'Stock cannot be below reservations')
             require(not enabled or p['listing_enabled'],'Ask Admin to restore disabled listings',403)

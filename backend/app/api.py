@@ -33,6 +33,20 @@ class Command(BaseModel):
     data: dict = Field(default_factory=dict)
 
 
+class PhotoUpload(BaseModel):
+    model_config = ConfigDict(extra='forbid', hide_input_in_errors=True)
+    content: SecretStr
+
+
+@router.post('/photos')
+def upload_product_photo(body: PhotoUpload, request: Request):
+    from app.photo_upload import upload_photo
+    with transaction(request.app) as u:
+        actor = dict(authenticate(request, u))
+    # Do not hold a database transaction during the Storage network request.
+    return upload_photo(body.content.get_secret_value(), actor, request.app.state.settings)
+
+
 @contextmanager
 def transaction(app):
     require(app.state.engine is not None, 'Database is not configured', 503)

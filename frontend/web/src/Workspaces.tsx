@@ -20,6 +20,7 @@ import {
 } from "./ui";
 import { DataTable, type Col } from "./Table";
 import { validImageUrl } from "./productImage";
+import { uploadPhoto } from "./photoUpload";
 import { available, productStatus, type Listing, type Purchase } from "./domain";
 
 export function Status({ value }: { value: string }) {
@@ -260,22 +261,39 @@ function ListingForm({ listing, onClose }: { listing: Listing | null; onClose: (
     condition: listing?.condition ?? "Good",
     desc: listing?.desc ?? "",
     imageUrl: listing?.imageUrl ?? "",
+    uploadToken: "",
     enabled: listing?.enabled ?? true,
   });
   const readOnly = !!listing && productStatus(listing) === "SOLD";
-  const imageValid = validImageUrl(f.imageUrl);
+  const [uploading, setUploading] = useState(false);
+  const [photoError, setPhotoError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const imageValid = !!f.imageUrl.trim() && validImageUrl(f.imageUrl);
+  const upload = async (file?: File) => {
+    if (!file || uploading || saving || readOnly) return;
+    setUploading(true); setPhotoError("");
+    try {
+      const result = await uploadPhoto(file);
+      set(current => ({ ...current, ...result }));
+    } catch (error) {
+      setPhotoError(error instanceof Error ? error.message : "Photo upload failed. Please retry.");
+    } finally { setUploading(false); }
+  };
   const save = async () => {
-    if (readOnly || !imageValid) return;
-    if (
-      await s.saveListing({
-        ...f,
-        id: listing?.id,
-        price: Number(f.price),
-        stock: Number(f.stock),
-        minOfferPct: Number(f.minOfferPct),
-      })
-    )
-      onClose();
+    if (readOnly || !imageValid || uploading || saving || !!photoError) return;
+    setSaving(true);
+    try {
+      if (
+        await s.saveListing({
+          ...f,
+          id: listing?.id,
+          price: Number(f.price),
+          stock: Number(f.stock),
+          minOfferPct: Number(f.minOfferPct),
+        })
+      )
+        onClose();
+    } finally { setSaving(false); }
   };
   return (
     <Modal
@@ -286,17 +304,20 @@ function ListingForm({ listing, onClose }: { listing: Listing | null; onClose: (
           <Button v="secondary" onClick={onClose}>
             Cancel
           </Button>
-          {!readOnly && <Button onClick={save} disabled={!imageValid}>Save listing</Button>}
+          {!readOnly && <Button onClick={save} disabled={!imageValid || uploading || saving || !!photoError}>{saving ? "Saving…" : listing ? "Save listing" : "Publish listing"}</Button>}
         </>
       }
     >
-      <fieldset disabled={readOnly} className="space-y-4">
-        <TextInput label="Product image link (optional)" type="url" maxLength={120}
-          placeholder="https://example.com/product.jpg" value={f.imageUrl}
-          onChange={e => set({ ...f, imageUrl: e.target.value })} />
-        <p className="text-xs text-slate-500">Public HTTPS image link, up to 120 characters. Leave blank to remove the image.</p>
-        {!imageValid && <p role="alert" className="text-sm text-red-700">Enter a valid HTTPS image link without credentials or a fragment.</p>}
-        <Img p={{ title: listing?.title ?? s.data.models.find(m => m.id === f.modelId)?.name ?? "Product", category: "", hue: 160, imageUrl: f.imageUrl }} className="h-40 w-full rounded-lg" />
+      <fieldset disabled={readOnly || saving} className="space-y-4">
+        {!readOnly && <label className={`relative inline-flex items-center rounded-lg border border-emerald-700 px-4 py-2 font-semibold text-emerald-800 ${uploading ? "opacity-60" : "cursor-pointer"}`}>
+          {uploading ? "Uploading…" : imageValid ? "Change photo" : "+ Upload photo"}
+          <input aria-label={imageValid ? "Change photo" : "Upload photo"} type="file" accept="image/jpeg,image/png,image/webp"
+            disabled={uploading || saving} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+            onChange={e => { const file = e.currentTarget.files?.[0]; e.currentTarget.value = ""; void upload(file); }} />
+        </label>}
+        {!readOnly && <p className="text-xs text-slate-500">A photo is required to publish or save. JPG, PNG or WebP, up to 2 MB.</p>}
+        {photoError && <p role="alert" className="text-sm text-red-700">{photoError}</p>}
+        {imageValid && <Img p={{ title: listing?.title ?? s.data.models.find(m => m.id === f.modelId)?.name ?? "Product", category: "", hue: 160, imageUrl: f.imageUrl }} className="h-40 w-full rounded-lg" />}
         <Field label="Catalogue model">
           {(p) => (
             <select

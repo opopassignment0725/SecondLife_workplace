@@ -1,29 +1,30 @@
-# Product images
+# Product photo uploads
 
-## Implemented
+## Behaviour
 
-- Products.image_url: nullable Text / PostgreSQL varchar(120). The schema now has 19 tables, 129 fields and 29 foreign keys.
-- Sellers can add, replace, preview or clear a public HTTPS image link in Create/Edit listing. Sold listings retain their existing read-only behavior.
-- The shared image component displays the link in catalog cards, product detail, wishlist, cart and other existing product thumbnails; seller/admin listings also show a thumbnail.
-- Blank, invalid or failed images use the existing placeholder. Replacement links can load after a previous failure. The browser loads images directly with no-referrer; the backend does not download them.
-- API validation checks length, HTTPS, host, credentials, fragments, whitespace and port. DB CHECK enforces HTTPS prefix and absence of whitespace. URL availability and actual image content are not database constraints.
-- An omitted imageUrl property preserves the current link when an older client edits a listing; explicit blank/null clears it. Listing ownership and role checks remain in place.
-- Historical order text/price snapshots are unchanged. Product thumbnails use the current listing image; no additional image snapshot field was added.
+- Create/Edit listing shows **+ Upload photo** when empty and **Change photo** when a photo exists. No empty preview is shown. A successful upload expands the preview.
+- Publish listing / Save listing is disabled without a photo, during upload/save, or after a failed replacement. Retry the upload to resolve a failure. An existing photo can be retained without uploading it again.
+- Seller selects a JPG, PNG or WebP up to 2 MiB / 20 megapixels. FastAPI validates actual image content, applies orientation, strips metadata and writes a JPEG up to 1600 pixels to Supabase Storage.
+- Only authenticated active sellers may upload. A signed, seller-bound receipt is required when creating or replacing an image URL. The service key stays on the backend. Buyers load the public image URL without credentials.
+- Existing NULL images remain readable; a seller must add a photo before saving that listing. Sold listings remain read-only. A failed upload leaves the old stored listing untouched.
+- Products.image_url remains varchar(120), nullable for legacy data. No table/field changes: 19 business tables, 129 fields. Mandatory photo is an application invariant, not a database NOT NULL constraint.
+- Images use unique paths. Replacing a photo does not overwrite its old Storage object. Cancelled edits and replaced images can leave unused objects; no automatic deletion is implemented. Delete unused objects through Storage only after checking current Products.image_url values.
+- Order thumbnails continue using the current product photo; historical order text and prices are unchanged.
 
-## Existing deployment: order of operations
+## Configure the existing deployment
 
-1. In the existing Supabase project's SQL Editor, run only `supabase/migrations/005_product_image_url.sql`. It adds the nullable field and constraint without changing existing product rows or loading sample data. Check the returned column definition: character varying, 120, YES.
-2. Deploy the updated source to Render. The new API expects 129 fields; an old running API expects 128, so perform migration and deployment together in a short maintenance window.
-3. Confirm /health and /ready, then sign in and open the product list. Readiness alone is not schema/business acceptance.
-4. As Seller, edit an available product and paste a real public HTTPS image URL (up to 120 characters), save, refresh, and verify the same photo in Buyer catalog, detail, wishlist and cart.
-5. Test a broken HTTPS image URL (placeholder), replace it with a working image, then clear it and save. Existing product/stock/order data must remain intact.
+1. Migration `supabase/migrations/005_product_image_url.sql` should already be applied from the image-link phase. Do not rerun create-all or fixture seed scripts.
+2. In the same Supabase project, open SQL Editor and run `supabase/storage/product_images.sql`. It creates/updates the public `product-images` bucket with a 2 MiB limit and JPEG MIME type. No public write policies are required; do not add anonymous insert/update/delete policies.
+3. In Render > Environment add `SUPABASE_URL=https://<project-ref>.supabase.co` and `SUPABASE_SERVICE_ROLE_KEY=<legacy service_role API key>`. Get these from the Supabase project settings. This is not the database password or anon/publishable key. Do not put this key in frontend settings, Git or chat. Retain the existing stable AUTH_SECRET.
+4. For local testing, put the same variables in backend/.env. Render uses its environment settings, not local .env files.
+5. Push/deploy the source after Storage configuration is ready. The build installs Pillow from backend/requirements.txt. Health/readiness alone do not verify Storage.
+6. As Seller, open an image-less listing: only the upload entry appears and Save listing is disabled. Upload a real photo, confirm the preview, save, refresh, and verify it in Buyer catalog/detail/wishlist/cart. Repeat for a new listing and a replacement photo.
+7. Try an unsupported file and an oversized file: an error must appear and saving must stay blocked. A failed replacement must not change the previously saved listing. Check Buyer/Admin cannot upload. Close/reopen and edit a listing with an existing photo without reuploading.
 
-Do not run create-all, latest_Database_Setup.sql or mock-data seed scripts on the existing database. Those files were regenerated for fresh installations only. No migration, Git push or Render deployment was performed in this implementation task.
+## Validation and document status
 
-This feature accepts links, not file uploads. A webpage URL is not necessarily an image URL. Existing products and fixtures remain NULL until a seller supplies an actual photo; no unrelated stock photography was assigned to products.
+Offline backend tests cover content validation, size/type rejection, Storage requests/failures, seller ownership, upload receipts, required photos and existing business workflows. Frontend checks cover form gating and preview, navigation and production build. Live Storage setup/upload acceptance still requires the above deployment steps.
 
-## Documents and verification
+Data dictionary and report describe the application invariant. DBML/ERD/UML attributes and relationships remain unchanged from the 129-field version. Previously exported raster diagrams still need final re-export from their editable sources.
 
-Data dictionary, DBML, normalization, project plan, report dictionary, generated SQL and fixtures, Mermaid ERD, and both editable draw.io UML class sources include image_url. Entity relationships are unchanged. Previously exported raster UML images are historical and must be re-exported in the final documentation phase; editable source is authoritative.
-
-Verification: frontend typecheck, workflow/navigation/image tests and hosted production build passed; all 70 backend tests passed. These tests cover image save/read/replace/clear, old-client preservation, invalid URLs, seller ownership, pre-migration schema rejection, and document/schema consistency. Live migration and real remote-photo loading still require deployment acceptance.
+Official references: [Storage access control](https://supabase.com/docs/guides/storage/security/access-control), [public downloads](https://supabase.com/docs/guides/storage/serving/downloads), [bucket creation](https://supabase.com/docs/guides/storage/buckets/creating-buckets).

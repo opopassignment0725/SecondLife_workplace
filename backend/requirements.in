@@ -6,3 +6,4 @@ pydantic>=2.9,<3
 pydantic-settings>=2.6,<3
 python-dotenv>=1,<2
 alembic>=1.14,<2
+Pillow>=13,<14

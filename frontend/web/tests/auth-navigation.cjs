@@ -175,7 +175,7 @@ console.log('PASS wishlist availability, checkout address gating, order delivery
 
 const domain=load('domain.ts',{'./data':catalogData});
 const table=load('Table.tsx',{'react':react,'./ui':ui});
-const wsMocks={'react':react,'./store':buyStore,'./ui':ui,'./Table':table,'./domain':domain,'./productImage':productImage};
+const wsMocks={'react':react,'./store':buyStore,'./ui':ui,'./Table':table,'./domain':domain,'./productImage':productImage,'./photoUpload':{uploadPhoto:async()=>{throw new Error('test upload')}}};
 const ws=load('Workspaces.tsx',wsMocks);
 reset({role:'SELLER',name:'Seller',status:'ACTIVE'});profileSearch='';
 const orderExample={id:'ORD1',buyerId:'b1',sellerId:'test',status:'PAID',tracking:'PENDING',total:23,createdAt:1,lines:[{productId:'p1',title:'Camera',qty:1,unitPrice:23}]};
@@ -220,9 +220,11 @@ photo=imageUI.Img({p:imageProduct});assert(!React.Children.toArray(photo.props.c
 photo=imageUI.Img({p:{...imageProduct,imageUrl:'https://example.com/new.jpg'}});
 assert(React.Children.toArray(photo.props.children).some(child=>child.type==='img'));
 formHtml=renderToStaticMarkup(React.createElement(forms.ListingForm,{listing:{...imageProduct,stock:1},onClose(){}}));
-assert.match(formHtml,/Product image link/);assert.match(formHtml,/value="https:\/\/example.com\/camera.jpg"/);
+assert.match(formHtml,/Change photo/);assert.match(formHtml,/src="https:\/\/example.com\/camera.jpg"/);assert.doesNotMatch(formHtml,/Product image link/);
 formHtml=renderToStaticMarkup(React.createElement(forms.ListingForm,{listing:{...example,stock:1,imageUrl:'javascript:alert(1)'},onClose(){}}));
-assert.match(formHtml,/role="alert"/);assert.match(formHtml,/disabled=""[^>]*>Save listing/);
+assert.match(formHtml,/Upload photo/);assert.match(formHtml,/disabled=""[^>]*>Save listing/);assert.doesNotMatch(formHtml,/Photo placeholder/);
+formHtml=renderToStaticMarkup(React.createElement(forms.ListingForm,{listing:null,onClose(){}}));
+assert.match(formHtml,/Upload photo/);assert.match(formHtml,/disabled=""[^>]*>Publish listing/);assert.doesNotMatch(formHtml,/<img |Photo placeholder/);
 console.log('PASS product images, invalid-link placeholder, failed-load fallback, URL replacement and listing preview validation');
 
 reset({role:'ADMIN',name:'Admin',status:'ACTIVE'});profileSearch='';

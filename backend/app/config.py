@@ -29,6 +29,17 @@ class Settings(BaseSettings):
     auth_secret: SecretStr = Field(default_factory=lambda: SecretStr(secrets.token_urlsafe(48)))
     enable_simulated_payments: bool = False
     enable_background_jobs: bool = False
+    supabase_url: str = ''
+    supabase_service_role_key: SecretStr = SecretStr('')
+
+    @field_validator('supabase_url')
+    @classmethod
+    def validate_storage_url(cls, value: str) -> str:
+        import re
+        value = value.strip().rstrip('/')
+        if value and not re.fullmatch(r'https://[a-z0-9]+\.supabase\.co', value):
+            raise ValueError('SUPABASE_URL must be the HTTPS Supabase project URL')
+        return value
 
     @field_validator("cors_allowed_origins")
     @classmethod

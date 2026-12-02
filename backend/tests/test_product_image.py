@@ -3,6 +3,7 @@ import unittest
 from fastapi import HTTPException
 from app.config import Settings
 from app.product_image import image_url
+from app.photo_upload import receipt
 from app.services import command
 from app.views import state
 from test_business_api import MemoryUnit
@@ -19,9 +20,11 @@ class ProductImageTests(unittest.TestCase):
                          desc='Original condition', enabled=self.product['listing_enabled'])
 
     def save(self, **changes):
+        if changes.get('imageUrl') and isinstance(changes['imageUrl'],str):
+            changes.setdefault('uploadToken',receipt(changes['imageUrl'].strip(),self.seller['user_id'],self.settings))
         command(self.u, self.seller, 'listing.save', dict(self.data, **changes), self.settings)
 
-    def test_save_read_preserve_replace_and_remove(self):
+    def test_save_read_preserve_replace_and_reject_removal(self):
         self.save(imageUrl=' https://example.com/product.jpg ')
         self.assertEqual(self.u.one('products','PROD1001')['image_url'],'https://example.com/product.jpg')
         buyer=self.u.one('users','UID1001')
@@ -31,8 +34,8 @@ class ProductImageTests(unittest.TestCase):
         self.assertEqual(self.u.one('products','PROD1001')['image_url'],'https://example.com/product.jpg')
         self.save(imageUrl='https://example.com/replacement.png')
         self.assertEqual(self.u.one('products','PROD1001')['image_url'],'https://example.com/replacement.png')
-        self.save(imageUrl=' ')
-        self.assertIsNone(self.u.one('products','PROD1001')['image_url'])
+        with self.assertRaises(HTTPException): self.save(imageUrl=' ')
+        self.assertEqual(self.u.one('products','PROD1001')['image_url'],'https://example.com/replacement.png')
 
     def test_create_listing_with_image(self):
         self.save(id=None,imageUrl='https://example.com/new.jpg')
@@ -62,3 +65,15 @@ class ProductImageTests(unittest.TestCase):
         self.assertEqual(image_url(url),url)
         self.assertIsNone(image_url(None))
         self.assertIsNone(image_url(''))
+
+    def test_missing_photo_and_forged_receipt_rejected(self):
+        for changes in [dict(), dict(id=None), dict(imageUrl='https://example.com/new.jpg',uploadToken='fake')]:
+            before=copy.deepcopy(self.u.data)
+            with self.assertRaises(HTTPException): self.save(**changes)
+            self.assertEqual(self.u.data,before)
+
+    def test_upload_receipt_is_bound_to_seller_and_url(self):
+        for token in [receipt('https://example.com/new.jpg','UID9999',self.settings),
+                      receipt('https://example.com/other.jpg',self.seller['user_id'],self.settings)]:
+            with self.assertRaises(HTTPException):
+                self.save(imageUrl='https://example.com/new.jpg',uploadToken=token)
