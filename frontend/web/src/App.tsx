@@ -110,30 +110,30 @@ function Shell() {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 flex min-h-18 items-center justify-between gap-3 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
-        <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-30 flex min-h-18 items-center justify-between gap-2 border-b border-slate-200 bg-white/95 px-4 backdrop-blur sm:px-6">
+        <div className="flex min-w-0 items-center gap-1 sm:gap-3">
           {signedIn && <button
             aria-label="Toggle navigation"
             aria-expanded={mobile}
             onClick={() => setMobile(!mobile)}
-            className="flex size-11 items-center justify-center rounded-lg hover:bg-slate-100 lg:hidden"
+            className="flex size-11 shrink-0 items-center justify-center rounded-lg hover:bg-slate-100 lg:hidden"
           >
             <Icon n="menu" />
           </button>}
           <Link
             to={home}
-            className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-emerald-800"
+            className="flex shrink-0 items-center gap-2 text-base font-extrabold sm:text-xl tracking-tight text-emerald-800"
           >
-            <span className="grid size-10 place-items-center rounded-xl bg-emerald-700 text-white">
+            <span className="grid size-8 shrink-0 place-items-center sm:size-10 rounded-xl bg-emerald-700 text-white">
               <Icon n="leaf" />
             </span>
             SecondLife
           </Link>
-          <span className="border-l border-slate-200 pl-3 text-base font-medium text-slate-600 sm:text-lg">
+          <span className="hidden border-l border-slate-200 pl-3 text-base md:block font-medium text-slate-600 sm:text-lg">
             {signedIn ? (s.account!.role === "BUYER" ? "Buyer Marketplace" : s.account!.role[0] + s.account!.role.slice(1).toLowerCase() + " workplace") : "Login page"}
           </span>
         </div>
-        {signedIn && <div className="flex items-center gap-3">
+        {signedIn && <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           <span className="hidden max-w-48 truncate text-right text-base font-semibold text-slate-900 sm:block">
             {s.account?.name}
             <span className="block mt-0.5 text-xs font-medium text-emerald-700">{s.account?.role}</span>

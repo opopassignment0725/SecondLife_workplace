@@ -109,7 +109,7 @@ export function Overview() {
   ];
   return <><PageTitle title="Platform overview" sub="Monitor marketplace activity and pending tasks." />
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(stat=><Link key={stat.label} to={stat.to} className="rounded-xl hover:shadow-md"><Stat {...stat} /></Link>)}</div>
-    <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
+    <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
       <Card className="p-5"><h2 className="mb-4 text-lg font-semibold">Recent transactions</h2><DataTable rows={[...s.orders].sort((a,b)=>b.createdAt-a.createdAt).slice(0,6)} cols={[
         {header:"Order",render:o=>o.id},{header:"Seller",render:o=>s.seller(o.sellerId).name},{header:"Status",render:o=><Status value={o.status} />},{header:"Total",render:o=>fmt(o.total)}
       ]} emptyTitle="No orders yet" /></Card>
@@ -135,8 +135,8 @@ function SellerOverview() {
   return <>
     <PageTitle title="Seller overview" sub="Your listings, incoming orders and next actions in one place." />
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{stats.map(stat=><Link key={stat.label} to={stat.to} className="rounded-xl focus-visible:outline-emerald-700 hover:shadow-md"><Stat {...stat} /></Link>)}</div>
-    <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
-      <Link to="/seller/orders" className="block rounded-xl focus-visible:outline-emerald-700 hover:shadow-md"><Card className="p-5">
+    <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <Link to="/seller/orders" className="block min-w-0 rounded-xl focus-visible:outline-emerald-700 hover:shadow-md"><Card className="p-5">
         <h2 className="mb-4 text-lg font-semibold">Recent orders</h2>
         <DataTable rows={recent} pagination={false} cols={[
           {header:"Order",render:o=>o.id},{header:"Status",render:o=><Status value={o.status} />},{header:"Total",render:o=>fmt(o.total)}
@@ -309,7 +309,7 @@ function ListingForm({ listing, onClose }: { listing: Listing | null; onClose: (
       }
     >
       <fieldset disabled={readOnly || saving} className="space-y-4">
-        {!readOnly && <label className={`relative inline-flex items-center rounded-lg border border-emerald-700 px-4 py-2 font-semibold text-emerald-800 ${uploading ? "opacity-60" : "cursor-pointer"}`}>
+        {!readOnly && <label className={`relative inline-flex min-h-11 items-center gap-2 rounded-lg border border-emerald-700 focus-within:ring-2 focus-within:ring-emerald-700 focus-within:ring-offset-2 px-4 py-2 font-semibold text-emerald-800 ${uploading ? "opacity-60" : "cursor-pointer"}`}>
           {uploading ? "Uploading…" : imageValid ? "Change photo" : "+ Upload photo"}
           <input aria-label={imageValid ? "Change photo" : "Upload photo"} type="file" accept="image/jpeg,image/png,image/webp"
             disabled={uploading || saving} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"

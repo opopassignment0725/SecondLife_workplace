@@ -55,7 +55,8 @@ export function Icon({
     <svg
       aria-hidden
       viewBox="0 0 24 24"
-      className={className}
+      className={`shrink-0 ${className}`}
+      focusable="false"
       fill={fill ? "currentColor" : "none"}
       stroke="currentColor"
       strokeWidth="1.8"
@@ -167,7 +168,7 @@ export function Chip({ tone = "gray", children }: { tone?: Tone; children: React
   );
 }
 export const Card = ({ className = "", children }: { className?: string; children: ReactNode }) => (
-  <div className={`rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
+  <div className={`min-w-0 rounded-xl border border-slate-200 bg-white shadow-sm ${className}`}>
     {children}
   </div>
 );
@@ -587,7 +588,7 @@ export function Stepper({
         aria-label="Decrease quantity"
         disabled={disabled || value <= 1}
         onClick={() => onChange(value - 1)}
-        className="size-11 rounded-l-lg text-lg font-semibold hover:bg-slate-50 disabled:text-slate-400"
+        className="grid size-11 shrink-0 place-items-center rounded-l-lg text-lg font-semibold hover:bg-slate-50 disabled:text-slate-400"
       >
         −
       </button>
@@ -598,7 +599,7 @@ export function Stepper({
         aria-label="Increase quantity"
         disabled={disabled || value >= max}
         onClick={() => onChange(value + 1)}
-        className="size-11 rounded-r-lg text-lg font-semibold hover:bg-slate-50 disabled:text-slate-400"
+        className="grid size-11 shrink-0 place-items-center rounded-r-lg text-lg font-semibold hover:bg-slate-50 disabled:text-slate-400"
       >
         +
       </button>

@@ -48,7 +48,7 @@ export function DataTable<T extends { id: string }>({
   const slice = rows.slice((cur - 1) * pageSize, cur * pageSize);
   return (
     <div>
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="min-w-full divide-y divide-slate-200 text-sm">
           <thead className="bg-slate-50">
             <tr>
@@ -128,7 +128,7 @@ export function DataTable<T extends { id: string }>({
       )}
       {pagination && <nav
         aria-label="Pagination"
-        className="flex items-center justify-between border-t border-slate-200 px-4 py-3 text-sm text-slate-700"
+        className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 text-sm text-slate-700"
       >
         <p>
           {loading
@@ -137,7 +137,7 @@ export function DataTable<T extends { id: string }>({
               ? "0 results"
               : `Showing ${(cur - 1) * pageSize + 1}–${Math.min(cur * pageSize, rows.length)} of ${rows.length}`}
         </p>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Btn disabled={cur <= 1} onClick={() => setPage(cur - 1)}>
             Previous
           </Btn>

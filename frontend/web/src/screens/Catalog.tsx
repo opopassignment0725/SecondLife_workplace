@@ -463,7 +463,7 @@ function WishRow({ pid, note }: { pid: string; note: string }) {
         ) : (
           <div className="flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-sm">
             <p className={`flex-1 ${note ? "text-slate-800" : "text-slate-600"}`}>
-              {note || <button type="button" className="min-h-11 font-semibold text-emerald-800 hover:underline" onClick={() => setEditing(true)}>+ Add a note</button>}
+              {note || <button type="button" className="inline-flex min-h-11 items-center gap-2 font-semibold text-emerald-800 hover:underline" onClick={() => setEditing(true)}>+ Add a note</button>}
             </p>
             <button
               onClick={() => setEditing(true)}
