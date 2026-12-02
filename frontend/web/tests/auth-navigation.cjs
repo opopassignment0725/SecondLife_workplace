@@ -254,3 +254,23 @@ assert.equal(region.joinRegion(' Setapak ','Kuala Lumpur'),'Setapak, Kuala Lumpu
 assert.equal(region.regionError('Setapak','Kuala Lumpur'),'');
 for(const [city,stateName] of [['','Selangor'],['City','Unknown'],['City, Extra','Selangor'],['x'.repeat(119),'Selangor']])assert(region.regionError(city,stateName));
 console.log('PASS seller location composition, legacy state parsing and validation');
+
+const noticeFixtures=[
+  {id:'read-new',title:'Read newest',body:'Already seen',read:true,at:300},
+  {id:'unread-old',title:'Unread older',body:'Pending',read:false,at:100},
+  {id:'unread-new',title:'Unread newest',body:'Pending',read:false,at:200},
+];
+const notificationProps={notices:noticeFixtures,markRead:id=>{noticeFixtures.find(n=>n.id===id).read=true;},formatTime:String};
+let notificationHtml=renderToStaticMarkup(React.createElement(ui.NotificationCards,notificationProps));
+assert(notificationHtml.indexOf('Unread newest')<notificationHtml.indexOf('Unread older'));
+assert(notificationHtml.indexOf('Unread older')<notificationHtml.indexOf('Read newest'));
+assert.equal((notificationHtml.match(/aria-label="Unread notification"/g)||[]).length,2);
+assert.match(notificationHtml,/bg-red-500[^"]*text-white/);
+assert.match(notificationHtml,/bg-slate-100/);
+assert.deepEqual(noticeFixtures.map(n=>n.id),['read-new','unread-old','unread-new']);
+notificationProps.markRead('unread-new');
+notificationHtml=renderToStaticMarkup(React.createElement(ui.NotificationCards,notificationProps));
+assert(notificationHtml.indexOf('Unread older')<notificationHtml.indexOf('Read newest'));
+assert.equal((notificationHtml.match(/aria-label="Unread notification"/g)||[]).length,1);
+assert.match(notificationHtml,/aria-label="Read: Unread newest"/);
+console.log('PASS shared notification unread-first ordering, red marker, grey read state and read transition');

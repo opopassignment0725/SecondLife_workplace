@@ -7,7 +7,7 @@ import {
   type ButtonHTMLAttributes,
   type InputHTMLAttributes,
 } from "react";
-import type { Product } from "./data";
+import type { Product, Notice } from "./data";
 import { validImageUrl } from "./productImage";
 import { useStore, go } from "./store";
 
@@ -630,4 +630,29 @@ export function Tabs<T extends string>({
       ))}
     </div>
   );
+}
+
+
+export function NotificationCards({ notices, markRead, formatTime, busy }: {
+  notices: Notice[];
+  markRead: (id: string) => unknown;
+  formatTime: (at: number) => string;
+  busy?: boolean;
+}) {
+  const sorted = [...notices].sort((a, b) => Number(a.read) - Number(b.read) || b.at - a.at);
+  return <div className="space-y-3">{sorted.map(n => (
+    <article key={n.id} aria-label={`${n.read ? "Read" : "Unread"}: ${n.title}`}
+      className={`relative min-w-0 rounded-xl border p-4 ${n.read ? "border-slate-200 bg-slate-100 text-slate-600" : "border-emerald-300 bg-emerald-50 text-slate-900 shadow-sm"}`}>
+      {!n.read && <span role="img" aria-label="Unread notification" className="absolute right-3 top-3 grid size-6 place-items-center rounded-full bg-red-500 text-sm font-bold text-white"><span aria-hidden="true">!</span></span>}
+      <div className="flex items-start gap-3">
+        <Icon n="bell" className={`mt-0.5 size-5 ${n.read ? "text-slate-400" : "text-emerald-700"}`} />
+        <div className="min-w-0 flex-1">
+          <h3 className={`break-words pr-8 ${n.read ? "font-medium" : "font-semibold"}`}>{n.title}</h3>
+          <p className="mt-2 break-words text-sm">{n.body}</p>
+          <p className="mt-2 text-xs text-slate-500">{formatTime(n.at)}</p>
+          {!n.read && <Button v="ghost" className="mt-2" disabled={busy} onClick={() => markRead(n.id)}>Mark read</Button>}
+        </div>
+      </div>
+    </article>
+  ))}</div>;
 }

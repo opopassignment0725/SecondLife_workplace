@@ -1,3 +1,4 @@
+import { NotificationCards } from "../ui";
 import { RegionFields } from "../RegionFields";
 import { splitRegion, joinRegion, regionError } from "../region";
 import { useState } from "react";
@@ -273,29 +274,7 @@ function NotificationList() {
             </Button>
           )}
           {!s.notices.length && <Card className="p-5 text-sm text-slate-600">No notifications yet.</Card>}
-          {s.notices.map((n) => (
-            <Card
-              key={n.id}
-              className={`p-4 ${n.read ? "" : "border-emerald-300 bg-emerald-50/40"}`}
-            >
-              <div className="flex items-start gap-3">
-                <Icon n="bell" className="mt-0.5 size-5 text-emerald-700" />
-                <div className="flex-1">
-                  <p className="flex items-center gap-2 font-semibold">
-                    {n.title}
-                    {!n.read && <Chip tone="green">New</Chip>}
-                  </p>
-                  <p className="mt-1 text-sm text-slate-700">{n.body}</p>
-                  <p className="mt-1 text-xs text-slate-600">{fmtDate(n.at)}</p>
-                </div>
-                {!n.read && (
-                  <Button v="ghost" onClick={() => s.markNotice(n.id)}>
-                    Mark read
-                  </Button>
-                )}
-              </div>
-            </Card>
-          ))}
+          <NotificationCards notices={s.notices} markRead={s.markNotice} formatTime={fmtDate} busy={s.busy} />
         </div>
       </section>
   );

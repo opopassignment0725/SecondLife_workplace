@@ -1,3 +1,4 @@
+import { NotificationCards } from "./ui";
 import { useState, type ReactNode } from "react";
 import { useStore, fmt, fmtDate, countdown } from "./store";
 import {
@@ -836,25 +837,7 @@ export function Notices() {
       {!s.notices.length ? (
         <Empty title="You're all caught up" text="New marketplace events will appear here." />
       ) : (
-        <div className="space-y-3">
-          {s.notices.map((n) => (
-            <Card key={n.id} className="flex items-start gap-4 p-5">
-              <span className="rounded-lg bg-emerald-50 p-2 text-emerald-700">
-                <Icon n="bell" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <h2 className="font-semibold">{n.title}</h2>
-                <p className="mt-1 break-words text-sm text-slate-600">{n.body}</p>
-                <p className="mt-2 text-xs text-slate-500">{fmtDate(n.at)}</p>
-              </div>
-              {!n.read && (
-                <Button v="ghost" onClick={() => s.markNotice(n.id)}>
-                  Mark read
-                </Button>
-              )}
-            </Card>
-          ))}
-        </div>
+        <NotificationCards notices={s.notices} markRead={s.markNotice} formatTime={fmtDate} busy={s.busy} />
       )}
     </>
   );
