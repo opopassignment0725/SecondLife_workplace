@@ -1,5 +1,7 @@
 // Current baseline: 19 tables, 129 fields, 29 foreign keys.
 // Cross-record ownership and event chronology are application invariants.
+// Users.role is a capability: BUYER = buyer-only, SELLER = buyer + seller, ADMIN = admin-only.
+// Active workspace is carried by the signed session, not a new physical field.
 
 Table Users {
   user_id varchar(8) [pk, not null]

@@ -745,10 +745,10 @@ Text maps to PostgreSQL `varchar(n)`, Integer to `integer`, Decimal to `decimal(
 | ----- | ----- | ----- | ----- | ----- | ----- |
 | user\_id | Text | UIDNNNN | 8 | NOT NULL. Unique identifier for the user (PK). | UID1001 |
 | name | Text | \- | 120 | NOT NULL. Account display name. | Jane |
-| region | Text | City, State | 120 | Nullable. Public seller location stored as City, State. The application requires both parts and a valid Malaysian state or federal territory on seller registration/profile save; legacy accounts and other roles may retain NULL. | Setapak, Kuala Lumpur |
+| region | Text | City, State | 120 | Nullable. Public seller location stored as City, State. The application requires both parts and a valid Malaysian state or federal territory on seller activation/profile save; legacy accounts and other roles may retain NULL. | Setapak, Kuala Lumpur |
 | email | Text | xxx@xxx.xxx | 120 | NOT NULL. Trimmed, lowercased login email; unique. | jane@gmail.com |
 | password\_encoded | Text | 24-36 characters; length divisible by 3; a-z, A-Z, 0-9, \$, \# | 36 | NOT NULL. Educational reversible password encoding by character substitution, not a cryptographic password hash. Each input character becomes one of three assigned three-character codes. | Q7\$x4An5ZQ7\$x4An5ZQ7\$x4A |
-| role | Text | \- | 20 | NOT NULL. Allowed values: BUYER, SELLER, ADMIN. | BUYER |
+| role | Text | \- | 20 | NOT NULL. BUYER = buyer-only; SELLER = buyer and seller enabled; ADMIN = independent administrator. The signed session determines the active workspace. | BUYER |
 | account\_status | Text | \- | 50 | NOT NULL. Database default: 'ACTIVE'. Allowed values: ACTIVE, SUSPENDED, DEACTIVATED. | ACTIVE |
 | created\_at | Date / Time | YYYY-MM-DD HH:MM:SS | 19 | NOT NULL. Account creation time, stored in UTC. | 2026-10-01 00:00:00 |
 

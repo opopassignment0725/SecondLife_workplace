@@ -70,7 +70,7 @@ class PhotoUploadTests(unittest.TestCase):
             self.assertEqual(response.status_code,401)
             for role in ['BUYER','ADMIN','SELLER']:
                 actor=next(u for u in unit.data['users'] if u['role']==role)
-                headers={'Authorization':'Bearer '+issue_token(actor,self.settings.auth_secret.get_secret_value())}
+                headers={'Authorization':'Bearer '+issue_token(actor,self.settings.auth_secret.get_secret_value(),role)}
                 with patch('app.photo_upload.build_opener') as opener:
                     opener.return_value.open.return_value.__enter__.return_value.status=200
                     response=client.post('/api/photos',json={'content':self.content},headers=headers)

@@ -74,6 +74,11 @@ function AccountMenu() {
         className="flex min-h-11 w-full items-center gap-2 rounded-lg px-4 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50">
         <Icon n="user" />Profile
       </button>
+      {s.account?.status === "ACTIVE" && (s.account.role === "SELLER" || (s.account.role === "BUYER" && s.account.sellerEnabled)) &&
+        <button type="button" disabled={s.busy} onClick={() => { setOpen(false); void s.switchWorkspace(s.account!.role === "SELLER" ? "BUYER" : "SELLER"); }}
+          className="flex min-h-11 w-full items-center gap-2 rounded-lg px-4 text-left text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:bg-slate-50">
+          <Icon n="tag" />{s.account.role === "SELLER" ? "Switch to Buyer" : "Switch to Seller"}
+        </button>}
       <hr className="border-slate-200" />
       <button type="button" onClick={s.logout}
         className="min-h-11 w-full rounded-lg px-4 text-left text-sm font-semibold text-red-700 hover:bg-red-50 focus-visible:bg-red-50">Sign out</button>
@@ -220,7 +225,7 @@ function Shell() {
               }
             />
           ) : page === "profile" ? (
-            <Profile key={s.actor} />
+            <Profile key={s.actor + s.account.role} />
           ) : role === "buyer" ? (
             <BuyerScreen key={s.actor} route={requestedPage ? "/" + route.split("/").slice(2).join("/") : "/products"} />
           ) : (

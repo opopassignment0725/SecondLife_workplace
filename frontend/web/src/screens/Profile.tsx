@@ -91,6 +91,25 @@ function AddressForm({ initial, onClose, onSaved }: { initial: Address; onClose:
   );
 }
 
+function StartSellingForm({ onClose }: { onClose: () => void }) {
+  const s = useStore();
+  const [location, setLocation] = useState(splitRegion(s.user?.region));
+  const [error, setError] = useState("");
+  async function submit() {
+    const problem = regionError(location.city, location.state);
+    setError(problem || "");
+    if (problem) return;
+    if (await s.startSelling(joinRegion(location.city, location.state))) onClose();
+  }
+  return <Modal title="Start Selling" onClose={onClose} actions={<>
+    <Button v="secondary" onClick={onClose}>Cancel</Button>
+    <Button onClick={submit} disabled={s.busy}>Start Selling</Button>
+  </>}>
+    <p className="mb-4 text-sm text-slate-600">Set your public seller location. You will keep your existing account, purchases and email.</p>
+    <RegionFields city={location.city} state={location.state} onCity={city=>setLocation({...location,city})} onState={state=>setLocation({...location,state})} error={error} />
+  </Modal>;
+}
+
 export function Profile() {
   const s = useStore();
   const [form, setForm] = useState(s.user!);
@@ -98,10 +117,11 @@ export function Profile() {
   const [editing, setEditing] = useState<Address | null>(null);
   const [rm, setRm] = useState<Address | null>(null);
   const [deact, setDeact] = useState(false);
+  const [selling, setSelling] = useState(false);
   const [location, setLocation] = useState(splitRegion(s.user?.region));
   const buyer = s.account?.role === "BUYER";
   const home = "/" + s.account!.role.toLowerCase();
-  const blocking = s.orders.filter(o => (o.buyerId === s.actor || o.sellerId === s.actor) && s.isActiveOrder(o));
+  const blocking = (s.data?.orders ?? s.orders).filter(o => (o.buyerId === s.actor || o.sellerId === s.actor) && s.isActiveOrder(o));
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -138,6 +158,20 @@ export function Profile() {
             </form>
           </Card>
       </section>
+      {buyer && <section aria-labelledby="selling-heading">
+        <Card className="p-5">
+          <h2 id="selling-heading" className="text-lg font-semibold">Selling on SecondLife</h2>
+          <p className="mt-2 mb-4 text-sm text-slate-600">{s.account?.sellerEnabled ? "Manage your listings and sales using the same account." : "Sell your unused items without creating another account."}</p>
+          <Button disabled={s.busy} onClick={() => s.account?.sellerEnabled ? void s.switchWorkspace("SELLER") : setSelling(true)}>
+            {s.account?.sellerEnabled ? "Switch to Seller" : "Start Selling"}
+          </Button>
+        </Card>
+      </section>}
+      {s.account?.role === "SELLER" && <Card className="p-5">
+        <h2 className="text-lg font-semibold">Shopping on SecondLife</h2>
+        <Button className="mt-3" disabled={s.busy} onClick={() => void s.switchWorkspace("BUYER")}>Switch to Buyer</Button>
+      </Card>}
+      {selling && <StartSellingForm onClose={() => setSelling(false)} />}
       <section aria-labelledby="addresses-heading">
         <h2 id="addresses-heading" className="mb-3 text-lg font-semibold">Addresses</h2>
         {buyer ? (
@@ -205,9 +239,9 @@ export function Profile() {
                 <ul className="mt-2 list-disc pl-5">
                   {blocking.map((o) => (
                     <li key={o.id}>
-                      <Link to={buyer ? home + `/order/${o.id}` : home + "/orders"} className="font-semibold underline">
-                        {o.id}
-                      </Link>
+                      {(buyer ? o.buyerId : o.sellerId) === s.actor ? (
+                        <Link to={buyer ? home + `/order/${o.id}` : home + "/orders"} className="font-semibold underline">{o.id}</Link>
+                      ) : <span>{o.id} · {buyer ? "Seller" : "Buyer"} workspace</span>}
                     </li>
                   ))}
                 </ul>

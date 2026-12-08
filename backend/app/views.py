@@ -86,7 +86,8 @@ def state(u, actor):
         rating = round(sum(ratings)/len(ratings), 2) if ratings else 0
         if admin or r['user_id'] in public_users:
             result['accounts'].append(dict(id=r['user_id'], name=r['name'], email=r['email'] if admin or r['user_id'] == uid else '',
-                phone='', region=r.get('region'), role=r['role'], status=r['account_status'], rating=rating, reviewCount=len(ratings),
+                phone='', region=r.get('region'), role=actor['role'] if r['user_id'] == uid else r['role'],
+                sellerEnabled=r['role'] == 'SELLER', status=r['account_status'], rating=rating, reviewCount=len(ratings),
                 trusted=bool(ratings and len(ratings) >= trusted_minimum and rating >= trusted_threshold),
                 sales=sum(o['seller_id']==r['user_id'] and o['order_status']=='COMPLETED' for o in raw['orders']), since=r['created_at'].year))
     for p in products:

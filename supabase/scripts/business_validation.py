@@ -28,9 +28,9 @@ def validate_business_data(data):
         require(all(int(r['quantity']) > 0 for r in data[table]), 'Quantity must be positive')
     for r in offers.values():
         require(Decimal(r['offer_price']) > 0 and r['expires_at'] > r['created_at'], 'Invalid offer price/deadline')
-        require(users[r['buyer_id']]['role'] == 'BUYER', 'Offer actor must be buyer')
+        require(users[r['buyer_id']]['role'] in ('BUYER', 'SELLER') and products[r['product_id']]['seller_id'] != r['buyer_id'], 'Offer actor must be an eligible buyer, not the product owner')
     for r in orders.values():
-        require(users[r['buyer_id']]['role'] == 'BUYER' and users[r['seller_id']]['role'] == 'SELLER', 'Invalid order roles')
+        require(users[r['buyer_id']]['role'] in ('BUYER', 'SELLER') and users[r['seller_id']]['role'] == 'SELLER' and r['buyer_id'] != r['seller_id'], 'Invalid order roles')
         require(r['expires_at'] > r['created_at'], 'Invalid payment deadline')
         if r['order_status'] == 'CANCELLED':
             require(bool(r['cancellation_reason']), 'Cancellation requires reason')

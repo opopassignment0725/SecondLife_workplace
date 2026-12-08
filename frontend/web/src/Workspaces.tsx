@@ -618,7 +618,7 @@ export function Users() {
       <Card>
         <DataTable
           rows={s.data.accounts.filter((a) =>
-            (filter === "ALL" || a.role === filter || (filter === "SUSPENDED" && a.status === "SUSPENDED")) && (a.name + " " + a.email).toLowerCase().includes(q.toLowerCase()),
+            (filter === "ALL" || a.role === filter || (filter === "BUYER" && a.role === "SELLER") || (filter === "SUSPENDED" && a.status === "SUSPENDED")) && (a.name + " " + a.email).toLowerCase().includes(q.toLowerCase()),
           )}
           resetKey={q+filter}
           cols={[
@@ -631,7 +631,7 @@ export function Users() {
                 </div>
               ),
             },
-            { header: "Role", render: (a) => <Status value={a.role} /> },
+            { header: "Role", render: (a) => a.role === "SELLER" ? <><Status value="BUYER" /> <Status value="SELLER" /></> : <Status value={a.role} /> },
             { header: "Status", render: (a) => <Status value={a.status} /> },
             {
               header: "Action",
@@ -650,7 +650,7 @@ export function Users() {
         <Confirm
           title={user.status === "ACTIVE" ? "Suspend account?" : "Restore account?"}
           cancel="Cancel"
-          text={<><p className="font-semibold">{user.name} <Chip>{user.role === "SELLER" ? "Seller" : "Buyer"}</Chip></p><p className="mt-1 text-slate-500">{user.email}</p><p className="mt-3">{user.status === "ACTIVE" ? (user.role === "SELLER" ? "This seller will not be able to sign in. Their listings will be disabled and must be restored manually after the account is restored." : "This buyer will not be able to sign in or place new orders.") : (user.role === "SELLER" ? "This seller can sign in again. Restore their listings separately to make them available." : "This buyer can sign in and place orders again.")}</p></>}
+          text={<><p className="font-semibold">{user.name} <Chip>{user.role === "SELLER" ? "Buyer & Seller" : "Buyer"}</Chip></p><p className="mt-1 text-slate-500">{user.email}</p><p className="mt-3">{user.status === "ACTIVE" ? (user.role === "SELLER" ? "This seller will not be able to sign in. Their listings will be disabled and must be restored manually after the account is restored." : "This buyer will not be able to sign in or place new orders.") : (user.role === "SELLER" ? "This seller can sign in again. Restore their listings separately to make them available." : "This buyer can sign in and place orders again.")}</p></>}
           confirm={user.status === "ACTIVE" ? "Suspend" : "Restore"}
           danger={user.status === "ACTIVE"}
           onClose={() => setTarget(undefined)}

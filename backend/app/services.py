@@ -196,6 +196,7 @@ def command(u, actor, name, d, settings):
         cart = carts[0] if carts else u.add('cart', user_id=uid)
         if name == 'cart.add':
             p = u.one('products', d.get('id'),lock=True)
+            require(p['seller_id'] != uid, 'You cannot buy your own listing', 403)
             require(p['listing_enabled'] and u.one('users',p['seller_id'])['account_status']=='ACTIVE', 'Listing unavailable')
             qty = integer(d.get('qty',1),1)
             rows = u.rows('cartitems', cart_id=cart['cart_id'],product_id=p['product_id'])
@@ -219,6 +220,7 @@ def command(u, actor, name, d, settings):
                 u.put('cartitems',line['cart_item_id'],**values)
     elif name == 'offer.create':
         role(actor,'BUYER'); p=u.one('products',d.get('id'),lock=True); price=money(d.get('price'),Decimal('.01'))
+        require(p['seller_id'] != uid, 'You cannot make an offer on your own listing', 403)
         require(p['listing_enabled'] and p['on_hand_qty']>p['reserved_qty'] and u.one('users',p['seller_id'])['account_status']=='ACTIVE','Listing unavailable')
         require(p['minimum_offer_price'] <= price <= p['price'],'Offer outside permitted price range')
         offer=u.add('offers',product_id=p['product_id'],buyer_id=uid,offer_price=price,offer_status='PENDING',created_at=now,
@@ -228,10 +230,11 @@ def command(u, actor, name, d, settings):
         o=u.one('offers',d.get('id'),lock=True)
         require(o['expires_at']>now and not u.rows('offerredemptions',offer_id=o['offer_id']),'Offer is expired or already used',409)
         if name=='offer.withdraw':
+            role(actor,'BUYER')
             require(o['buyer_id']==uid,'Access denied',403)
             require(o['offer_status'] in ('PENDING','ACCEPTED'),'Cannot withdraw this offer',409); status='WITHDRAWN'
         else:
-            role(actor,'SELLER'); require(u.one('products',o['product_id'])['seller_id']==uid,'Access denied',403)
+            role(actor,'SELLER'); require(u.one('products',o['product_id'])['seller_id']==uid and o['buyer_id']!=uid,'Access denied',403)
             require(o['offer_status']=='PENDING','Offer already decided',409)
             require(type(d.get('accept')) is bool,'Invalid decision'); status='ACCEPTED' if d['accept'] else 'REJECTED'
         u.put('offers',o['offer_id'],offer_status=status,decided_at=now)

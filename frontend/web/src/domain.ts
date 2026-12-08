@@ -8,6 +8,7 @@ export type Account = {
   phone: string;
   region?: string | null;
   role: Role;
+  sellerEnabled?: boolean;
   status: "ACTIVE" | "SUSPENDED" | "DEACTIVATED";
 };
 export type Listing = Product & { enabled: boolean; reserved: number; modelId: string };

@@ -49,8 +49,8 @@ for (const role of ['BUYER','SELLER','ADMIN']) {
 }
 reset(null,'loading');route='/seller/orders';render();effects.forEach(fn=>fn());assert.deepEqual(navigation,[]);
 reset();register=true;const form=renderToStaticMarkup(React.createElement(auth.Auth));
-assert.match(form,/Username/);assert.match(form,/What is your role\?/);assert.match(form,/I agree to use SecondLife responsibly/);
-assert(form.indexOf('Confirm password')<form.indexOf('What is your role?'));
+assert.match(form,/Username/);assert.doesNotMatch(form,/What is your role\?/);assert.match(form,/I agree to use SecondLife responsibly/);
+assert.match(form,/start selling later from your profile/);
 assert.equal((form.match(/placeholder="8 - 12 characters"/g)||[]).length,2);
 const remote=source('remoteStore.tsx');
 const goCode=remote.match(/export function go\(path:string, replace=false\) \{[^\n]+/)[0].replace('export ','');
@@ -121,8 +121,12 @@ reset({role:'SELLER',name:'Seller',status:'ACTIVE',region:null});route='/seller/
 assert.match(render(),/City \/ Area/);assert.match(render(),/Complete your city \/ area/);
 const sellerReact={...react,useState:initial=>React.useState(initial==='login'?'register':initial==='BUYER'?'SELLER':initial)};
 const sellerAuth=load('screens/Auth.tsx',{'react':sellerReact,'../store':store,'../ui':ui});
-assert.match(renderToStaticMarkup(React.createElement(sellerAuth.Auth)),/City \/ Area/);
-console.log('PASS seller registration/profile region input and public catalog region');
+assert.doesNotMatch(renderToStaticMarkup(React.createElement(sellerAuth.Auth)),/City \/ Area/);
+console.log('PASS buyer-only registration, seller profile region input and public catalog region');
+reset({role:'BUYER',name:'Buyer',status:'ACTIVE',sellerEnabled:false});route='/buyer/profile';assert.match(render(),/Start Selling/);
+reset({role:'BUYER',name:'Buyer',status:'ACTIVE',sellerEnabled:true});route='/buyer/profile';assert.match(render(),/Switch to Seller/);
+reset({role:'SELLER',name:'Seller',status:'ACTIVE',sellerEnabled:true});route='/seller/profile';assert.match(render(),/Switch to Buyer/);
+reset({role:'ADMIN',name:'Admin',status:'ACTIVE'});route='/admin/profile';assert.doesNotMatch(render(),/Start Selling|Switch to Buyer|Switch to Seller/);
 
 const buyStore={...store,fmt:n=>'RM '+n,fmtDate:()=> 'Today',countdown:()=> '10m'};
 const buying=load('screens/Buying.tsx',{'react':react,'../data':catalogData,'../store':buyStore,'../ui':ui,'./Catalog':catalog});

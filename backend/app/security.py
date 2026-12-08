@@ -37,9 +37,11 @@ def verify_password(password, encoded):
     return all(encoded[i*3:i*3+3] in CODEBOOK[c] for i, c in enumerate(password))
 
 
-def issue_token(user, secret):
+def issue_token(user, secret, mode=None):
     payload = {'sub': user['user_id'], 'exp': int(time.time()) + 28800,
                'stamp': hashlib.sha256(user['password_encoded'].encode()).hexdigest()}
+    if mode is not None:
+        payload['mode'] = mode
     body = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip('=')
     signature = hmac.new(secret.encode(), body.encode(), hashlib.sha256).hexdigest()
     return body + '.' + signature

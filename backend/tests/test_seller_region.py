@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import unittest
 from fastapi import HTTPException
-from app.api import Registration, register
+from app.api import Registration, register, SellingSetup, start_selling, session_actor
 from app.services import command
 from app.views import state
 from app.config import Settings
@@ -27,16 +27,24 @@ class SellerRegionTests(unittest.TestCase):
         self.assertEqual(public['region'],'Setapak, Kuala Lumpur')
         self.assertEqual(public['email'],'')
 
-    def test_registration_requires_seller_region_but_not_buyer(self):
+    def test_registration_defaults_to_buyer_and_selling_requires_region(self):
         @contextmanager
         def transaction(_): yield self.u
         request=SimpleNamespace(app=SimpleNamespace(state=SimpleNamespace(settings=self.config)))
         with patch('app.api.transaction',transaction):
             with self.assertRaises(HTTPException):
                 register(Registration(name='New Seller',email='new@example.com',password='Abcd1234',role='SELLER'),request)
-            for role,region in [('SELLER','Setapak, Kuala Lumpur'),('BUYER',None)]:
-                result=register(Registration(name='New User',email=role.lower()+'@example.com',password='Abcd1234',role=role,region=region),request)
-                self.assertEqual(self.u.one('users',result['actor'])['region'],region)
+            result=register(Registration(name='New User',email='new@example.com',password='Abcd1234'),request)
+            uid=result['actor']
+            self.assertEqual(result['role'],'BUYER')
+            self.assertIsNone(self.u.one('users',uid)['region'])
+            with patch('app.api.authenticate',side_effect=lambda r,u:session_actor(u.one('users',uid),'BUYER')):
+                with self.assertRaises(HTTPException):
+                    start_selling(SellingSetup(region='Selangor'),request)
+                result=start_selling(SellingSetup(region='Setapak, Kuala Lumpur'),request)
+            self.assertEqual(result['actor'],uid)
+            self.assertEqual(result['role'],'SELLER')
+            self.assertEqual(self.u.one('users',uid)['region'],'Setapak, Kuala Lumpur')
 
     def test_legacy_location_not_invented(self):
         self.assertIsNone(self.seller['region'])

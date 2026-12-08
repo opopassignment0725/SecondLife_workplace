@@ -28,6 +28,30 @@ class Registration(Credentials):
     region: str | None = Field(default=None, max_length=120)
 
 
+class SellingSetup(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    region: str = Field(max_length=120)
+
+
+class WorkspaceSwitch(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    mode: str
+
+
+def session_actor(user, mode):
+    """The stored role is a capability; the signed mode is the active workspace."""
+    stored = user.get('stored_role', user['role'])
+    allowed = {'BUYER': ('BUYER',), 'SELLER': ('BUYER', 'SELLER'), 'ADMIN': ('ADMIN',)}
+    require(mode in allowed.get(stored, ()), 'Workspace access denied', 403)
+    return dict(user, role=mode, stored_role=stored)
+
+
+def session_reply(user, mode, request):
+    actor = session_actor(user, mode)
+    secret = request.app.state.settings.auth_secret.get_secret_value()
+    return {'token': issue_token(user, secret, mode), 'actor': actor['user_id'], 'role': mode}
+
+
 class Command(BaseModel):
     model_config = ConfigDict(extra='forbid')
     data: dict = Field(default_factory=dict)
@@ -82,7 +106,10 @@ def authenticate(request, u):
     stamp = hashlib.sha256(user['password_encoded'].encode()).hexdigest()
     require(hmac.compare_digest(stamp,payload.get('stamp','')), 'Session expired',401)
     require(user['account_status']=='ACTIVE','Account is restricted',403)
-    return user
+    # Old tokens have no mode. Default non-admins to BUYER; never grant
+    # seller access merely because a previously buyer-only account was upgraded.
+    mode = payload.get('mode', 'ADMIN' if user['role'] == 'ADMIN' else 'BUYER')
+    return session_actor(user, mode)
 
 
 @router.post('/auth/register')
@@ -90,15 +117,13 @@ def register(body: Registration, request: Request):
     email=string(body.email,120).lower(); password=body.password.get_secret_value()
     require(re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+',email), 'Invalid email')
     require(valid_password(password),'Password requires 8-12 characters: a-z, A-Z, 0-9, !@#$%^&*()?')
-    require(body.role in ('BUYER','SELLER'),'Only buyer or seller self-registration is permitted')
-    region = seller_region(body.region) if body.role == 'SELLER' else None
+    require(body.role == 'BUYER' and body.region is None, 'Register as a buyer first, then start selling from Profile')
     encoded=encode_password(password)
     with transaction(request.app) as u:
         require(not u.rows('users',email=email),'Email already registered',409)
-        user=u.add('users',name=string(body.name,120),email=email,password_encoded=encoded,role=body.role,
-                   account_status='ACTIVE',created_at=utcnow(),region=region)
-        token=issue_token(user,request.app.state.settings.auth_secret.get_secret_value())
-        return {'token':token,'actor':user['user_id'],'role':user['role']}
+        user=u.add('users',name=string(body.name,120),email=email,password_encoded=encoded,role='BUYER',
+                   account_status='ACTIVE',created_at=utcnow(),region=None)
+        return session_reply(user, 'BUYER', request)
 
 
 @router.post('/auth/login')
@@ -111,7 +136,24 @@ def login(body: Credentials, request: Request):
         valid=verify_password(body.password.get_secret_value(),encoded)
         require(bool(rows) and valid and encoded==rows[0]['password_encoded'],'Invalid email or password',401)
         user=rows[0]; require(user['account_status']=='ACTIVE','Account is restricted',403)
-        return {'token':issue_token(user,request.app.state.settings.auth_secret.get_secret_value()),'actor':user['user_id'],'role':user['role']}
+        return session_reply(user, 'ADMIN' if user['role'] == 'ADMIN' else 'BUYER', request)
+
+
+@router.post('/auth/start-selling')
+def start_selling(body: SellingSetup, request: Request):
+    with transaction(request.app) as u:
+        actor = authenticate(request, u)
+        require(actor['stored_role'] == 'BUYER', 'Only a buyer-only account can start selling', 403)
+        region = seller_region(body.region)
+        u.put('users', actor['user_id'], role='SELLER', region=region)
+        return session_reply(u.one('users', actor['user_id']), 'SELLER', request)
+
+
+@router.post('/auth/switch-workspace')
+def switch_workspace(body: WorkspaceSwitch, request: Request):
+    with transaction(request.app) as u:
+        actor = authenticate(request, u)
+        return session_reply(u.one('users', actor['user_id']), body.mode, request)
 
 
 @router.get('/state')
@@ -127,7 +169,7 @@ def execute(name: str, body: Command, request: Request):
         actor=authenticate(request,u)
         result=command(u,actor,name,body.data,request.app.state.settings)
         # Return the authoritative state from the same transaction snapshot.
-        return {'result':result,'state':state(u,u.one('users',actor['user_id']))}
+        return {'result':result,'state':state(u,session_actor(u.one('users',actor['user_id']), actor['role']))}
 
 
 def run_maintenance(app):

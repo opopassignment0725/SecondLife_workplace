@@ -1,8 +1,6 @@
-import { RegionFields } from "../RegionFields";
-import { joinRegion, regionError } from "../region";
 import { useState } from "react";
 import { useStore } from "../store";
-import { Alert, Button, Card, Icon, TextInput, Tabs, Field } from "../ui";
+import { Alert, Button, Card, Icon, TextInput, Tabs } from "../ui";
 
 export function Auth() {
   const s = useStore();
@@ -11,15 +9,12 @@ export function Auth() {
     name: "",
     email: "",
     phone: "",
-    city: "",
-    state: "",
     pw: "",
     pw2: "",
     terms: false,
   });
   const [err, setErr] = useState<Record<string, string>>({});
   const [formErr, setFormErr] = useState("");
-  const [role,setRole] = useState<"BUYER"|"SELLER">("BUYER");
   const set = (k: string, v: string | boolean) => setF((x) => ({ ...x, [k]: v }));
 
   async function submit(e: React.FormEvent) {
@@ -34,7 +29,6 @@ export function Auth() {
       if (!/^[a-zA-Z0-9!@#$%^&*()?]{8,12}$/.test(f.pw))
         er.pw = "Use 8-12 characters: letters, digits or !@#$%^&*()?";
       if (f.pw2 !== f.pw) er.pw2 = "Passwords do not match.";
-      if (role === "SELLER" && regionError(f.city,f.state)) er.region = regionError(f.city,f.state);
       if (!f.terms) er.terms = "Please accept the terms to continue.";
     }
     setErr(er);
@@ -47,7 +41,7 @@ export function Auth() {
         s.toast("Welcome back");
       }
     } else {
-      const message = await s.register(f.name,f.email,f.pw,role,joinRegion(f.city,f.state));
+      const message = await s.register(f.name,f.email,f.pw);
       if(message)setFormErr(message); else s.toast("Account created");
     }
   }
@@ -139,17 +133,9 @@ export function Auth() {
               error={err.pw2}
             />
           )}
-          {tab === "register" && (
-            <Field label="What is your role?">
-              {(props) => <select {...props} value={role} onChange={e => setRole(e.target.value as "BUYER" | "SELLER")}>
-                <option value="BUYER">Buyer</option>
-                <option value="SELLER">Seller</option>
-              </select>}
-            </Field>
-          )}
-          {tab === "register" && role === "SELLER" && (
-            <RegionFields city={f.city} state={f.state} onCity={v=>set("city",v)} onState={v=>set("state",v)} error={err.region} />
-          )}
+          {tab === "register" && <p className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800">
+            Start shopping with your account. You can start selling later from your profile.
+          </p>}
           {tab === "register" && (
             <div>
               <label className="flex min-h-11 items-center gap-3 text-sm">

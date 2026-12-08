@@ -74,6 +74,25 @@ function useImpl() {
     } catch (e) { return (e as Error).message; }
     finally{lock.current=false;setBusy(false);}
   }
+  async function changeWorkspace(path: string, payload: unknown) {
+    if (lock.current) { toast('Another request is running. Please wait.', 'info'); return false; }
+    lock.current = true; setBusy(true);
+    const current = ++epoch.current;
+    const previousToken = sessionToken();
+    try {
+      const reply = await api<{token:string;actor:string;role:string}>(path, payload);
+      if (current !== epoch.current) return false;
+      saveToken(reply.token);
+      const next = await api<RemoteState>('/api/state');
+      if (current !== epoch.current) return false;
+      accept(next); setSelected([]); setOfferSelection({});
+      go('/' + reply.role.toLowerCase(), true);
+      return true;
+    } catch (e) {
+      if (current === epoch.current) { saveToken(previousToken); error(e); }
+      return false;
+    } finally { lock.current = false; setBusy(false); }
+  }
   const account = data.accounts.find(a => a.id === actor);
   const product = (id:string) => { const p=data.products.find(p=>p.id===id); return p ? {...p,stock:p.enabled ? p.stock-p.reserved : 0} : undefined!; };
   const offerStatus = (o:Offer) => ["PENDING","ACCEPTED"].includes(o.status) && now>=o.expiresAt ? "EXPIRED" : o.status;
@@ -82,28 +101,34 @@ function useImpl() {
     return {...c,offerId:selectedOffer?.id,unitPrice:selectedOffer?.proposed ?? c.unitPrice};
   });
   const linePrice = (l:CartLine) => { const o=data.offers.find(o=>o.id===l.offerId); return o && offerStatus(o)==="ACCEPTED" && !o.usedBy ? o.proposed : product(l.productId)?.price ?? 0; };
-  const orders=data.orders;
+  const orders = data.orders.filter(o => account?.role === 'ADMIN' ||
+    (account?.role === 'SELLER' ? o.sellerId === actor : o.buyerId === actor));
+  const offers = data.offers.filter(o => account?.role === 'ADMIN' ||
+    (account?.role === 'SELLER' ? data.products.some(p => p.id === o.productId && p.sellerId === actor) : o.buyerId === actor));
+  const cases = data.cases.filter(c => account?.role === 'ADMIN' || !c.orderId || orders.some(o => o.id === c.orderId));
   const linePayload=(id:string,values:object={})=>({id,revision:data.cart.find(c=>c.id===id)?.revision,...values});
   return {
     data,account,actor,now,selected,setSelected,demoMode,busy,toasts,toast,
     setDemoMode: (_mode:DemoMode)=>{void refresh();}, refresh,logout,
     user:account ? {name:account.name,email:account.email,phone:"",region:account.region??""} : null,
     deactivated:account?.status==="DEACTIVATED",
-    products:data.products.map(p=>({...p,stock:p.enabled?p.stock-p.reserved:0})).filter(p=>p.enabled && data.accounts.find(a=>a.id===p.sellerId)?.status==="ACTIVE"),
+    products:data.products.map(p=>({...p,stock:p.enabled?p.stock-p.reserved:0})).filter(p=>p.enabled && (account?.role!=="BUYER" || p.sellerId!==actor) && data.accounts.find(a=>a.id===p.sellerId)?.status==="ACTIVE"),
     product,
     seller:(id:string)=>{
       const a=data.accounts.find(a=>a.id===id) as (E.Account & {rating?:number;reviewCount?:number;sales?:number;since?:number;trusted?:boolean})|undefined;
       return {id,name:a?.name??"Seller",region:a?.region??"",rating:a?.rating??0,reviews:a?.reviewCount??0,sales:a?.sales??0,activeListings:data.products.filter(p=>p.sellerId===id && p.enabled && p.stock-p.reserved>0 && a?.status==="ACTIVE").length,since:a?.since??2026,trusted:a?.trusted??false};
     },
-    addresses:data.addresses,notices:data.notices,wishlist:data.wishlist,cart,offers:data.offers,orders,
-    reviews:data.reviews.filter(r=>r.reviewerId===actor&&!r.removed),cases:data.cases,
+    addresses:data.addresses,notices:data.notices,wishlist:data.wishlist,cart,offers,orders,
+    reviews:data.reviews.filter(r=>r.reviewerId===actor&&!r.removed),cases,
     offerStatus,linePrice,orderStatus:(o:E.Purchase)=>o.cancelReason==="PAYMENT_TIMEOUT"?"EXPIRED":o.status,
     isActiveOrder:(o:E.Purchase)=>["AWAITING_PAYMENT","PAID"].includes(o.status),
     dismissToast:(id:number)=>setToasts(t=>t.filter(x=>x.id!==id)),
     switchActor:(_id:string)=>{if(account)go('/'+account.role.toLowerCase()+(account.role==='BUYER'?'/products':'/overview'));},
     reset:()=>{void refresh();},
     login:(email:string,password:string)=>auth('/api/auth/login',{email,password}),
-    register:async(name:string,email:string,password:string,role:'BUYER'|'SELLER',region?:string)=>auth('/api/auth/register',{name,email,password,role,region:role==='SELLER'?region:undefined}),
+    register:(name:string,email:string,password:string)=>auth('/api/auth/register',{name,email,password}),
+    startSelling:(region:string)=>changeWorkspace('/api/auth/start-selling',{region}),
+    switchWorkspace:(mode:'BUYER'|'SELLER')=>changeWorkspace('/api/auth/switch-workspace',{mode}),
     reactivate:()=>toast('Ask an administrator to restore your account.','info'),
     deactivate:()=>act('deactivate',{},'Account deactivated'),
     updateProfile:(p:User)=>act('profile',{name:p.name,email:p.email,region:p.region},'Profile updated'),
