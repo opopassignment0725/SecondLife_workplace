@@ -12,6 +12,7 @@ from app.repository import Repository, Unit, require, string, utcnow
 from app.security import encode_password, valid_password, verify_password, issue_token, read_token
 from app.services import command, maintenance
 from app.views import state
+from app.addresses import extended, require_extended, save_address, own_address, set_default, address_values
 
 router = APIRouter(prefix='/api')
 
@@ -26,16 +27,20 @@ class Registration(Credentials):
     name: str = Field(min_length=2,max_length=120)
     role: str = 'BUYER'
     region: str | None = Field(default=None, max_length=120)
+    address: dict | None = None
 
 
 class SellingSetup(BaseModel):
     model_config = ConfigDict(extra='forbid')
-    region: str = Field(max_length=120)
+    region: str | None = Field(default=None, max_length=120)
+    addressId: str | None = None
+    address: dict | None = None
 
 
 class WorkspaceSwitch(BaseModel):
     model_config = ConfigDict(extra='forbid')
     mode: str
+    includeState: bool = False
 
 
 def session_actor(user, mode):
@@ -121,8 +126,13 @@ def register(body: Registration, request: Request):
     encoded=encode_password(password)
     with transaction(request.app) as u:
         require(not u.rows('users',email=email),'Email already registered',409)
+        if body.address is not None:
+            require_extended(u)
+            address_values(body.address)
         user=u.add('users',name=string(body.name,120),email=email,password_encoded=encoded,role='BUYER',
                    account_status='ACTIVE',created_at=utcnow(),region=None)
+        if body.address is not None:
+            save_address(u,user['user_id'],body.address,shipping=True)
         return session_reply(user, 'BUYER', request)
 
 
@@ -144,8 +154,18 @@ def start_selling(body: SellingSetup, request: Request):
     with transaction(request.app) as u:
         actor = authenticate(request, u)
         require(actor['stored_role'] == 'BUYER', 'Only a buyer-only account can start selling', 403)
-        region = seller_region(body.region)
-        u.put('users', actor['user_id'], role='SELLER', region=region)
+        if extended(u):
+            require((body.addressId is not None) != (body.address is not None), 'Choose an existing address or add a new dispatch address')
+            uid=actor['user_id']
+            identity=body.addressId if body.addressId is not None else save_address(u,uid,body.address,auto_shipping=False)
+            own_address(u,uid,identity)
+            set_default(u,uid,identity,'is_default_dispatch')
+            u.put('users',uid,role='SELLER')
+        else:
+            # Old fixture / legacy clients retain their previous behavior until migration.
+            require(body.addressId is None and body.address is None, 'Address setup requires migration 006_address_preferences.sql',503)
+            region = seller_region(body.region)
+            u.put('users', actor['user_id'], role='SELLER', region=region)
         return session_reply(u.one('users', actor['user_id']), 'SELLER', request)
 
 
@@ -153,7 +173,11 @@ def start_selling(body: SellingSetup, request: Request):
 def switch_workspace(body: WorkspaceSwitch, request: Request):
     with transaction(request.app) as u:
         actor = authenticate(request, u)
-        return session_reply(u.one('users', actor['user_id']), body.mode, request)
+        # authenticate has already loaded the user under the transaction lock.
+        reply = session_reply(actor, body.mode, request)
+        if body.includeState:
+            reply['state'] = state(u, session_actor(actor, body.mode))
+        return reply
 
 
 @router.get('/state')

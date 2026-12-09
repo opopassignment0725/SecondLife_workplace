@@ -38,6 +38,8 @@ class MemoryUnit(Unit):
         self.t={t:None for t in self.data}; self.counter=5000
     def rows(self,table,**filters):
         return [dict(r) for r in self.data[table] if all(r.get(k)==v for k,v in filters.items())]
+    def snapshot_rows(self):
+        return {t:self.rows(t) for t in self.t}
     def one(self,table,identity,lock=False):
         rows=self.rows(table,**{PK[table]:identity});require(bool(rows),'Not found',404);return rows[0]
     def put(self,table,identity,**values):

@@ -3,7 +3,8 @@ from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from threading import Lock
 from fastapi import HTTPException
-from sqlalchemy import MetaData, select, text
+from sqlalchemy import MetaData, select, text, true
+from sqlalchemy.dialects.postgresql import array_agg, aggregate_order_by
 
 TABLES = 'users addresses categories productmodels products wishlist cart cartitems offers orders orderitems offerredemptions payments deliveries trackingevents reviews reportsdisputes notifications platformsettings'.split()
 PREFIX = {'users': 'UID', 'addresses': 'ADD', 'categories': 'CAT', 'productmodels': 'MOD',
@@ -59,13 +60,17 @@ class Repository:
             if not self.metadata.tables:
                 self.metadata.reflect(bind=connection, only=TABLES)
         tables = {name: self.metadata.tables['public.' + name] for name in TABLES}
-        require(sum(len(t.c) for t in tables.values()) == 129
+        count = sum(len(t.c) for t in tables.values())
+        extension = {'address_label','address_parts','is_default_dispatch'}
+        migrated = extension.issubset(tables['addresses'].c.keys()) and 'dispatch_address_snapshot' in tables['orders'].c
+        require(count in (129,133)
                 and 'image_url' in tables['products'].c
                 and 'region' in tables['users'].c
                 and 'password_encoded' in tables['users'].c
                 and 'full_address' in tables['addresses'].c
                 and 'shipping_address_snapshot' in tables['orders'].c,
-                'Database schema requires 129 fields including Users.region and Products.image_url. Apply supabase/migrations/004_seller_region.sql and 005_product_image_url.sql as needed, then restart the API.', 503)
+                'Database schema requires 129 base fields including Users.region and Products.image_url. Apply supabase/migrations/004_seller_region.sql and 005_product_image_url.sql as needed, then restart the API.', 503)
+        require((count == 129 and not (extension & set(tables['addresses'].c.keys())) and 'dispatch_address_snapshot' not in tables['orders'].c) or (count == 133 and migrated), 'Unexpected database field layout; check migration 006_address_preferences.sql',503)
         return tables
 
 
@@ -78,6 +83,34 @@ class Unit:
         for key, value in filters.items():
             q = q.where(self.t[table].c[key] == value)
         return [dict(r) for r in self.c.execute(q).mappings()]
+
+    def snapshot_rows(self):
+        """Read all state tables in one statement, retaining native SQL types.
+
+        Each aggregate is ordered by the same unique primary key, so the
+        positional arrays remain aligned, including NULL fields. The query
+        runs on the current transaction/connection, including uncommitted
+        writes by this request. No shared cache or permission bypass.
+        """
+        blocks, columns, layout = [], [], []
+        for name, table in self.t.items():
+            fields = list(table.c)
+            key = table.c[PK[name]]
+            block = select(*(array_agg(aggregate_order_by(col, key)).label(col.key)
+                             for col in fields)).subquery('snapshot_' + name)
+            blocks.append(block)
+            columns.extend(block.c)
+            layout.append((name, [col.key for col in fields]))
+        source = blocks[0]
+        for block in blocks[1:]:
+            source = source.join(block, true())
+        row = self.c.execute(select(*columns).select_from(source)).one()
+        result, offset = {}, 0
+        for name, keys in layout:
+            arrays = row[offset:offset + len(keys)]
+            offset += len(keys)
+            result[name] = [dict(zip(keys, values)) for values in zip(*(a or [] for a in arrays), strict=True)]
+        return result
 
     def one(self, table, identity, lock=False):
         q = select(self.t[table]).where(self.t[table].c[PK[table]] == identity)

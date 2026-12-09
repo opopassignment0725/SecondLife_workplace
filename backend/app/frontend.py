@@ -1,4 +1,4 @@
-"""Serve only built public assets and known React route prefixes."""
+"""Serve only built public assets and known workplace route prefixes."""
 from pathlib import Path
 from fastapi import HTTPException
 from fastapi.responses import FileResponse

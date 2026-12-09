@@ -1,18 +1,29 @@
+# Local configuration and secrets
 .env
 .env.*
 !.env.example
 secret_data_for_env/
+
+# Python dependencies and caches
 .venv/
 .python/
 .uv-cache/
 __pycache__/
 *.pyc
+.pytest_cache/
+
+# Frontend dependencies and build output
 node_modules/
-tmp/
-backups/
-.idea/
-codex_materials/local/
 frontend/web/dist/
+
+# Android local configuration and build output
 frontend/android/.gradle/
 frontend/android/local.properties
 frontend/android/**/build/
+
+# Local IDE files and temporary data
+.idea/
+codex_materials/local/
+tmp/
+backups/
+/backend/test_results.txt

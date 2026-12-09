@@ -1,4 +1,4 @@
-"""Map physical rows to existing React view models; filter private data server-side."""
+"""Map physical rows to existing frontend view models; filter private data server-side."""
 import json
 from datetime import timezone
 
@@ -44,7 +44,7 @@ def notification_text(n, raw):
 def state(u, actor):
     uid = actor['user_id']
     admin = actor['role'] == 'ADMIN'
-    raw = {t: u.rows(t) for t in u.t}
+    raw = u.snapshot_rows()
     users = {r['user_id']: r for r in raw['users']}
     categories = {r['category_id']: r['category_name'] for r in raw['categories']}
     models = {r['model_id']: r for r in raw['productmodels']}
@@ -79,8 +79,9 @@ def state(u, actor):
         if not review['removed_at'] and order['order_status'] == 'COMPLETED' and review['reviewer_id'] == order['buyer_id']:
             eligible_ratings.setdefault(order['seller_id'], []).append(review['rating'])
     milestones = {(e['delivery_id'], e['event_type']): e['event_time'] for e in raw['trackingevents']}
-    trusted_minimum = int(u.setting('trusted_seller_min_reviews'))
-    trusted_threshold = float(u.setting('trusted_seller_min_rating'))
+    settings = {s['setting_key']: s['setting_value'] for s in raw['platformsettings']}
+    trusted_minimum = int(settings['trusted_seller_min_reviews'])
+    trusted_threshold = float(settings['trusted_seller_min_rating'])
     for r in raw['users']:
         ratings = eligible_ratings.get(r['user_id'], [])
         rating = round(sum(ratings)/len(ratings), 2) if ratings else 0
@@ -117,6 +118,8 @@ def state(u, actor):
             shippedAt=ms(milestones.get((delivery.get('delivery_id'),'SHIPPED'))), nextAdvanceAt=ms(delivery.get('next_auto_advance_at')),
             transitAt=ms(milestones.get((delivery.get('delivery_id'),'IN_TRANSIT'))), deliveredAt=ms(milestones.get((delivery.get('delivery_id'),'DELIVERED'))), receivedAt=ms(delivery.get('receipt_confirmed_at')),
             courier=delivery.get('courier_name'), trackingNumber=delivery.get('tracking_number'), paidAt=ms(payment.get('paid_at')) if payment else None)
+        if admin or uid == o['seller_id']:
+            view['dispatchAddress'] = o.get('dispatch_address_snapshot')
         for c in cases:
             info = resolution(c['resolution_note'])
             if c['order_id'] == oid and info.get('refund_amount'):
@@ -136,8 +139,8 @@ def state(u, actor):
                 reviewerId=r['reviewer_id'], rating=r['rating'], text=r['comment'] or '', removed=bool(r['removed_at'])))
     for a in raw['addresses']:
         if a['user_id'] == uid:
-            result['addresses'].append(dict(id=a['address_id'], userId=uid, label='Address', name=a['recipient_name'], phone=a['phone'],
-                fullAddress=a['full_address'], isDefault=a['is_default']))
+            result['addresses'].append(dict(id=a['address_id'], userId=uid, label=a.get('address_label','Address'), name=a['recipient_name'], phone=a['phone'],
+                fullAddress=a['full_address'], isDefault=a['is_default'], isDefaultDispatch=a.get('is_default_dispatch',False), parts=a.get('address_parts')))
     result['wishlist'] = [dict(userId=uid, productId=w['product_id'], note=w['note'] or '') for w in wishes]
     result['notices'] = [dict(id=n['notification_id'], recipientId=uid, **notification_text(n, raw), at=ms(n['created_at']), read=bool(n['read_at']))
                          for n in raw['notifications'] if n['recipient_id'] == uid]

@@ -1,0 +1,1 @@
+import {readdirSync} from 'node:fs';import {execFileSync} from 'node:child_process';for(const path of [...readdirSync('assets').filter(f=>f.endsWith('.js')).map(f=>'assets/'+f),...readdirSync('.').filter(f=>f.endsWith('.mjs'))])execFileSync(process.execPath,['--check',path],{stdio:'inherit'});console.log('JavaScript syntax checks passed.');

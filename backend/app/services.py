@@ -7,6 +7,7 @@ from decimal import Decimal
 from sqlalchemy import select
 from app.repository import require, fail, string, integer, money, utcnow
 from app.views import resolution
+from app.addresses import extended, address_command, dispatch_snapshot
 
 
 def role(actor, expected):
@@ -96,6 +97,8 @@ def checkout(u, actor, data):
     now = utcnow(); created = []
     for seller, items in groups.items():
         snapshots = dict(recipient_name_snapshot=address['recipient_name'], phone_snapshot=address['phone'], shipping_address_snapshot=address['full_address'])
+        if extended(u):
+            snapshots['dispatch_address_snapshot'] = dispatch_snapshot(u,seller)
         o = u.add('orders', buyer_id=actor['user_id'], seller_id=seller, order_status='PENDING',
                   created_at=now, expires_at=now + timedelta(seconds=float(u.setting('payment_timeout_seconds'))), **snapshots)
         total = Decimal(0)
@@ -156,11 +159,13 @@ def command(u, actor, name, d, settings):
     if name == 'profile':
         email = string(d.get('email'), 120).lower()
         require(re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email), 'Invalid email')
-        region = seller_region(d.get('region')) if actor['role'] == 'SELLER' else actor.get('region')
+        region = actor.get('region') if extended(u) else (seller_region(d.get('region')) if actor['role'] == 'SELLER' else actor.get('region'))
         u.put('users', uid, name=string(d.get('name'), 120), email=email, region=region)
     elif name == 'deactivate':
         require(not any(uid in (o['buyer_id'], o['seller_id']) and o['order_status'] in ('PENDING', 'PAID') for o in u.rows('orders')), 'Active orders prevent deactivation', 409)
         u.put('users', uid, account_status='DEACTIVATED')
+    elif name in ('address.save', 'address.default', 'address.delete','address.dispatch') and extended(u):
+        address_command(u,actor,name,d)
     elif name in ('address.save', 'address.default', 'address.delete'):
         role(actor, 'BUYER'); identity = d.get('id')
         existing = next((a for a in u.rows('addresses', user_id=uid) if a['address_id'] == identity), None)

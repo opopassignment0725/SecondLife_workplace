@@ -11,7 +11,7 @@ FRONTEND = ROOT / 'frontend/web'
 def main():
     npm = shutil.which('npm.cmd') or shutil.which('npm')
     if npm is None:
-        raise SystemExit('Node.js/npm is required to build the React frontend.')
+        raise SystemExit('Node.js/npm is required to build the native frontend.')
     subprocess.run([sys.executable, '-m', 'pip', 'install', '-r', str(ROOT / 'backend/render/requirements.txt')], check=True)
     subprocess.run([npm, 'ci', '--include=dev'], cwd=FRONTEND, check=True)
     subprocess.run([npm, 'run', 'typecheck'], cwd=FRONTEND, check=True)
