@@ -29,7 +29,8 @@ def cancel(u, order, reason):
         require(p['reserved_qty'] >= item['quantity'], 'Reservation integrity error', 409)
         u.stock(p, reserved_qty=p['reserved_qty'] - item['quantity'])
     u.put('orders', order['order_id'], order_status='CANCELLED', cancellation_reason=reason)
-    u.notify(order['buyer_id'], 'ORDER_CANCELLED:' + order['order_id'], 'Order cancelled: ' + reason)
+    for recipient in (order['buyer_id'], order['seller_id']):
+        u.notify(recipient, 'ORDER_CANCELLED:' + order['order_id'], 'Order cancelled: ' + reason)
 
 
 def event(u, delivery, kind, source, now):
@@ -44,7 +45,9 @@ def maintenance(u):
     for o in u.rows('offers'):
         if o['offer_status'] in ('PENDING', 'ACCEPTED') and o['expires_at'] <= now and not u.rows('offerredemptions', offer_id=o['offer_id']):
             u.put('offers', o['offer_id'], offer_status='EXPIRED')
-            u.notify(o['buyer_id'], 'OFFER_EXPIRED:' + o['offer_id'], 'Offer expired.')
+            seller = u.one('products', o['product_id'])['seller_id']
+            for recipient in (o['buyer_id'], seller):
+                u.notify(recipient, 'OFFER_EXPIRED:' + o['offer_id'], 'Offer expired.')
     for d in u.rows('deliveries', delivery_status='SHIPPED'):
         if d['next_auto_advance_at'] <= now:
             u.put('deliveries', d['delivery_id'], delivery_status='IN_TRANSIT')
@@ -165,7 +168,9 @@ def command(u, actor, name, d, settings):
         require(not any(uid in (o['buyer_id'], o['seller_id']) and o['order_status'] in ('PENDING', 'PAID') for o in u.rows('orders')), 'Active orders prevent deactivation', 409)
         u.put('users', uid, account_status='DEACTIVATED')
     elif name in ('address.save', 'address.default', 'address.delete','address.dispatch') and extended(u):
-        address_command(u,actor,name,d)
+        address_id=address_command(u,actor,name,d)
+        if name == 'address.save':
+            return {'ok':True, 'addressId':address_id}
     elif name in ('address.save', 'address.default', 'address.delete'):
         role(actor, 'BUYER'); identity = d.get('id')
         existing = next((a for a in u.rows('addresses', user_id=uid) if a['address_id'] == identity), None)
@@ -217,7 +222,14 @@ def command(u, actor, name, d, settings):
             if name == 'cart.delete': u.delete('cartitems',line['cart_item_id'])
             else:
                 values = dict(line_revision=u.identifier('revision'))
-                if name == 'cart.quantity': values['quantity']=integer(d.get('qty'),1)
+                if name == 'cart.quantity':
+                    qty = integer(d.get('qty'), 1)
+                    # Allow reductions even if a listing has become unavailable.
+                    if qty > line['quantity']:
+                        p = u.one('products', line['product_id'], lock=True)
+                        require(p['listing_enabled'] and u.one('users', p['seller_id'])['account_status'] == 'ACTIVE', 'Listing unavailable', 409)
+                        require(qty <= p['on_hand_qty'] - p['reserved_qty'], 'Insufficient available stock', 409)
+                    values['quantity'] = qty
                 elif name == 'cart.move':
                     require(d.get('status') in ('ACTIVE','SAVED_FOR_LATER'),'Invalid cart status')
                     values['item_status']=d['status']
@@ -273,10 +285,13 @@ def command(u, actor, name, d, settings):
                 if delivery['delivery_status']=='CANCELLED': return {'ok':True}
                 require(delivery['delivery_status']=='PENDING','Cannot cancel after shipment',409)
                 u.put('deliveries',delivery['delivery_id'],delivery_status='CANCELLED'); event(u,delivery,'CANCELLED','SELLER',now)
+                u.notify(o['buyer_id'], 'DELIVERY_CANCELLED:'+delivery['delivery_id'], 'Shipment cancelled for '+o['order_id']+'. Contact the seller or open a case.')
             elif name=='delivery.delivered':
                 if delivery['delivery_status']=='DELIVERED': return {'ok':True}
                 require(delivery['delivery_status']=='IN_TRANSIT','Parcel is not in transit',409)
                 u.put('deliveries',delivery['delivery_id'],delivery_status='DELIVERED'); event(u,delivery,'DELIVERED','BUYER',now)
+                for recipient in (o['buyer_id'], o['seller_id']):
+                    u.notify(recipient, 'DELIVERED:'+delivery['delivery_id'], 'Delivery confirmed for '+o['order_id']+'. Receipt confirmation is still required.')
             else:
                 require(delivery['delivery_status']=='DELIVERED','Confirm delivery before receipt',409)
                 u.put('deliveries',delivery['delivery_id'],receipt_confirmed_at=now); event(u,delivery,'RECEIPT_CONFIRMED','BUYER',now)
@@ -325,12 +340,13 @@ def command(u, actor, name, d, settings):
         c=sorted(cases,key=lambda c:c['resolved_at'])[-1]; info=resolution(c['resolution_note']); amount=money(info['refund_amount'])
         require(amount<=p['amount'],'Refund exceeds payment')
         u.put('payments',p['payment_id'],payment_status='REFUNDED',refund_amount=amount,refund_reason=info['note'],refunded_at=now)
-        u.notify(o['buyer_id'],'REFUNDED:'+o['order_id'],f"Refund of RM {amount:,.2f} processed for {o['order_id']}")
+        for recipient in (o['buyer_id'], o['seller_id']):
+            u.notify(recipient,'REFUNDED:'+o['order_id'],f"Refund of RM {amount:,.2f} processed for {o['order_id']}")
     elif name=='listing.save':
         from app.product_image import image_url
         role(actor,'SELLER'); model=u.one('productmodels',d.get('modelId')); price=money(d.get('price'),Decimal('.01'))
         pct=money(d.get('minOfferPct')); require(pct<=100,'Invalid minimum offer percentage')
-        stock=integer(d.get('stock')); enabled=d.get('enabled',True); require(type(enabled) is bool,'Invalid listing flag')
+        stock=integer(d.get('stock'), 0 if d.get('id') else 1); enabled=d.get('enabled',True); require(type(enabled) is bool,'Invalid listing flag')
         values=dict(model_id=model['model_id'],price=price,minimum_offer_price=(price*pct/100).quantize(Decimal('.01')),
                     condition=string(d.get('condition'),50),appearance_note=string(d.get('desc',''),120,True),on_hand_qty=stock,listing_enabled=enabled)
         from app.photo_upload import verify_receipt

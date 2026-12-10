@@ -117,6 +117,21 @@ def authenticate(request, u):
     return session_actor(user, mode)
 
 
+class RegistrationEmail(BaseModel):
+    model_config = ConfigDict(extra='forbid', hide_input_in_errors=True)
+    email: str = Field(max_length=120)
+
+
+@router.post('/auth/check-email')
+def check_registration_email(body: RegistrationEmail, request: Request):
+    """Preflight only: never creates or reserves an account."""
+    email = string(body.email, 120).lower()
+    require(re.fullmatch(r'[^\s@]+@[^\s@]+\.[^\s@]+', email), 'Invalid email')
+    with transaction(request.app) as u:
+        require(not u.rows('users', email=email), 'Email already registered. Use another email or log in.', 409)
+    return {'available': True}
+
+
 @router.post('/auth/register')
 def register(body: Registration, request: Request):
     email=string(body.email,120).lower(); password=body.password.get_secret_value()
