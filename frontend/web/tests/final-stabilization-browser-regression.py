@@ -4,7 +4,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 assets=Path(__file__).resolve().parents[1]/'assets'
-order=['model.js','postcode-data.js','locality-references.js','district-links.js','district-links-extra.js','district-candidates.js','district-spatial.js','address.js','config.js','api.js','app.js']
+order=['model.js','postcode-data.js','locality-references.js','district-links.js','district-links-extra.js','district-candidates.js','district-spatial.js','address.js','config.js','api.js','catalog-data.js','app.js']
 modules=[]
 for name in order:
     s=(assets/name).read_text(encoding='utf-8'); imports=[]
@@ -60,7 +60,7 @@ with sync_playwright() as pw:
     admin_fixture=dict(fixture,actor='admin',accounts=[buyer,seller,admin])
     setup('/admin/orders',admin_fixture);page.get_by_role('button',name='View').click();assert page.get_by_role('button',name='Simulate refund processing').count()==0;page.get_by_role('button',name='Close').click()
     authorised=dict(order1,paymentStatus='SUCCESS',refund={'amount':15,'processed':False,'executedAt':None});setup('/admin/orders',dict(admin_fixture,orders=[authorised]));page.get_by_role('button',name='View').click();expect(page.get_by_role('button',name='Simulate refund processing')).to_be_visible();page.get_by_role('button',name='Close').click();ok('Admin refund button distinguishes authorisation from processing')
-    setup('/admin/settings',admin_fixture);page.get_by_label('Payment timeout (minutes)').fill('10');page.get_by_label('Offer expiry (hours)').fill('12');page.get_by_label('Delivery cooldown (seconds)').fill('45');page.get_by_role('button',name='Save settings').click();expect(page.get_by_text('Changes saved',exact=True)).to_be_visible();assert page.evaluate('window.__requests.at(-1).body.data')=={'paymentMinutes':10,'offerHours':12,'cooldownSeconds':45};ok('Admin settings sends all validated fields and renders authoritative response')
+    setup('/admin/settings',admin_fixture);page.get_by_label('Payment timeout (minutes)').fill('10');page.get_by_label('Offer expiry (hours)').fill('12');page.get_by_label('Initial delivery delay cap (seconds)').fill('45');page.get_by_role('button',name='Save settings').click();expect(page.get_by_text('Changes saved',exact=True)).to_be_visible();assert page.evaluate('window.__requests.at(-1).body.data')=={'paymentMinutes':10,'offerHours':12,'cooldownSeconds':45};ok('Admin settings sends all validated fields and renders authoritative response')
     for width in (320,360,390):
         page.set_viewport_size({'width':width,'height':800})
         for url,f in [('/buyer/seller-reviews/s',fixture),('/buyer/order/ORD1',fixture),('/buyer/products',fixture),('/seller/earnings',seller_fixture)]:

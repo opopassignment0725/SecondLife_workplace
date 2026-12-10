@@ -47,3 +47,196 @@ button:disabled:hover{filter:none;transform:none}button:disabled{opacity:.5}
 /* Final regression fixes: retain the native layout and support narrow WebViews. */
 .offer-warning{color:#9c2130;font-weight:600;overflow-wrap:anywhere}.public-review{overflow-wrap:anywhere}.public-review .row{gap:8px}.public-review .rating{margin-top:8px}@media(max-width:380px){header{align-items:center;gap:4px;padding:7px 8px}header>.row{gap:4px;min-width:0}header .brand{font-size:1rem}header .brand-mark{width:25px;height:25px;margin-right:4px}header .btn,header button{padding:6px 7px;font-size:.8rem}.classic-list-tabs button{min-width:0}.metric{font-size:1.4rem}.card{overflow-wrap:anywhere}}
 @media(max-width:340px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Checkout quantity is independent of cart quantity. */
+.cart-quantity-controls{display:grid;gap:4px;min-width:145px;max-width:200px}.cart-quantity-controls>label{font-size:.84rem;font-weight:600}.cart-stepper{flex-wrap:nowrap;gap:5px}.cart-stepper input[data-cart-quantity]{width:68px;text-align:center;min-width:0;padding:7px 4px}.cart-stepper button{min-width:35px;padding:8px}.cart-purchase-field{margin:5px 0 0}.cart-purchase-field input{min-height:36px}.cart-help{font-size:.83rem;margin:12px 0 0}.money-entry{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:7px}.money-entry button{padding:8px;min-width:0}.money-entry input{font-variant-numeric:tabular-nums}.money-entry input:invalid:not(:placeholder-shown){border-color:var(--danger)}[data-payout-breakdown] p{margin:0 0 5px}[data-payout-breakdown]{margin-bottom:10px}
+
+/* Apple catalogue and simplified checkout controls */
+.catalog-nav-card{padding:12px}.catalog-nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px}.catalog-nav-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:#fff;color:var(--green);border:1px solid var(--line);padding:10px 5px;min-width:0}.catalog-nav-item:hover{background:#e7f3ee;color:var(--dark)}.catalog-nav-item strong{font-size:.8rem;text-align:center;overflow-wrap:anywhere}.catalog-nav .catalog-art{height:46px;background:none;padding:0}.catalog-nav .catalog-art small{display:none}.catalog-nav svg{height:42px;width:50px}.catalog-section{scroll-margin-top:85px;margin:26px 0}.catalog-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}.catalog-section-heading h2{margin:0}.catalog-section-heading small{color:var(--muted)}.catalog-series-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}.catalog-series-card{display:flex;flex-direction:column;text-decoration:none;color:inherit;gap:6px;min-width:0;margin:0;transition:transform .15s,border-color .15s}.catalog-series-card:hover{transform:translateY(-2px);border-color:var(--green)}.catalog-series-card h3,.catalog-series-card p{margin:0}.catalog-series-card .photo,.catalog-series-card .catalog-art{height:126px;min-height:0}.catalog-series-card .photo img{object-fit:contain}.catalog-card-link{font-size:.85rem;color:var(--green);font-weight:650;margin-top:auto}.catalog-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:100px;background:#edf4f2;color:#52766c;border-radius:10px;padding:12px}.catalog-art svg{width:90px;height:82px;max-width:100%}.catalog-art small{font-size:.68rem;color:var(--muted)}.electronics-filters{display:grid;grid-template-columns:minmax(170px,2fr) repeat(3,minmax(110px,1fr));gap:12px;align-items:end}.electronics-filters .field{margin:0}.filter-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;grid-column:span 3}.catalog-config{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,2fr);gap:16px}.catalog-preview .catalog-art,.catalog-preview .photo{height:220px}.catalog-preview .catalog-art svg{width:150px;height:150px}.catalog-model-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.catalog-model-grid button{text-align:left;white-space:normal}.catalog-options h3{margin:20px 0 8px}.catalog-result-controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.catalog-result-heading{margin:20px 0 10px}.catalog-seller-row{display:flex;gap:16px;align-items:center}.catalog-seller-photo{flex:0 0 100px}.catalog-seller-photo .photo{height:100px;min-height:0}.catalog-seller-row h3,.catalog-seller-row p{margin:4px 0}.catalog-seller-actions{display:flex;flex-direction:column;gap:8px;min-width:145px}.quantity-stepper{display:flex;align-items:center;gap:6px;width:fit-content}.quantity-stepper button{min-width:36px;padding:8px}.quantity-stepper input{width:66px;min-width:0;padding:8px 4px;text-align:center}.cart-quantity-controls{min-width:145px;max-width:200px}.cart-quantity-controls small{white-space:normal}.tracking-eta{display:flex;flex-direction:column;gap:5px;background:#edf5f1;border:1px solid #d4e7de;padding:12px;border-radius:10px;margin:8px 0 16px}.tracking-eta strong{color:var(--green);font-size:1.05rem}.classic-tracking-list li small{display:block;color:var(--muted);margin-top:4px}.catalog-result-controls .field{margin:0}.catalog-options .row{flex-wrap:wrap}
+@media(max-width:1100px){.catalog-nav{grid-template-columns:repeat(4,minmax(0,1fr))}.electronics-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filter-actions{grid-column:auto}}
+@media(max-width:650px){.catalog-config{grid-template-columns:1fr}.catalog-series-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.catalog-series-card{padding:10px}.catalog-section-heading{align-items:start;flex-direction:column}.catalog-seller-row{flex-wrap:wrap}.catalog-seller-photo{flex-basis:74px}.catalog-seller-photo .photo{height:74px}.catalog-seller-actions{flex:1 0 100%;flex-direction:row;flex-wrap:wrap;align-items:center}.catalog-nav-item strong{font-size:.72rem}.filter-actions{flex-wrap:wrap}.catalog-model-grid{grid-template-columns:1fr}.catalog-result-controls{grid-template-columns:1fr}}
+
+/* Catalogue reference imagery is independent of seller uploads. */
+.system-photo{position:relative;background:#fff;aspect-ratio:1;min-height:0}.system-photo img{object-fit:contain!important;padding:8px 8px 24px}.system-photo small{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-size:.68rem;background:#ffffffe8;color:#52657a}.reference-fallback{min-height:100px;display:grid;place-items:center;background:#edf4f2;border-radius:8px;text-align:center;overflow:hidden}.reference-fallback span{font-size:.72rem;color:#52657a;padding:3px}.catalog-series-card .reference-fallback{height:126px}.actual-photo-heading{margin-top:14px}.thumb .system-photo small,.classic-list-thumb .system-photo small{display:none}.thumb .system-photo img,.classic-list-thumb .system-photo img{padding:2px}
+
+
+/* SecondLife premium storefront. Existing transaction layouts are retained. */
+:root{--shop-ink:#1d1d1f;--shop-muted:#6e6e73;--shop-paper:#f5f5f7}
+.apple-shop{max-width:1440px;margin:auto;color:var(--shop-ink);min-width:0;background:var(--shop-paper);padding:clamp(16px,3vw,46px);border-radius:26px}
+.apple-shop .shop-intro{padding:28px 0 40px;max-width:760px}
+.shop-eyebrow{font-size:.69rem;font-weight:750;letter-spacing:.15em;color:var(--green);margin-bottom:18px}
+.apple-shop .shop-intro h1{font-size:clamp(2.7rem,5.4vw,5rem);font-weight:750;letter-spacing:-.065em;line-height:1.01;margin:0 0 20px}
+.apple-shop .shop-intro h1 span{color:var(--shop-muted)}
+.apple-shop .shop-intro p{font-size:clamp(1rem,1.35vw,1.2rem);color:#59595f;line-height:1.55;max-width:560px}
+.apple-shop .catalog-nav-card{padding:0;background:none;border:0;box-shadow:none;margin:0 0 38px}
+.apple-shop .catalog-nav{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(7px,1vw,18px)}
+.apple-shop .catalog-nav-item{display:flex;justify-content:flex-start;gap:10px;align-items:center;min-width:0;background:transparent;color:var(--shop-ink);border:0;border-radius:18px;padding:8px 0 13px;filter:none;transition:transform .22s ease,background .22s ease}
+.apple-shop .catalog-nav-item strong{font-size:.82rem;font-weight:650;line-height:1.2;text-align:center}
+.apple-shop .catalog-nav-item :is(.system-photo,.reference-fallback,.catalog-art){width:100%;height:clamp(78px,8vw,115px);aspect-ratio:auto;min-height:0;background:none;border-radius:0;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.apple-shop .catalog-nav-item .system-photo img{padding:5px;mix-blend-mode:multiply}
+.apple-shop .catalog-nav-item small,.apple-shop .catalog-nav-item .reference-fallback span{display:none}
+.apple-shop .catalog-nav-item:hover{background:#e8e8ed;color:var(--shop-ink)}
+.apple-shop .catalog-nav-item:hover .system-photo{transform:translateY(-4px) scale(1.06)}
+.apple-shop .electronics-filter-card{padding:20px;border:0;border-radius:22px;box-shadow:0 3px 18px #00000008;margin-bottom:48px}
+.apple-shop .electronics-filters{grid-template-columns:minmax(180px,2fr) repeat(3,minmax(90px,1fr));gap:12px;align-items:end}
+.apple-shop .electronics-filters :is(input,select){border:1px solid #d2d2d7;border-radius:12px;min-height:44px}
+.apple-shop .filter-actions{grid-column:span 3}.apple-shop .filter-actions button{border-radius:100px;padding-inline:20px}
+.apple-shop .catalog-section{scroll-margin-top:95px;margin:0 0 46px}
+.apple-shop .catalog-section-heading{margin-bottom:20px;align-items:baseline}
+.apple-shop .catalog-section-heading h2{font-size:clamp(1.65rem,2.8vw,2.35rem);letter-spacing:-.045em;color:var(--shop-ink);font-weight:720}
+.apple-shop .catalog-section-heading small{font-size:.85rem;color:var(--shop-muted)}
+.apple-shop .catalog-series-grid{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:20px;align-items:stretch}
+.apple-shop .catalog-series-card{position:relative;min-width:0;min-height:345px;display:flex;flex-direction:column;background:#fff;color:var(--shop-ink);border:0;border-radius:24px;padding:22px;gap:12px;box-shadow:0 4px 16px #0000000b;text-decoration:none;transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease;overflow:hidden}
+.apple-shop .catalog-series-card:hover{transform:translateY(-5px);box-shadow:0 14px 32px #00000015;text-decoration:none}
+.apple-shop .catalog-series-card .series-copy h3{font-size:clamp(1.2rem,1.65vw,1.5rem);font-weight:730;letter-spacing:-.035em;margin:0 0 7px;line-height:1.2}
+.apple-shop .catalog-series-card .series-copy .muted{font-size:.83rem;color:var(--shop-muted);margin:0 0 5px}
+.apple-shop .catalog-series-card .price{font-size:1rem;color:var(--shop-ink);font-weight:550;white-space:normal;margin:0;line-height:1.4}
+.apple-shop .catalog-series-card :is(.system-photo,.reference-fallback,.catalog-art){width:100%;height:180px;aspect-ratio:auto;min-height:0;margin:auto 0 0;background:#fff;transition:transform .32s ease}
+.apple-shop .catalog-series-card .system-photo img{padding:4px 2px 20px;object-fit:contain!important}
+.apple-shop .catalog-series-card .system-photo small{font-size:.62rem;color:#69696e;bottom:2px}
+.apple-shop .catalog-series-card:hover .system-photo{transform:scale(1.035)}
+.apple-shop .catalog-card-link{display:flex;justify-content:space-between;align-items:center;color:var(--green);font-size:.86rem;font-weight:650;margin-top:0;padding-top:10px;border-top:1px solid #f0f0f2}
+.apple-shop .catalog-card-link span{background:#edf3f0;border-radius:50%;display:grid;place-items:center;width:28px;height:28px;font-size:1rem}
+.apple-shop .shop-reveal{animation:sl-appear .65s cubic-bezier(.2,.75,.25,1) both}
+@keyframes sl-appear{from{opacity:.2;translate:0 24px}to{opacity:1;translate:0 0}}
+/* Refine the series configuration and seller comparison without changing controls. */
+.catalog-config .card,.catalog-seller-card{border:0;border-radius:22px;box-shadow:0 4px 20px #0000000b;padding:24px}
+.catalog-preview .system-photo{height:clamp(210px,26vw,340px);aspect-ratio:auto}
+.catalog-options h2{font-size:1.55rem;letter-spacing:-.035em}.catalog-options h3{font-size:1.08rem;margin-top:25px}
+.catalog-model-grid button{padding:16px;border-radius:14px;min-height:60px}
+.catalog-options .row button{border-radius:12px;min-height:44px}
+.catalog-seller-card .price{font-variant-numeric:tabular-nums}.catalog-seller-actions .btn,.catalog-seller-actions button{border-radius:100px}
+.btn,button{transition:transform .16s ease,background-color .18s ease,box-shadow .18s ease,filter .18s ease}
+.btn:active,button:not(:disabled):active,.apple-shop .catalog-series-card:active{transform:scale(.97)}
+@media(max-width:1150px){.apple-shop .catalog-nav{grid-template-columns:repeat(4,minmax(0,1fr))}.apple-shop .electronics-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.apple-shop .filter-actions{grid-column:auto}}
+@media(max-width:650px){.apple-shop{padding:14px;border-radius:16px}.apple-shop .shop-intro{padding:15px 0 24px}.apple-shop .shop-intro h1{font-size:2.8rem}.apple-shop .catalog-nav{gap:8px}.apple-shop .catalog-nav-item :is(.system-photo,.reference-fallback,.catalog-art){height:62px}.apple-shop .catalog-nav-item strong{font-size:.69rem}.apple-shop .catalog-series-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.apple-shop .catalog-series-card{min-height:250px;padding:12px;border-radius:17px;gap:8px}.apple-shop .catalog-series-card :is(.system-photo,.reference-fallback,.catalog-art){height:108px}.apple-shop .catalog-series-card .series-copy h3{font-size:1rem}.apple-shop .catalog-series-card .price{font-size:.84rem}.apple-shop .catalog-card-link{font-size:.72rem}.apple-shop .catalog-section-heading{align-items:start}.apple-shop .electronics-filter-card{padding:12px}.apple-shop .filter-actions{flex-wrap:wrap}.catalog-config .card,.catalog-seller-card{padding:15px}}
+@media(prefers-reduced-motion:reduce){.apple-shop .shop-reveal{animation:none}.apple-shop :is(.catalog-nav-item,.catalog-series-card,.system-photo),.btn,button{transition:none}.apple-shop .catalog-series-card:hover,.apple-shop .catalog-nav-item:hover .system-photo,.apple-shop .catalog-series-card:hover .system-photo,.btn:active,button:not(:disabled):active{transform:none}}
+
+/* Compact Apple-inspired navigation and horizontally scrolling shelves. */
+.shop-topbar{background:rgba(250,250,252,.95);backdrop-filter:blur(18px);border-bottom:1px solid #e5e5e7;min-height:56px;padding:6px clamp(12px,2vw,28px);gap:18px;flex-wrap:wrap;color:#1d1d1f}
+.shop-topbar .workspace-label{display:none}.shop-topbar .brand{font-size:1.05rem}.shop-topbar .brand-mark{width:30px;height:30px}.shop-topbar .account-name{font-size:.78rem}.shop-topbar .text-action{font-size:.8rem}
+.shop-header-nav{display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.2vw,22px);flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}.shop-header-nav::-webkit-scrollbar{display:none}.shop-header-nav button{flex:none;background:transparent;color:#333336;border:0;min-height:40px;padding:7px 6px;font-size:.83rem;font-weight:500;white-space:nowrap;border-radius:8px}.shop-header-nav button:hover{color:#087455;background:#e9eeeb}.shop-header-nav button:active{transform:scale(.97)}
+.apple-shop .catalog-section-heading{align-items:center;margin-bottom:0}.shelf-controls{display:flex;gap:8px;align-items:center}.shelf-controls button{border:0;background:#e5e5e9;color:#48484d;border-radius:50%;width:38px;height:38px;min-height:38px;padding:0;font-size:1.75rem;font-weight:400;line-height:1}.shelf-controls button[hidden]{display:none}.shelf-controls button:disabled{opacity:.32}.shelf-controls button:hover:not(:disabled){background:#d8d8de}
+.apple-shop .catalog-series-grid{display:flex;flex-wrap:nowrap;gap:20px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scroll-padding-inline:12px;padding:20px 12px 32px;margin-inline:-12px;scrollbar-width:thin;scrollbar-color:#c8c8cd transparent;align-items:stretch;min-width:0}
+.apple-shop .catalog-series-card{flex:0 0 clamp(245px,25vw,330px);width:auto;min-height:390px;margin:0;scroll-snap-align:start;transform-origin:center;box-shadow:0 4px 14px #0000000d;transition:transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s ease;}
+.apple-shop .catalog-series-card :is(.system-photo,.reference-fallback,.catalog-art){height:215px}.apple-shop .catalog-series-card:hover{transform:translateY(-3px) scale(1.02);box-shadow:0 12px 26px #00000020;z-index:1}.apple-shop .catalog-series-card:hover .system-photo{transform:none}.apple-shop .catalog-series-card:active{transform:scale(.99)}
+.apple-shop .catalog-section{scroll-margin-top:125px}.apple-shop .catalog-series-card:focus-visible{outline-offset:3px}
+@media(max-width:1050px){.shop-header-nav{order:3;flex:1 0 100%;justify-content:flex-start}.shop-topbar{row-gap:0}.shop-header-nav button{min-height:34px}.apple-shop .catalog-section{scroll-margin-top:140px}}
+@media(max-width:650px){.apple-shop .catalog-series-grid{gap:14px;padding:16px 10px 24px;margin-inline:-10px}.apple-shop .catalog-series-card{flex-basis:min(270px,80vw);min-height:320px;padding:18px}.apple-shop .catalog-series-card :is(.system-photo,.reference-fallback,.catalog-art){height:155px}.apple-shop .catalog-section-heading{flex-direction:row;align-items:center}.shelf-controls button{width:32px;height:32px;min-height:32px}.shop-header-nav{gap:8px}.shop-header-nav button{font-size:.76rem}}
+@media(prefers-reduced-motion:reduce){.apple-shop .catalog-series-card:hover,.apple-shop .catalog-series-card:active,.shop-header-nav button:active{transform:none}.apple-shop .catalog-series-card{transition:none}}
+
+/* Collapsible storefront search, using the existing filter form. */
+.shop-topbar .shop-header-nav{gap:clamp(2px,.65vw,12px)}
+.shop-topbar .shop-header-nav button{font-size:.78rem;padding-inline:4px}
+.shop-search-toggle,.shop-search-close{display:grid;place-items:center;flex:none;background:transparent;color:#1d1d1f;border:0;border-radius:50%;width:40px;height:40px;min-height:40px;padding:0}
+.shop-search-toggle:hover,.shop-search-toggle[aria-expanded="true"],.shop-search-close:hover{background:#e8e8ed;color:var(--green)}
+.shop-search-panel[hidden]{display:none!important}
+.shop-search-panel{position:absolute;top:100%;left:0;right:0;background:#fafafc;color:#1d1d1f;border-bottom:1px solid #e5e5e7;box-shadow:0 18px 30px #00000015;max-height:calc(100dvh - 100px);overflow-y:auto;animation:shop-search-in .2s ease-out}
+.shop-search-inner{max-width:1200px;margin:auto;padding:26px clamp(20px,4vw,48px) 32px}
+.shop-search-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.shop-search-heading h2{font-size:clamp(22px,3vw,34px);letter-spacing:-.035em;margin:0}.shop-search-close{font-size:28px}
+.shop-search-panel .electronics-filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:14px;align-items:end}.shop-search-panel .filter-actions{display:flex;justify-content:flex-end;gap:8px;grid-column:2/-1}.shop-search-panel input,.shop-search-panel select{border-radius:12px;min-height:44px}.shop-search-panel .filter-actions button{border-radius:100px}
+#shop-search-results{scroll-margin-top:140px}
+@keyframes shop-search-in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:1050px){.shop-topbar .shop-header-nav{order:3;flex:1 0 100%}.shop-search-panel .electronics-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.shop-search-panel .filter-actions{grid-column:1/-1}}
+@media(max-width:540px){.shop-search-panel .electronics-filters{grid-template-columns:1fr}.shop-search-panel .filter-actions{grid-column:1}.shop-search-inner{padding:16px}.shop-search-toggle{width:32px;height:32px;min-height:32px}}
+@media(prefers-reduced-motion:reduce){.shop-search-panel{animation:none}}
+
+/* Shop navigation scrolls with the page; other workplace headers are unchanged. */
+header.shop-topbar{position:relative;top:auto}
+.apple-shop .catalog-section,#shop-search-results{scroll-margin-top:20px}
+/* Keep native horizontal scrolling and arrow controls, without a visible track. */
+.apple-shop .catalog-series-grid{scrollbar-width:none;-ms-overflow-style:none}
+.apple-shop .catalog-series-grid::-webkit-scrollbar{display:none;width:0;height:0}
+
+/* Final storefront: one centered navigation, independent buyer workspace. */
+.final-store-header{display:block;position:relative;top:auto;padding:0;background:#f5f5f7;border:0;min-height:48px;backdrop-filter:none;z-index:10}
+.store-nav-inner{max-width:1240px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:clamp(8px,1.2vw,22px);padding:4px 24px;min-height:48px}
+.store-symbol,.final-store-header .store-icon{position:relative;display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-height:36px;padding:0;border:0;background:transparent;color:#292929;border-radius:8px;text-decoration:none;list-style:none}
+.store-symbol{color:#08765b}.store-symbol svg{width:27px;height:27px}.store-icon svg{width:22px;height:22px;display:block}.store-icon:hover,.store-symbol:hover{background:#e8e8ed}.store-icon:active{transform:scale(.96)}
+.store-categories{display:flex;flex:1;justify-content:space-between;align-items:center;gap:12px;min-width:0}.store-categories button{font-size:12px;font-weight:450;white-space:nowrap;border:0;background:transparent;color:#292929;padding:5px 0;min-height:36px}.store-categories button:hover{color:#08765b}
+.store-count,.store-dot{position:absolute;right:2px;top:2px;background:#08765b;color:#fff;border-radius:20px;font-size:9px;line-height:13px;min-width:13px;text-align:center}.store-dot{background:#d82626;min-width:6px;width:6px;height:6px;right:5px;top:5px}
+.store-account{position:relative;flex:none}.store-account summary::-webkit-details-marker{display:none}.store-account .menu-panel{z-index:3;top:40px;display:grid;gap:7px}.store-account .menu-panel .btn,.store-account .menu-panel button{justify-content:flex-start;text-align:left;width:100%}
+.buyer-shell{max-width:1600px;display:block;margin:auto}.buyer-shell main{width:100%;padding:0 28px 40px}.buyer-shell .apple-shop{max-width:1380px;margin:auto;padding:0 18px 40px;background:#f5f5f7}.store-hero{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;min-height:230px;gap:12px;padding:30px 0}.store-hero h1{font-size:clamp(36px,5.5vw,80px);letter-spacing:-.055em;margin:0;color:#08765b}.store-hero-logo{display:grid;place-items:center;color:#08765b}.store-hero-logo svg{width:130px;height:130px}.store-hero p{font-size:clamp(20px,2.2vw,34px);font-weight:650;line-height:1.15;letter-spacing:-.035em;text-align:right;color:#08765b;margin:0}
+.store-picture-nav{display:flex;justify-content:space-between;gap:16px;overflow-x:auto;scrollbar-width:none;padding:12px 5px 38px}.store-picture-nav::-webkit-scrollbar{display:none}.store-picture-nav button{flex:1 0 115px;min-width:115px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;color:#292929;background:none;border:0;padding:6px;white-space:normal;font-size:12px;transition:transform .2s ease}.store-picture-nav button:hover{transform:translateY(-3px) scale(1.04)}.store-picture-nav button :is(.system-photo,.reference-fallback,.catalog-art){width:115px;height:85px;aspect-ratio:auto;background:transparent;margin:0}.store-picture-nav .system-photo img{object-fit:contain;padding:0;mix-blend-mode:multiply}.store-picture-nav small{display:none}.store-picture-nav strong{font-weight:500}.apple-shop .catalog-section-heading h2{color:#08765b}.apple-shop .catalog-section-heading h2 span{color:#6e6e73;font-weight:650}
+.store-mega[hidden]{display:none}.store-mega{position:absolute;top:100%;left:0;right:0;background:#f5f5f7;box-shadow:0 18px 28px #0002;animation:shop-search-in .2s ease-out}.store-mega-inner{max-width:1200px;margin:auto;padding:28px 32px 42px;display:grid;grid-template-columns:1fr 2fr;gap:40px}.store-mega small{display:block;color:#6e6e73;margin-bottom:14px}.store-mega button{background:transparent;color:#1d1d1f;border:0;padding:0;text-align:left;font-size:23px;font-weight:650}.store-mega-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.store-mega-links a{color:#1d1d1f;font-size:16px;font-weight:550;text-decoration:none}.store-mega-links a:hover{text-decoration:underline}
+@media(max-width:1100px){.store-nav-inner{flex-wrap:wrap;justify-content:center;gap:10px}.store-categories{order:2;flex:1 0 100%;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;gap:20px}.store-categories::-webkit-scrollbar{display:none}.store-picture-nav{justify-content:flex-start}.store-hero-logo svg{width:90px;height:90px}}
+@media(max-width:600px){.buyer-shell main{padding:0 10px 24px}.buyer-shell .apple-shop{padding:0 6px 24px}.store-hero{min-height:160px;grid-template-columns:1fr auto 1fr;gap:6px}.store-hero h1{font-size:28px}.store-hero p{font-size:16px}.store-hero-logo svg{width:58px;height:58px}.store-mega-inner{grid-template-columns:1fr;padding:18px;gap:15px}.store-mega-links{gap:8px}.store-account .menu-panel{right:-20px}}
+@media(prefers-reduced-motion:reduce){.store-mega{animation:none}.store-picture-nav button{transition:none}.store-picture-nav button:hover{transform:none}}
+
+/* Store link uses the same spacing and typography as category navigation. */
+.final-store-header .store-categories .store-home-link{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-height:36px;padding:5px 0;white-space:nowrap;font-size:12px;font-weight:450;color:#292929;text-decoration:none}.final-store-header .store-categories .store-home-link:hover{color:#08765b}.final-store-header .store-categories .store-home-link:focus-visible{outline:2px solid #08765b;outline-offset:3px;border-radius:3px}
+
+/* Consistent desktop dropdown height and smooth exit motion. */
+.final-store-header :is(.store-mega,.shop-search-panel){animation:store-panel-enter 300ms cubic-bezier(.2,.75,.25,1) both;transform-origin:top center;}
+.final-store-header :is(.store-mega,.shop-search-panel).store-panel-closing{animation:store-panel-exit 320ms cubic-bezier(.4,0,.25,1) both;pointer-events:none;}
+.final-store-header .store-mega{height:min(340px,calc(100dvh - 65px));overflow:auto;}
+.final-store-header .store-mega-inner{min-height:100%;align-content:start;box-sizing:border-box;}
+@keyframes store-panel-enter{from{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(-5px)}to{opacity:1;clip-path:inset(0);transform:translateY(0)}}
+@keyframes store-panel-exit{from{opacity:1;clip-path:inset(0);transform:translateY(0)}to{opacity:0;clip-path:inset(0 0 100% 0);transform:translateY(-5px)}}
+@media(prefers-reduced-motion:reduce){.final-store-header :is(.store-mega,.shop-search-panel),.final-store-header :is(.store-mega,.shop-search-panel).store-panel-closing{animation:none}}
+
+/* Shared storefront panel geometry and reversible motion. */
+.final-store-header { --store-panel-height: 280px; }
+.final-store-header :is(.store-mega,.shop-search-panel){
+ height:min(var(--store-panel-height),calc(100dvh - 110px));
+ max-height:none;box-sizing:border-box;overflow-y:auto;
+ background:#f5f5f7;border:0;animation:none;
+ clip-path:inset(0 -40px -40px -40px);opacity:1;transform:none;
+ transition:clip-path 440ms cubic-bezier(.22,.61,.36,1),opacity 360ms ease;
+}
+.final-store-header :is(.store-mega,.shop-search-panel).store-panel-closing{
+ animation:none;clip-path:inset(0 -40px 100% -40px);opacity:0;
+ transform:none;pointer-events:none;
+}
+.final-store-header :is(.store-mega-inner,.shop-search-inner){
+ opacity:1;transform:translateY(0);transition:opacity 220ms ease,transform 440ms cubic-bezier(.22,.61,.36,1);
+}
+.final-store-header .store-panel-closing :is(.store-mega-inner,.shop-search-inner){opacity:0;transform:translateY(-12px)}
+@media(max-width:1050px){.final-store-header{--store-panel-height:400px}}
+@media(max-width:540px){.final-store-header{--store-panel-height:560px}}
+@media(prefers-reduced-motion:reduce){.final-store-header :is(.store-mega,.shop-search-panel,.store-mega-inner,.shop-search-inner){transition:none}}
+
+/* Account and notification panels use the same width, height and motion as search. */
+.final-store-header .store-account-inner{grid-template-columns:1.2fr 1fr 1fr;gap:clamp(18px,5vw,72px);padding-top:22px;padding-bottom:20px;align-content:start;}
+.final-store-header .store-personal-panel h2{margin:0 0 5px;font-size:clamp(22px,2.4vw,32px);letter-spacing:-.035em;overflow-wrap:anywhere}
+.final-store-header .store-personal-panel p{margin:0 0 12px}
+.final-store-header .store-personal-panel small{margin-bottom:10px}
+.final-store-header .store-personal-link{display:block;width:fit-content;min-height:0;margin:0 0 9px;padding:0;border:0;background:none;box-shadow:none;color:#1d1d1f;font-size:19px;font-weight:600;line-height:1.35;text-align:left;text-decoration:none;transition:color 160ms ease;}
+.final-store-header .store-personal-link:hover{color:#08765b;background:none;transform:none;box-shadow:none}
+.final-store-header .store-signout{color:#b42318;margin-top:18px}
+.final-store-header .store-notices-inner{grid-template-columns:1fr 2fr;padding-top:22px;padding-bottom:20px;gap:40px}
+.final-store-header .store-notice-list{min-width:0;display:grid;gap:8px;align-content:start}
+.final-store-header .store-notice-preview{display:grid;gap:2px;padding:7px 0;border-bottom:1px solid #dedee2;text-decoration:none;color:#1d1d1f;min-width:0}
+.final-store-header .store-notice-preview strong,.final-store-header .store-notice-preview span:not(.store-notice-unread){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.final-store-header .store-notice-preview small{margin:0;color:#6e6e73;font-size:11px}
+.store-notice-unread{display:inline-block;width:7px;height:7px;border-radius:50%;background:#08765b;margin-right:7px;vertical-align:middle}
+@media(max-width:600px){.final-store-header .store-account-inner,.final-store-header .store-notices-inner{grid-template-columns:1fr;gap:18px;padding:18px 24px}}
+
+/* Scroll inside notification and cart previews, not the entire header. */
+.final-store-header .store-notice-list{height:calc(min(var(--store-panel-height),calc(100dvh - 110px)) - 42px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:block;min-height:0;}
+.final-store-header .store-notice-list::-webkit-scrollbar{display:none}
+.final-store-header #store-notices .store-notice-preview{height:calc((min(var(--store-panel-height),calc(100dvh - 110px)) - 42px)/3);box-sizing:border-box;position:relative;align-content:center;padding:6px 84px 6px 0;margin:0;}
+.final-store-header #store-notices .store-notice-preview span:not(.store-notice-unread){white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.final-store-header .store-notice-read{position:absolute;right:0;top:50%;transform:translateY(-50%);font-size:11px;font-weight:500;color:#08765b;background:none;padding:4px;min-height:24px;}
+.final-store-header .store-notice-read:hover{color:#1d1d1f;background:#e5e5e7;border-radius:6px;}
+@media(max-width:600px){.final-store-header .store-notice-list{height:180px}.final-store-header #store-notices .store-notice-preview{height:85px}}
+
+/* Minimal storefront search and compact, scrollable recent searches. */
+.final-store-header .shop-search-inner{padding:18px clamp(20px,4vw,48px) 14px;max-width:1200px}
+.minimal-search{display:grid;gap:14px;color:#1d1d1f}
+.minimal-search-main{display:flex;align-items:center;gap:12px;border-bottom:1px solid #dedee2;padding-bottom:9px}
+.minimal-search-main>svg{width:25px;height:25px;color:#86868b;flex:none}
+.final-store-header .minimal-search-main input{flex:1;min-width:0;background:transparent;border:0;box-shadow:none;padding:2px 0;font-size:clamp(22px,3vw,32px);font-weight:600;letter-spacing:-.035em;color:#1d1d1f;border-radius:0}
+.minimal-search-main input::placeholder{color:#86868b;opacity:1}
+.minimal-search-filters{display:grid;grid-template-columns:1fr 1.2fr 1fr auto;align-items:end;gap:22px}
+.minimal-search-filters .field,.minimal-price{font-size:12px;color:#6e6e73;display:grid;gap:4px;margin:0;min-width:0}
+.final-store-header .minimal-search-filters :is(input,select){background:transparent;border:0;border-bottom:1px solid #d2d2d7;border-radius:0;box-shadow:none;color:#1d1d1f;min-height:34px;padding:5px 4px;font-size:14px;width:100%}
+.minimal-price>div{display:flex;align-items:center;gap:8px;min-width:0}.minimal-price input{min-width:0;flex:1}
+.minimal-search-actions{display:flex;align-items:center;gap:12px;white-space:nowrap}
+.minimal-search-actions button[type=button],.search-history-title button,.search-history-item button{background:none;border:0;color:#6e6e73;padding:3px;min-height:24px;box-shadow:none;font-size:12px;font-weight:500}
+.minimal-search-actions button[type=submit]{border-radius:100px;padding:8px 16px;min-height:36px}
+.search-history-title{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#6e6e73;border-top:1px solid #dedee2;padding-top:5px}
+.search-history-list{max-height:84px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px}.search-history-list::-webkit-scrollbar{display:none}
+.search-history-item{display:flex;align-items:center;gap:8px;min-width:0}.search-history-item button:first-child{flex:1;text-align:left;color:#292929;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.search-history-item button:first-child:before{content:'↗';color:#86868b;margin-right:10px}.search-history-item button:hover,.search-history-title button:hover,.minimal-search-actions button[type=button]:hover{color:#08765b;background:transparent}
+.minimal-search :is(input,select,button):focus-visible{outline:2px solid #08765b;outline-offset:2px}
+@media(max-width:1050px){.minimal-search-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.minimal-search-actions{justify-content:flex-end}}@media(max-width:540px){.minimal-search-filters,.search-history-list{grid-template-columns:1fr}.minimal-search-actions{justify-content:space-between}}

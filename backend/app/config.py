@@ -29,6 +29,7 @@ class Settings(BaseSettings):
     auth_secret: SecretStr = Field(default_factory=lambda: SecretStr(secrets.token_urlsafe(48)))
     enable_simulated_payments: bool = False
     enable_background_jobs: bool = False
+    delivery_demo_mode: bool = False
     supabase_url: str = ''
     supabase_service_role_key: SecretStr = SecretStr('')
 
@@ -68,6 +69,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def validate_environment(self):
+        if self.app_env == "production" and self.delivery_demo_mode:
+            raise ValueError("DELIVERY_DEMO_MODE is only permitted in development")
         if self.app_env == "production" and not self.database_url.get_secret_value():
             raise ValueError("Production requires DATABASE_URL")
         if self.db_sslmode == "verify-full" and not self.db_sslrootcert:

@@ -132,10 +132,17 @@ class FinalStabilizationTests(TestCase):
         self.assertEqual(buyer['products'][0]['title'],'Updated title');self.assertNotIn('dispatchAddress',buyer['orders'][0])
         self.assertEqual(state(self.u,SELLER)['orders'][0]['dispatchAddress']['fullAddress'],'Original sender address')
     def test_delivered_and_receipt_are_idempotent_and_notify_parties(self):
-        oid=self.paid();self.run_cmd(SELLER,'delivery.ship',{'id':oid,'courier':'Test','tracking':'TEST123'})
+        oid=self.paid();self.run_cmd(SELLER,'delivery.ship',{'id':oid,'courier':'Pos Laju','tracking':'TEST123'})
         did=self.u.rows('deliveries')[0]['delivery_id']
-        with patch('app.services.utcnow',return_value=NOW+timedelta(seconds=31)):maintenance(self.u)
-        self.run_cmd(BUYER,'delivery.delivered',{'id':oid});self.run_cmd(BUYER,'delivery.delivered',{'id':oid})
+        first=self.u.one('deliveries',did)['next_auto_advance_at']
+        with patch('app.services.utcnow',return_value=first):maintenance(self.u)
+        self.assertEqual(self.u.one('deliveries',did)['delivery_status'],'IN_TRANSIT')
+        with self.assertRaises(HTTPException):self.run_cmd(BUYER,'delivery.delivered',{'id':oid})
+        with self.assertRaises(HTTPException):self.run_cmd(BUYER,'delivery.receipt',{'id':oid})
+        second=self.u.one('deliveries',did)['next_auto_advance_at']
+        with patch('app.services.utcnow',return_value=second):maintenance(self.u);maintenance(self.u)
+        self.assertEqual(self.u.one('deliveries',did)['delivery_status'],'DELIVERED')
+        self.run_cmd(BUYER,'delivery.delivered',{'id':oid})  # Legacy request is harmless after automatic delivery.
         self.assertCountEqual(self.notices('DELIVERED:'+did),['buyer','seller'])
         self.run_cmd(BUYER,'delivery.receipt',{'id':oid});self.run_cmd(BUYER,'delivery.receipt',{'id':oid})
         self.assertEqual(self.u.one('orders',oid)['order_status'],'COMPLETED')
@@ -144,11 +151,11 @@ class FinalStabilizationTests(TestCase):
         raw=self.u.snapshot_rows();n=self.u.rows('notifications',event_key='DELIVERED:'+did)[0]
         self.assertIn(oid,notification_text(n,raw)['body'])
     def test_cancelled_delivery_is_terminal_and_notifies_buyer(self):
-        oid=self.paid();self.run_cmd(SELLER,'delivery.register',{'id':oid,'courier':'Test','tracking':'TEST123'})
+        oid=self.paid();self.run_cmd(SELLER,'delivery.register',{'id':oid,'courier':'Pos Laju','tracking':'TEST123'})
         did=self.u.rows('deliveries')[0]['delivery_id']
         self.run_cmd(SELLER,'delivery.cancel',{'id':oid});self.run_cmd(SELLER,'delivery.cancel',{'id':oid})
         self.assertEqual(self.notices('DELIVERY_CANCELLED:'+did),['buyer'])
-        with self.assertRaises(HTTPException):self.run_cmd(SELLER,'delivery.ship',{'id':oid,'courier':'Test','tracking':'NEW'})
+        with self.assertRaises(HTTPException):self.run_cmd(SELLER,'delivery.ship',{'id':oid,'courier':'Pos Laju','tracking':'NEW'})
     def test_public_reviews_do_not_expose_order_or_buyer_data(self):
         oid=self.paid();self.u.put('orders',oid,order_status='COMPLETED')
         self.run_cmd(BUYER,'review.save',{'id':oid,'rating':5,'text':'Useful review'})

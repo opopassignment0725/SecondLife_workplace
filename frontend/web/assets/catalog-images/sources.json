@@ -1,0 +1,442 @@
+{
+  "iphone-18-pro": {
+    "model": {
+      "file": "iphone-18-pro.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-18-pro-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-18-pro-max": {
+    "model": {
+      "file": "iphone-18-pro-max.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-18-pro-max-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-duo": {
+    "model": {
+      "file": "iphone-duo.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-duo/iphone-duo-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-17": {
+    "model": {
+      "file": "iphone-17.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-17-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-17e": {
+    "model": {
+      "file": "iphone-17e.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-17e/iphone-17e-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-17-pro": {
+    "model": {
+      "file": "iphone-17-pro.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-17-pro-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-17-pro-max": {
+    "model": {
+      "file": "iphone-17-pro-max.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-17-pro-max-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-air": {
+    "model": {
+      "file": "iphone-air.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-air-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-16": {
+    "model": {
+      "file": "iphone-16.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-16-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-16-plus": {
+    "model": {
+      "file": "iphone-16-plus.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-16-plus-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-16-pro": {
+    "model": {
+      "file": "iphone-16-pro.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-16-pro-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-16-pro-max": {
+    "model": {
+      "file": "iphone-16-pro-max.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-16-pro-max-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-16e": {
+    "model": {
+      "file": "iphone-16e.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-16e/iphone-16e-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-15": {
+    "model": {
+      "file": "iphone-15.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/fall-2023-iphone-colors-iphone-15.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-15-plus": {
+    "model": {
+      "file": "iphone-15-plus.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/fall-2023-iphone-colors-iphone-15-plus.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-15-pro": {
+    "model": {
+      "file": "iphone-15-pro.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/fall-2023-iphone-colors-iphone-15-pro.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-15-pro-max": {
+    "model": {
+      "file": "iphone-15-pro-max.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/fall-2023-iphone-colors-iphone-15-pro-max.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-14": {
+    "model": {
+      "file": "iphone-14.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-14-colors-spring-2023.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-14-plus": {
+    "model": {
+      "file": "iphone-14-plus.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-14-plus-colors-spring-2023.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-14-pro": {
+    "model": {
+      "file": "iphone-14-pro.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-14-pro-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "iphone-14-pro-max": {
+    "model": {
+      "file": "iphone-14-pro-max.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/iphone/iphone-14-pro-max-colors.png",
+      "page": "https://support.apple.com/en-us/108044",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "ipad-air-m2-11": {
+    "model": {
+      "file": "ipad-air-m2-11.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/ipad/spring-2024-4.png",
+      "page": "https://support.apple.com/en-us/108043",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "ipad-air-m2-13": {
+    "model": {
+      "file": "ipad-air-m2-13.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/ipad/spring-2024-3.png",
+      "page": "https://support.apple.com/en-us/108043",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "ipad-pro-m4-11": {
+    "model": {
+      "file": "ipad-pro-m4-11.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/ipad/spring-2024-2.png",
+      "page": "https://support.apple.com/en-us/108043",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "ipad-pro-m4-13": {
+    "model": {
+      "file": "ipad-pro-m4-13.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/ipad/spring-2024-1.png",
+      "page": "https://support.apple.com/en-us/108043",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "ipad-a16": {
+    "model": {
+      "file": "ipad-a16.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/ipad/spring-2025-ipad.png",
+      "page": "https://support.apple.com/en-us/108043",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "ipad-mini-a17": {
+    "model": {
+      "file": "ipad-mini-a17.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/ipad/ipad-mini/ipad-mini-2024-colors.png",
+      "page": "https://support.apple.com/en-us/108043",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "mba-m3-13": {
+    "model": {
+      "file": "mba-m3-13.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/macbook-air/2024-macbook-air-13in-m3-colors.png",
+      "page": "https://support.apple.com/en-us/102869",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "mba-m3-15": {
+    "model": {
+      "file": "mba-m3-15.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/macbook-air/2024-macbook-air-15in-m3-colors.png",
+      "page": "https://support.apple.com/en-us/102869",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "mbp-m4pro-16": {
+    "model": {
+      "file": "mbp-m4pro-16.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/macbook-pro/macbook-pro-16in-2024-colors.png",
+      "page": "https://support.apple.com/en-us/108052",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "mac-mini-m4": {
+    "model": {
+      "file": "mac-mini-m4.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/mac-mini/mac-mini-2024.png",
+      "page": "https://support.apple.com/en-us/102852",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "mac-pro-m2ultra": {
+    "model": {
+      "file": "mac-pro-m2ultra.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/mac-pro/id-mac-pro-2019.jpg",
+      "page": "https://support.apple.com/en-us/102887",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "homepod-2": {
+    "model": {
+      "file": "homepod-2.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/homepod/2023-homepod-colors.png",
+      "page": "https://support.apple.com/en-us/101609",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "homepod-mini": {
+    "model": {
+      "file": "homepod-mini.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/homepod/homepod-mini-colors.png",
+      "page": "https://support.apple.com/en-us/101609",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "mac-studio-m4max": {
+    "model": {
+      "file": "mac-studio-m4max.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/mac-studio-2025.png",
+      "page": "https://support.apple.com/en-us/122211",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "watch-s10-42": {
+    "model": {
+      "file": "watch-s10-42.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/121202-apple-watch-series-10.png",
+      "page": "https://support.apple.com/en-us/121202",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "watch-s10-46": {
+    "model": {
+      "file": "watch-s10-46.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/121202-apple-watch-series-10.png",
+      "page": "https://support.apple.com/en-us/121202",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "watch-ultra2": {
+    "model": {
+      "file": "watch-ultra2.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/111832-watch-ultra-2.png",
+      "page": "https://support.apple.com/en-us/111832",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "watch-se2-40": {
+    "model": {
+      "file": "watch-se2-40.webp",
+      "source": "https://cdsassets.apple.com/live/SZLF0YNV/images/sp/111853_apple-watch-se-2nd-gen.png",
+      "page": "https://support.apple.com/en-us/111853",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "watch-se2-44": {
+    "model": {
+      "file": "watch-se2-44.webp",
+      "source": "https://cdsassets.apple.com/live/SZLF0YNV/images/sp/111853_apple-watch-se-2nd-gen.png",
+      "page": "https://support.apple.com/en-us/111853",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "airpods-4": {
+    "model": {
+      "file": "airpods-4.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/121203-airpods-4.png",
+      "page": "https://support.apple.com/en-us/121203",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "airpods-4-anc": {
+    "model": {
+      "file": "airpods-4-anc.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/121203-airpods-4.png",
+      "page": "https://support.apple.com/en-us/121203",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "airpods-pro2-usbc": {
+    "model": {
+      "file": "airpods-pro2-usbc.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/airpods-pro-2.png",
+      "page": "https://support.apple.com/en-us/111834",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "airpods-max-usbc": {
+    "model": {
+      "file": "airpods-max-usbc.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/121205-airpods-max.png",
+      "page": "https://support.apple.com/en-us/121205",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "studio-display-2022": {
+    "model": {
+      "file": "studio-display-2022.webp",
+      "source": "https://cdsassets.apple.com/live/SZLF0YNV/images/sp/111890_sp864-studio-display.png",
+      "page": "https://support.apple.com/en-us/111890",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "studio-display-2026": {
+    "model": {
+      "file": "studio-display-2026.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/studio-display-2026.png",
+      "page": "https://support.apple.com/en-us/126324",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "studio-display-xdr": {
+    "model": {
+      "file": "studio-display-xdr.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/studio-display-xdr.png",
+      "page": "https://support.apple.com/en-us/126323",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "pro-display-xdr": {
+    "model": {
+      "file": "pro-display-xdr.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/pro-display-xdr-hero.png",
+      "page": "https://support.apple.com/en-us/111892",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "pencil-pro": {
+    "model": {
+      "file": "pencil-pro.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/ipad_apple_pencil.png",
+      "page": "https://support.apple.com/en-us/120123",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "pencil-usbc": {
+    "model": {
+      "file": "pencil-usbc.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/ipad-apple-pencil-witb-202310.png",
+      "page": "https://support.apple.com/en-us/121318",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "magic-mouse-usbc": {
+    "model": {
+      "file": "magic-mouse-usbc.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/magic-mouse-usb-c.png",
+      "page": "https://support.apple.com/en-us/121931",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "magic-keyboard-usbc": {
+    "model": {
+      "file": "magic-keyboard-usbc.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/tech-specs/magic-keyboard-usb-c-us.png",
+      "page": "https://support.apple.com/en-us/121955",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "magsafe": {
+    "model": {
+      "file": "magsafe.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/accessories/mag-safe-charger-braided-cable.png",
+      "page": "https://support.apple.com/en-us/105047",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "mbp-m4pro-14": {
+    "model": {
+      "file": "mbp-m4pro-14.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/macbook-pro/macbook-pro-14in-2024-m4-colors.png",
+      "page": "https://support.apple.com/en-us/108052",
+      "permission": "User must verify reuse rights"
+    }
+  },
+  "imac-m4": {
+    "model": {
+      "file": "imac-m4.webp",
+      "source": "https://cdsassets.apple.com/live/7WUAS350/images/imac/imac-24in-2024-four-ports-colors.png",
+      "page": "https://support.apple.com/en-us/108054",
+      "permission": "User must verify reuse rights"
+    }
+  }
+}

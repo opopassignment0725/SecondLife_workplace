@@ -4,7 +4,7 @@ from playwright.sync_api import sync_playwright,expect
 web=Path(__file__).resolve().parents[1]; assets=web/'assets'
 # Load the exact JS source into an about:blank test document because the sandbox blocks navigation to HTTP/file URLs.
 # Only module loading, history and external API are replaced; production DOM code and event handlers are unchanged.
-order=['model.js','postcode-data.js','locality-references.js','district-links.js','district-links-extra.js','district-candidates.js','district-spatial.js','address.js','config.js','api.js','app.js']
+order=['model.js','postcode-data.js','locality-references.js','district-links.js','district-links-extra.js','district-candidates.js','district-spatial.js','address.js','config.js','api.js','catalog-data.js','app.js']
 modules=[]
 for name in order:
  s=(assets/name).read_text()

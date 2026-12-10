@@ -24,7 +24,7 @@ class BusinessImprovements(unittest.TestCase):
             command(self.u,self.seller,'listing.save',self.listing,self.settings)
         self.assertEqual(self.u.add.call_args.kwargs['on_hand_qty'],1)
     def test_restock_sold_listing_keeps_identity_and_respects_moderation(self):
-        old={'product_id':'PROD0001','seller_id':'UID0001','on_hand_qty':0,'reserved_qty':0,'listing_enabled':True,'image_url':self.listing['imageUrl']}
+        old={'product_id':'PROD0001','model_id':'MOD0001','seller_id':'UID0001','on_hand_qty':0,'reserved_qty':0,'listing_enabled':True,'image_url':self.listing['imageUrl']}
         self.u.one.side_effect=lambda table,*a,**kw: {'model_id':'MOD0001'} if table=='productmodels' else old
         command(self.u,self.seller,'listing.save',dict(self.listing,id='PROD0001',stock=3),self.settings)
         self.assertEqual(self.u.stock.call_args.args[0]['product_id'],'PROD0001')

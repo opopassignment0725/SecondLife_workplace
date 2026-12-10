@@ -2,6 +2,8 @@
 import json
 from datetime import timezone
 from decimal import Decimal, InvalidOperation
+from app.shipping import parse_eta
+from app.catalog import parse_variant, parse_note
 
 
 def ms(value):
@@ -14,6 +16,34 @@ def resolution(value):
         return obj if isinstance(obj, dict) else {'note': value}
     except ValueError:
         return {'note': value or ''}
+
+
+def payout_limit(paid):
+    return min(Decimal(str(paid))*3, Decimal('99999999.99'))
+
+
+def approved_payouts(cases, paid):
+    """Decode valid administrator authorisations, including legacy refunds."""
+    result=[]
+    for c in cases:
+        if c.get('case_type')!='ORDER_DISPUTE' or c.get('case_status')!='RESOLVED' or not c.get('resolved_by'):
+            continue
+        info=resolution(c.get('resolution_note'))
+        try:
+            amount=Decimal(str(info.get('refund_amount') or 0))
+            if not (amount.is_finite() and 0<amount<=payout_limit(paid) and amount==amount.quantize(Decimal('.01'))):
+                continue
+        except (InvalidOperation, ValueError):
+            continue
+        if not isinstance(info.get('note'), str):
+            continue
+        result.append((c,info,amount))
+    return result
+
+
+def payout_record(total, paid):
+    principal=min(total, paid)
+    return dict(amount=float(total), refundAmount=float(principal), compensationAmount=float(total-principal))
 
 
 def notification_text(n, raw):
@@ -38,7 +68,7 @@ def notification_text(n, raw):
         delivery = next((d for d in raw.get('deliveries', []) if d['delivery_id'] == identity), None)
         if delivery:
             endings = {'SHIPPED': ' has shipped.', 'IN_TRANSIT': ' is in transit.',
-                       'DELIVERED': ' was confirmed delivered. Receipt confirmation is still required.',
+                       'DELIVERED': ' has been delivered. Receipt confirmation is still required.',
                        'DELIVERY_CANCELLED': ' shipment was cancelled. Contact the seller or open a case.'}
             body = 'Parcel for ' + delivery['order_id'] + endings[kind]
     elif identity and kind != 'MODERATION' and identity not in body:
@@ -75,7 +105,7 @@ def state(u, actor):
     public_users |= {o['buyer_id'] for o in offers}
     result = dict(version=1, actor=uid, accounts=[], products=[], cart=[], offers=[], orders=[],
                   cases=[], reviews=[], publicReviews=[], addresses=[], wishlist=[], notices=[], events=[], categories=list(categories.values()),
-                  models=[dict(id=m['model_id'], name=m['model_name'], category=categories[m['category_id']]) for m in models.values()],
+                  models=[dict(id=m['model_id'], name=m['model_name'], category=categories[m['category_id']], catalog=parse_variant(m)) for m in models.values()],
                   settings={})
     eligible_ratings = {}
     all_orders = {o['order_id']: o for o in raw['orders']}
@@ -92,6 +122,7 @@ def state(u, actor):
                     text=review['comment'] or '', createdAt=ms(review.get('created_at'))))
     result['publicReviews'].sort(key=lambda r: r['createdAt'] or 0, reverse=True)
     milestones = {(e['delivery_id'], e['event_type']): e['event_time'] for e in raw['trackingevents']}
+    shipment_etas = {e['delivery_id']:parse_eta(e.get('remarks')) for e in raw['trackingevents'] if e['event_type']=='SHIPPED'}
     settings = {s['setting_key']: s['setting_value'] for s in raw['platformsettings']}
     trusted_minimum = int(settings['trusted_seller_min_reviews'])
     trusted_threshold = float(settings['trusted_seller_min_rating'])
@@ -106,10 +137,12 @@ def state(u, actor):
                 sales=sum(o['seller_id']==r['user_id'] and o['order_status']=='COMPLETED' for o in raw['orders']), since=r['created_at'].year))
     for p in products:
         m = models[p['model_id']]
+        spec=parse_variant(m)
+        description,battery=parse_note(p.get('appearance_note')) if spec else (p.get('appearance_note') or '',None)
         result['products'].append(dict(id=p['product_id'], title=m['model_name'], category=categories[m['category_id']],
             modelId=p['model_id'], condition=p['condition'], price=float(p['price']), stock=p['on_hand_qty'], reserved=p['reserved_qty'],
             enabled=p['listing_enabled'], sellerId=p['seller_id'], minOfferPct=float(p['minimum_offer_price'] / p['price'] * 100), minimumOfferPrice=float(p['minimum_offer_price']),
-            desc=p['appearance_note'] or m['model_description'] or '', imageUrl=p.get('image_url'), hue=160))
+            desc=description if spec else description or m['model_description'] or '', catalog=spec, batteryHealth=battery, imageUrl=p.get('image_url'), hue=160))
     for c in cart:
         result['cart'].append(dict(id=c['cart_item_id'], buyerId=uid, productId=c['product_id'], qty=c['quantity'],
             unitPrice=float(product_map[c['product_id']]['price']), status=c['item_status'], revision=c['line_revision']))
@@ -117,17 +150,11 @@ def state(u, actor):
         result['offers'].append(dict(id=o['offer_id'], buyerId=o['buyer_id'], productId=o['product_id'], proposed=float(o['offer_price']),
             accepted=float(o['offer_price']) if o['offer_status'] == 'ACCEPTED' else None, status=o['offer_status'],
             createdAt=ms(o['created_at']), expiresAt=ms(o['expires_at']), usedBy=redemptions.get(o['offer_id'])))
-    # Index authorised refunds by order, independently of case-list visibility.
-    approved_refunds = {}
+    # Index case rows once; validate each against its authoritative payment.
+    cases_by_order = {}
     for c in raw['reportsdisputes']:
-        if c['order_id'] in order_ids and c['case_status'] == 'RESOLVED' and c.get('resolved_by'):
-            info = resolution(c['resolution_note'])
-            try:
-                amount = Decimal(str(info.get('refund_amount') or 0))
-            except (InvalidOperation, ValueError):
-                continue  # Legacy free-text or malformed notes are not authorisations.
-            if amount.is_finite() and amount > 0 and amount < Decimal('100000000') and amount == amount.quantize(Decimal('.01')):
-                approved_refunds.setdefault(c['order_id'], []).append((c, info, amount))
+        if c['order_id'] in order_ids:
+            cases_by_order.setdefault(c['order_id'], []).append(c)
     visible_case_ids = {c['case_id'] for c in cases}
     for o in orders:
         oid = o['order_id']; payment = payments.get(oid); delivery = deliveries.get(oid, {})
@@ -141,24 +168,28 @@ def state(u, actor):
             shippingContact=dict(name=o['recipient_name_snapshot'], phone=o['phone_snapshot'], fullAddress=o['shipping_address_snapshot']),
             createdAt=ms(o['created_at']), payDeadline=ms(o['expires_at']), revision={}, failedAttempts=0,
             cancelReason=o['cancellation_reason'], tracking=delivery.get('delivery_status', 'PENDING'),
-            shippedAt=ms(milestones.get((delivery.get('delivery_id'),'SHIPPED'))), nextAdvanceAt=ms(delivery.get('next_auto_advance_at')),
+            shippedAt=ms(milestones.get((delivery.get('delivery_id'),'SHIPPED'))), nextAdvanceAt=ms(delivery.get('next_auto_advance_at')), estimatedDeliveryAt=ms(shipment_etas.get(delivery.get('delivery_id')) or (delivery.get('next_auto_advance_at') if delivery.get('delivery_status') in ('IN_TRANSIT','DELIVERED') else None)),
             transitAt=ms(milestones.get((delivery.get('delivery_id'),'IN_TRANSIT'))), deliveredAt=ms(milestones.get((delivery.get('delivery_id'),'DELIVERED'))), receivedAt=ms(delivery.get('receipt_confirmed_at')),
             courier=delivery.get('courier_name'), trackingNumber=delivery.get('tracking_number'), paidAt=ms(payment.get('paid_at')) if payment else None,
-            paymentStatus=payment.get('payment_status') if payment else None)
+            paymentStatus=payment.get('payment_status') if payment else None, paidAmount=float(payment['amount']) if payment else None)
         if admin or uid == o['seller_id']:
             view['dispatchAddress'] = o.get('dispatch_address_snapshot')
-        # The payment row, not a dispute note, is authoritative for executed refunds.
-        if payment and payment.get('payment_status') == 'REFUNDED':
-            view['refund'] = dict(amount=float(payment.get('refund_amount') or 0),
-                reason=payment.get('refund_reason') or '', processed=True, executedAt=ms(payment.get('refunded_at')))
-        elif payment and payment.get('payment_status') == 'SUCCESS' and approved_refunds.get(oid):
-            valid = [entry for entry in approved_refunds[oid] if entry[2] <= payment['amount']]
-            if valid:
-                c, info, amount = max(valid, key=lambda entry: (ms(entry[0].get('resolved_at')) or 0, entry[0]['case_id']))
-                visible = c['case_id'] in visible_case_ids
-                view['refund'] = dict(amount=float(amount),
-                    reason=info.get('note', '') if visible else 'Approved order refund',
-                    caseId=c['case_id'] if visible else None, processed=False, executedAt=None)
+        # Executed principal is authoritative on the payment row. Extra simulated
+        # compensation is recognised only when its case has an execution marker.
+        if payment:
+            paid=Decimal(str(payment['amount']))
+            approved=approved_payouts(cases_by_order.get(oid, []),paid)
+            if payment.get('payment_status')=='REFUNDED':
+                principal=Decimal(str(payment.get('refund_amount') or 0))
+                executed=[entry for entry in approved if entry[1].get('compensated') is True and entry[2]>paid and principal==paid]
+                total=principal
+                if executed:
+                    _,_,total=max(executed,key=lambda entry:(ms(entry[0].get('resolved_at')) or 0,entry[0]['case_id']))
+                view['refund']=dict(**payout_record(total,paid),reason=payment.get('refund_reason') or '',processed=True,executedAt=ms(payment.get('refunded_at')))
+            elif payment.get('payment_status')=='SUCCESS' and approved:
+                c,info,total=max(approved,key=lambda entry:(ms(entry[0].get('resolved_at')) or 0,entry[0]['case_id']))
+                visible=c['case_id'] in visible_case_ids
+                view['refund']=dict(**payout_record(total,paid),reason=info.get('note','') if visible else 'Approved order refund',caseId=c['case_id'] if visible else None,processed=False,executedAt=None)
         result['orders'].append(view)
     for c in cases:
         order = next((o for o in orders if o['order_id'] == c['order_id']), {})
@@ -179,7 +210,7 @@ def state(u, actor):
     result['notices'] = [dict(id=n['notification_id'], recipientId=uid, **notification_text(n, raw), at=ms(n['created_at']), read=bool(n['read_at']))
                          for n in raw['notifications'] if n['recipient_id'] == uid]
     delivery_orders = {d['delivery_id']: oid for oid, d in deliveries.items()}
-    result['events'] = [dict(id=e['event_id'], orderId=delivery_orders[e['delivery_id']], type=e['event_type'], at=ms(e['event_time']), source={'SHIPPED':'SELLER','CANCELLED':'SELLER','IN_TRANSIT':'SYSTEM','DELIVERED':'BUYER','RECEIPT_CONFIRMED':'BUYER'}[e['event_type']])
+    result['events'] = [dict(id=e['event_id'], orderId=delivery_orders[e['delivery_id']], type=e['event_type'], at=ms(e['event_time']), source={'SHIPPED':'SELLER','CANCELLED':'SELLER','IN_TRANSIT':'SYSTEM','DELIVERED':'SYSTEM' if e.get('remarks')=='DELIVERED (SYSTEM)' else 'BUYER','RECEIPT_CONFIRMED':'BUYER'}[e['event_type']])
                         for e in raw['trackingevents'] if e['delivery_id'] in delivery_orders]
     settings = {s['setting_key']: float(s['setting_value']) for s in raw['platformsettings']}
     result['settings'] = dict(paymentMinutes=settings['payment_timeout_seconds']/60, offerHours=settings['offer_expiration_seconds']/3600,

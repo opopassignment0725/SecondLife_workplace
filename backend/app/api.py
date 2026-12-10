@@ -10,7 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy.exc import SQLAlchemyError, IntegrityError
 from app.repository import Repository, Unit, require, string, utcnow
 from app.security import encode_password, valid_password, verify_password, issue_token, read_token
-from app.services import command, maintenance
+from app.services import command, maintenance, advance_tracking
 from app.views import state
 from app.addresses import extended, require_extended, save_address, own_address, set_default, address_values
 
@@ -199,6 +199,7 @@ def switch_workspace(body: WorkspaceSwitch, request: Request):
 def get_state(request: Request):
     with transaction(request.app) as u:
         actor=authenticate(request,u)
+        advance_tracking(u, actor)
         return state(u,actor)
 
 

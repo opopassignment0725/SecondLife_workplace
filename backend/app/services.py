@@ -2,12 +2,15 @@ from app.region import seller_region
 """M1-M8 transactional operations against the authoritative 19-table schema."""
 import json
 import re
+import random
 from datetime import timedelta
 from decimal import Decimal
 from sqlalchemy import select
 from app.repository import require, fail, string, integer, money, utcnow
-from app.views import resolution
+from app.views import resolution, approved_payouts, payout_limit, ms
 from app.addresses import extended, address_command, dispatch_snapshot
+from app.shipping import COURIERS, deadlines, eta_note, parse_eta
+from app.catalog import CONDITIONS, find_or_create_model, ensure_categories, listing_note, parse_variant, CATALOG
 
 
 def role(actor, expected):
@@ -28,13 +31,18 @@ def cancel(u, order, reason):
         p = u.one('products', item['product_id'], lock=True)
         require(p['reserved_qty'] >= item['quantity'], 'Reservation integrity error', 409)
         u.stock(p, reserved_qty=p['reserved_qty'] - item['quantity'])
+    buyer_carts = {c['cart_id'] for c in u.rows('cart', user_id=order['buyer_id'])}
+    for item in u.rows('orderitems', order_id=order['order_id']):
+        for line in u.rows('cartitems', product_id=item['product_id']):
+            if line['cart_id'] in buyer_carts and line['line_revision']==item['source_cart_line_revision']:
+                u.put('cartitems', line['cart_item_id'], line_revision=u.identifier('revision'))
     u.put('orders', order['order_id'], order_status='CANCELLED', cancellation_reason=reason)
     for recipient in (order['buyer_id'], order['seller_id']):
         u.notify(recipient, 'ORDER_CANCELLED:' + order['order_id'], 'Order cancelled: ' + reason)
 
 
 def event(u, delivery, kind, source, now):
-    u.add('trackingevents', delivery_id=delivery['delivery_id'], event_type=kind, event_time=now, remarks=kind)
+    u.add('trackingevents', delivery_id=delivery['delivery_id'], event_type=kind, event_time=now, remarks='DELIVERED (SYSTEM)' if kind=='DELIVERED' and source=='SYSTEM' else kind)
 
 
 def maintenance(u):
@@ -48,12 +56,60 @@ def maintenance(u):
             seller = u.one('products', o['product_id'])['seller_id']
             for recipient in (o['buyer_id'], seller):
                 u.notify(recipient, 'OFFER_EXPIRED:' + o['offer_id'], 'Offer expired.')
-    for d in u.rows('deliveries', delivery_status='SHIPPED'):
-        if d['next_auto_advance_at'] <= now:
-            u.put('deliveries', d['delivery_id'], delivery_status='IN_TRANSIT')
-            event(u, d, 'IN_TRANSIT', 'SYSTEM', now)
-            order = u.one('orders', d['order_id'])
-            u.notify(order['buyer_id'], 'IN_TRANSIT:' + d['delivery_id'], 'Your parcel for ' + order['order_id'] + ' is in transit.')
+    advance_tracking(u, now=now)
+
+
+def advance_tracking(u, actor=None, now=None):
+    """Advance persisted shipment deadlines, even if the worker is disabled.
+
+    Called under the same shared transaction lock as other business commands.
+    Request-driven work is limited to the requesting account's paid orders.
+    """
+    now = now or utcnow()
+    criteria = {} if actor is None or actor['role']=='ADMIN' else {('buyer_id' if actor['role']=='BUYER' else 'seller_id'): actor['user_id']}
+    paid_orders = {o['order_id']:o for o in u.rows('orders',order_status='PAID',**criteria)}
+    if not paid_orders:
+        return
+    candidates = u.rows('deliveries',delivery_status='SHIPPED') + u.rows('deliveries',delivery_status='IN_TRANSIT')
+    for d in candidates:
+        did = d['delivery_id']
+        order = paid_orders.get(d['order_id'])
+        if order is None:
+            continue
+        if order['order_status'] != 'PAID':
+            continue
+        events = {e['event_type']:e for e in u.rows('trackingevents', delivery_id=did)}
+        ship = events.get('SHIPPED', {})
+        eta = parse_eta(ship.get('remarks'))
+        deadline = d.get('next_auto_advance_at')
+        if d['delivery_status'] == 'SHIPPED':
+            # Old orders have no ETA marker. Honour the old saved stage deadline.
+            if deadline is None:
+                deadline = ship.get('event_time') or now
+            if deadline > now:
+                continue
+            due = eta if eta and eta > deadline else deadline + timedelta(seconds=60)
+            u.put('deliveries', did, delivery_status='IN_TRANSIT', next_auto_advance_at=due)
+            if 'IN_TRANSIT' not in events:
+                event(u, d, 'IN_TRANSIT', 'SYSTEM', deadline)
+                u.notify(order['buyer_id'], 'IN_TRANSIT:' + did, 'Your parcel for ' + order['order_id'] + ' is in transit.')
+            deadline = due
+        else:
+            transit = events.get('IN_TRANSIT', {}).get('event_time')
+            if eta and (not transit or eta > transit):
+                if deadline != eta:
+                    deadline = eta
+                    u.put('deliveries', did, next_auto_advance_at=deadline)
+            elif deadline is None or (transit and deadline <= transit):
+                # Repair legacy stuck orders deterministically, not on every refresh.
+                deadline = (transit or ship.get('event_time') or now) + timedelta(seconds=60)
+                u.put('deliveries', did, next_auto_advance_at=deadline)
+        if deadline <= now:
+            u.put('deliveries', did, delivery_status='DELIVERED', next_auto_advance_at=deadline)
+            if 'DELIVERED' not in events:
+                event(u, d, 'DELIVERED', 'SYSTEM', deadline)
+                for recipient in (order['buyer_id'], order['seller_id']):
+                    u.notify(recipient, 'DELIVERED:' + did, 'Parcel for ' + order['order_id'] + ' delivered. Buyer can now confirm receipt.')
 
 
 def checkout(u, actor, data):
@@ -71,7 +127,9 @@ def checkout(u, actor, data):
         if matches:
             prior = matches[0]; order = u.one('orders', prior['order_id'])
             require(order['buyer_id'] == actor['user_id'], 'Cart access denied', 403)
-            require(order['order_status'] != 'CANCELLED', 'Refresh the cart revision after cancellation', 409)
+            require(order['order_status'] != 'CANCELLED', 'Order cancelled. Refresh price in your cart before checking out again.', 409)
+            if 'qty' in expected:
+                require(integer(expected['qty'], 1) == prior['quantity'], 'An order already exists for this cart revision; pay or cancel it first.', 409)
             prior_items.append(prior)
     if prior_items:
         require(len(prior_items) == len(lines), 'Some revisions already checked out; refresh your cart', 409)
@@ -83,11 +141,12 @@ def checkout(u, actor, data):
     for expected in sorted(lines, key=lambda x: str(x.get('id'))):
         line = u.one('cartitems', expected.get('id'), lock=True)
         require(line['cart_id'] == buyer_cart[0]['cart_id'], 'Cart access denied', 403)
-        require(line['item_status'] == 'ACTIVE' and line['line_revision'] == expected.get('revision'), 'Cart changed; refresh before checkout', 409)
+        require(line['item_status'] in ('ACTIVE','SAVED_FOR_LATER') and line['line_revision'] == expected.get('revision'), 'Cart changed; refresh before checkout', 409)
         p = u.one('products', line['product_id'], lock=True)
         seller = u.one('users', p['seller_id'])
         require(p['seller_id'] != actor['user_id'] and seller['account_status'] == 'ACTIVE', 'Seller is unavailable')
-        require(p['listing_enabled'] and p['on_hand_qty'] - p['reserved_qty'] >= line['quantity'], 'Insufficient stock', 409)
+        qty = integer(expected.get('qty', line['quantity']), 1, line['quantity'])
+        require(p['listing_enabled'] and p['on_hand_qty'] - p['reserved_qty'] >= qty, 'Insufficient stock', 409)
         price = p['price']; offer = None
         if expected.get('offerId'):
             offer = owned(u, 'offers', expected['offerId'], actor, 'buyer_id')
@@ -96,7 +155,11 @@ def checkout(u, actor, data):
             require(offer['offer_price'] >= p['minimum_offer_price'], 'Offer below current minimum', 409)
             price = offer['offer_price']
         require(price == money(expected.get('price')), 'Price changed; refresh before checkout', 409)
-        groups.setdefault(p['seller_id'], []).append((line, p, price, offer))
+        groups.setdefault(p['seller_id'], []).append((line, p, price, offer, qty))
+    return create_orders(u, actor, address, groups)
+
+
+def create_orders(u, actor, address, groups, direct_ref=None):
     now = utcnow(); created = []
     for seller, items in groups.items():
         snapshots = dict(recipient_name_snapshot=address['recipient_name'], phone_snapshot=address['phone'], shipping_address_snapshot=address['full_address'])
@@ -105,17 +168,44 @@ def checkout(u, actor, data):
         o = u.add('orders', buyer_id=actor['user_id'], seller_id=seller, order_status='PENDING',
                   created_at=now, expires_at=now + timedelta(seconds=float(u.setting('payment_timeout_seconds'))), **snapshots)
         total = Decimal(0)
-        for line, p, price, offer in items:
-            item = u.add('orderitems', order_id=o['order_id'], product_id=p['product_id'], quantity=line['quantity'], unit_price_snapshot=price,
+        for line, p, price, offer, qty in items:
+            item = u.add('orderitems', order_id=o['order_id'], product_id=p['product_id'], quantity=qty, unit_price_snapshot=price,
                          product_title_snapshot=u.one('productmodels', p['model_id'])['model_name'], product_condition_snapshot=p['condition'],
                          source_cart_line_revision=line['line_revision'])
             if offer:
                 u.add('offerredemptions', order_item_id=item['order_item_id'], offer_id=offer['offer_id'])
-            u.stock(p, reserved_qty=p['reserved_qty'] + line['quantity'])
-            total += price * line['quantity']
-        u.add('payments', order_id=o['order_id'], amount=total, payment_method='SIMULATED', payment_status='PENDING', refund_amount=0)
+            u.stock(p, reserved_qty=p['reserved_qty'] + qty)
+            total += price * qty
+        values = {'transaction_ref':direct_ref} if direct_ref else {}
+        u.add('payments', order_id=o['order_id'], amount=money(total, Decimal('.01')), payment_method='SIMULATED', payment_status='PENDING', refund_amount=0, **values)
         created.append(o['order_id'])
     return {'ok': True, 'orders': created}
+
+
+
+def direct_checkout(u, actor, data):
+    """Buy directly without creating or editing a cart item."""
+    role(actor, 'BUYER')
+    key = data.get('key')
+    require(isinstance(key,str) and re.fullmatch(r'[a-f0-9]{32}',key), 'Invalid checkout request key')
+    ref = 'SIM:DIRECT:' + key
+    qty = integer(data.get('qty'),1)
+    price = money(data.get('price'),Decimal('.01'))
+    prior = u.rows('payments', transaction_ref=ref)
+    if prior:
+        order=u.one('orders',prior[0]['order_id'])
+        require(order['buyer_id']==actor['user_id'],'Access denied',403)
+        items=u.rows('orderitems',order_id=order['order_id'])
+        require(order['order_status']!='CANCELLED' and len(items)==1 and items[0]['product_id']==data.get('id') and items[0]['quantity']==qty and items[0]['unit_price_snapshot']==price,'Checkout changed; start a new purchase',409)
+        return {'ok':True,'orders':[order['order_id']]}
+    address=owned(u,'addresses',data.get('address'),actor,'user_id')
+    p=u.one('products',data.get('id'),lock=True)
+    require(p['seller_id']!=actor['user_id'] and u.one('users',p['seller_id'])['account_status']=='ACTIVE','Seller unavailable',403)
+    require(p['listing_enabled'] and p['on_hand_qty']-p['reserved_qty']>=qty,'Insufficient stock',409)
+    require(price==p['price'],'Price changed; refresh before checkout',409)
+    # Consume a fresh sequence value; no cart row owns this revision.
+    line={'line_revision':u.identifier('revision')}
+    return create_orders(u,actor,address,{p['seller_id']:[(line,p,price,None,qty)]},direct_ref=ref)
 
 
 def payment(u, actor, data, settings):
@@ -123,7 +213,7 @@ def payment(u, actor, data, settings):
     require(settings.enable_simulated_payments, 'Simulated payments are disabled', 403)
     o = owned(u, 'orders', data.get('id'), actor, 'buyer_id')
     if o['order_status'] in ('PAID', 'COMPLETED'):
-        return dict(ok=True, removed=0, kept=0)
+        return dict(ok=True, removed=0, kept=0, alreadyPaid=True)
     require(o['order_status'] == 'PENDING' and o['expires_at'] > utcnow(), 'Order is no longer payable', 409)
     p = u.rows('payments', order_id=o['order_id'])[0]
     items = u.rows('orderitems', order_id=o['order_id'])
@@ -131,23 +221,33 @@ def payment(u, actor, data, settings):
     if data.get('success') is not True:
         u.put('payments', p['payment_id'], payment_status='FAILED')
         return dict(ok=False, removed=0, kept=0, reason='Simulated payment declined; retry before the deadline.')
-    now = utcnow(); removed = kept = 0
+    now = utcnow(); removed = kept = removed_units = remaining_units = changed_lines = 0
     buyer_carts = {c['cart_id'] for c in u.rows('cart', user_id=actor['user_id'])}
+    direct_purchase = str(p.get('transaction_ref') or '').startswith('SIM:DIRECT:')
     for item in sorted(items, key=lambda i: i['product_id']):
         product = u.one('products', item['product_id'], lock=True)
         require(product['reserved_qty'] >= item['quantity'], 'Reservation integrity error', 409)
         u.stock(product, on_hand_qty=product['on_hand_qty']-item['quantity'], reserved_qty=product['reserved_qty']-item['quantity'])
-        for c in u.rows('cartitems', product_id=item['product_id']):
+        for c in ([] if direct_purchase else u.rows('cartitems', product_id=item['product_id'])):
             if c['cart_id'] in buyer_carts:
                 if c['line_revision'] == item['source_cart_line_revision']:
-                    u.delete('cartitems', c['cart_item_id']); removed += 1
+                    remaining = c['quantity'] - item['quantity']
+                    require(remaining >= 0, 'Cart quantity integrity error', 409)
+                    removed_units += item['quantity']
+                    if remaining:
+                        remaining_units += remaining
+                        u.put('cartitems', c['cart_item_id'], quantity=remaining, line_revision=u.identifier('revision'))
+                        kept += 1
+                    else:
+                        u.delete('cartitems', c['cart_item_id']); removed += 1
                 else:
                     kept += 1
-    u.put('payments', p['payment_id'], payment_status='SUCCESS', paid_at=now, transaction_ref='SIM:' + p['payment_id'])
+                    changed_lines += 1
+    u.put('payments', p['payment_id'], payment_status='SUCCESS', paid_at=now, transaction_ref=p.get('transaction_ref') if str(p.get('transaction_ref') or '').startswith('SIM:DIRECT:') else 'SIM:' + p['payment_id'])
     u.put('orders', o['order_id'], order_status='PAID')
     for recipient in (o['buyer_id'], o['seller_id']):
         u.notify(recipient, 'ORDER_PAID:' + o['order_id'], f"Buyer paid RM {p['amount']:,.2f} for {o['order_id']}")
-    return dict(ok=True, removed=removed, kept=kept)
+    return dict(ok=True, removed=removed, kept=kept, removedUnits=removed_units, remainingUnits=remaining_units, changedLines=changed_lines, directPurchase=direct_purchase)
 
 
 def command(u, actor, name, d, settings):
@@ -157,6 +257,8 @@ def command(u, actor, name, d, settings):
     uid = actor['user_id']; now = utcnow()
     if name == 'checkout':
         return checkout(u, actor, d)
+    if name == 'checkout.direct':
+        return direct_checkout(u, actor, d)
     if name == 'payment':
         return payment(u, actor, d, settings)
     if name == 'profile':
@@ -201,6 +303,14 @@ def command(u, actor, name, d, settings):
             u.put('wishlist', rows[0]['wishlist_id'], note=string(d.get('note'),120,True))
         elif rows: u.delete('wishlist', rows[0]['wishlist_id'])
         else: u.add('wishlist', user_id=uid, product_id=pid, note='', created_at=now)
+    elif name == 'cart.quantities':
+        role(actor, 'BUYER')
+        edits = d.get('lines')
+        require(isinstance(edits, list) and 0 < len(edits) <= 100 and all(isinstance(e, dict) and isinstance(e.get('id'), str) for e in edits), 'Invalid quantity changes')
+        require(len({e['id'] for e in edits}) == len(edits), 'Duplicate quantity changes')
+        # One API transaction and one authoritative state response for the batch.
+        for edit in sorted(edits, key=lambda e: e['id']):
+            command(u, actor, 'cart.quantity', edit, settings)
     elif name.startswith('cart.'):
         role(actor, 'BUYER'); carts = u.rows('cart', user_id=uid)
         cart = carts[0] if carts else u.add('cart', user_id=uid)
@@ -229,6 +339,8 @@ def command(u, actor, name, d, settings):
                         p = u.one('products', line['product_id'], lock=True)
                         require(p['listing_enabled'] and u.one('users', p['seller_id'])['account_status'] == 'ACTIVE', 'Listing unavailable', 409)
                         require(qty <= p['on_hand_qty'] - p['reserved_qty'], 'Insufficient available stock', 409)
+                    if qty == line['quantity']:
+                        return {'ok': True}
                     values['quantity'] = qty
                 elif name == 'cart.move':
                     require(d.get('status') in ('ACTIVE','SAVED_FOR_LATER'),'Invalid cart status')
@@ -267,17 +379,20 @@ def command(u, actor, name, d, settings):
         if name=='delivery.receipt' and o['order_status']=='COMPLETED' and delivery and delivery['receipt_confirmed_at']: return {'ok':True}
         require(o['order_status']=='PAID','Delivery requires a paid order',409)
         if name in ('delivery.register','delivery.ship'):
-            if delivery and delivery['delivery_status']=='SHIPPED' and name=='delivery.ship': return {'ok':True}
+            if delivery and delivery['delivery_status'] in ('SHIPPED','IN_TRANSIT','DELIVERED') and name=='delivery.ship': return {'ok':True}
             require(not delivery or delivery['delivery_status'] in ('PENDING','CANCELLED'),'Delivery cannot be edited after shipment',409)
-            values=dict(courier_name=string(d.get('courier'),100),tracking_number=string(d.get('tracking'),100),delivery_status='PENDING')
+            courier=string(d.get('courier'),100)
+            require(courier in COURIERS, 'Choose a supported courier')
+            # Order IDs are unique and never reused. No real carrier tracking number.
+            values=dict(courier_name=courier,tracking_number='SL-DEMO-'+o['order_id'],delivery_status='PENDING')
             if delivery:
                 require(delivery['delivery_status'] != 'CANCELLED','Cancelled delivery cannot be reused',409)
                 u.put('deliveries',delivery['delivery_id'],**values)
             else: delivery=u.add('deliveries',order_id=o['order_id'],**values)
             if name=='delivery.ship':
-                u.put('deliveries',delivery['delivery_id'],delivery_status='SHIPPED',
-                      next_auto_advance_at=now+timedelta(seconds=float(u.setting('delivery_cooldown_seconds'))))
-                event(u,delivery,'SHIPPED','SELLER',now)
+                first, eta = deadlines(now, getattr(settings, 'delivery_demo_mode', False))
+                u.put('deliveries',delivery['delivery_id'],delivery_status='SHIPPED',next_auto_advance_at=first)
+                u.add('trackingevents',delivery_id=delivery['delivery_id'],event_type='SHIPPED',event_time=now,remarks=eta_note(eta))
                 u.notify(o['buyer_id'],'SHIPPED:'+delivery['delivery_id'],'Your parcel for ' + o['order_id'] + ' has shipped.')
         else:
             require(delivery is not None,'Delivery not registered',409)
@@ -287,13 +402,11 @@ def command(u, actor, name, d, settings):
                 u.put('deliveries',delivery['delivery_id'],delivery_status='CANCELLED'); event(u,delivery,'CANCELLED','SELLER',now)
                 u.notify(o['buyer_id'], 'DELIVERY_CANCELLED:'+delivery['delivery_id'], 'Shipment cancelled for '+o['order_id']+'. Contact the seller or open a case.')
             elif name=='delivery.delivered':
-                if delivery['delivery_status']=='DELIVERED': return {'ok':True}
-                require(delivery['delivery_status']=='IN_TRANSIT','Parcel is not in transit',409)
-                u.put('deliveries',delivery['delivery_id'],delivery_status='DELIVERED'); event(u,delivery,'DELIVERED','BUYER',now)
-                for recipient in (o['buyer_id'], o['seller_id']):
-                    u.notify(recipient, 'DELIVERED:'+delivery['delivery_id'], 'Delivery confirmed for '+o['order_id']+'. Receipt confirmation is still required.')
+                # Old clients cannot mark a shipment delivered manually.
+                require(delivery['delivery_status']=='DELIVERED','Delivery updates automatically; wait for the parcel to arrive.',409)
+                return {'ok':True}
             else:
-                require(delivery['delivery_status']=='DELIVERED','Confirm delivery before receipt',409)
+                require(delivery['delivery_status']=='DELIVERED','Wait for delivery before confirming receipt',409)
                 u.put('deliveries',delivery['delivery_id'],receipt_confirmed_at=now); event(u,delivery,'RECEIPT_CONFIRMED','BUYER',now)
                 u.put('orders',o['order_id'],order_status='COMPLETED')
                 for recipient in (o['buyer_id'],o['seller_id']): u.notify(recipient,'ORDER_COMPLETED:'+o['order_id'],'Buyer confirmed receipt for ' + o['order_id'])
@@ -325,39 +438,65 @@ def command(u, actor, name, d, settings):
         amount=money(d.get('refund',0)); note=string(d.get('note'),120)
         if amount:
             require(c['case_type']=='ORDER_DISPUTE','Refund requires an order dispute')
-            p=u.rows('payments',order_id=c['order_id'])[0]
-            require(p['payment_status']=='SUCCESS' and amount<=p['amount'],'Invalid refund amount')
-        u.put('reportsdisputes',c['case_id'],case_status='RESOLVED',resolved_by=uid,resolved_at=now,
-              resolution_note=string(json.dumps(dict(note=note,refund_amount=str(amount)),ensure_ascii=False,separators=(',', ':')),120))
+            order = u.one('orders', c['order_id'], lock=True)
+            payments = u.rows('payments',order_id=c['order_id'])
+            require(bool(payments), 'This order has no payment record', 409)
+            p = payments[0]
+            require(order['order_status'] in ('PAID','COMPLETED') and p['payment_status']=='SUCCESS', 'Only a successfully paid, not yet refunded order is eligible', 409)
+            require(not approved_payouts(u.rows('reportsdisputes',order_id=c['order_id']), p['amount']), 'A payout is already authorised for this order', 409)
+            require(amount<=payout_limit(p['amount']), 'Total payout exceeds the maximum of three times the payment')
+        # The existing database has a 120-character resolution field. Reserve
+        # room for the execution marker before approving additional compensation.
+        record=dict(note=note,refund_amount=format(amount,'.2f'))
+        needs_marker=bool(amount and amount>p['amount'])
+        encoded=json.dumps(record,ensure_ascii=False,separators=(',', ':'))
+        eventual=json.dumps(dict(record,compensated=True),ensure_ascii=False,separators=(',', ':')) if needs_marker else encoded
+        require(len(eventual)<=120, 'Decision note is too long for this payout record. Shorten the note (including quotation marks).')
+        u.put('reportsdisputes',c['case_id'],case_status='RESOLVED',resolved_by=uid,resolved_at=now,resolution_note=encoded)
         u.notify(c['reporter_id'],'CASE_RESOLVED:'+c['case_id'],'Your case has been resolved.')
     elif name=='refund':
         role(actor,'ADMIN'); require(settings.enable_simulated_payments,'Simulated refunds disabled',403)
         o=u.one('orders',d.get('id'),lock=True); p=u.rows('payments',order_id=o['order_id'])[0]
         if p['payment_status']=='REFUNDED': return {'ok':True}
-        cases=[c for c in u.rows('reportsdisputes',order_id=o['order_id']) if c['case_status']=='RESOLVED' and c['resolved_by']
-               and money(resolution(c['resolution_note']).get('refund_amount',0))>0]
-        require(bool(cases) and p['payment_status']=='SUCCESS','No eligible refund authorisation',409)
-        c=sorted(cases,key=lambda c:c['resolved_at'])[-1]; info=resolution(c['resolution_note']); amount=money(info['refund_amount'])
-        require(amount<=p['amount'],'Refund exceeds payment')
-        u.put('payments',p['payment_id'],payment_status='REFUNDED',refund_amount=amount,refund_reason=info['note'],refunded_at=now)
+        cases=approved_payouts(u.rows('reportsdisputes',order_id=o['order_id']), p['amount'])
+        require(bool(cases) and p['payment_status']=='SUCCESS' and o['order_status'] in ('PAID','COMPLETED'),'No eligible refund authorisation',409)
+        c, info, total=max(cases,key=lambda entry:(ms(entry[0].get('resolved_at')) or 0,entry[0]['case_id']))
+        refund=min(total,p['amount']); extra=total-refund
+        if extra:
+            # Store the simulated extra payout on its approved case. The payment
+            # row's refund amount remains bounded by the actual paid principal.
+            encoded=json.dumps(dict(info,compensated=True),ensure_ascii=False,separators=(',', ':'))
+            require(len(encoded)<=120,'Decision note is too long to process compensation',409)
+            u.put('reportsdisputes',c['case_id'],resolution_note=encoded)
+        u.put('payments',p['payment_id'],payment_status='REFUNDED',refund_amount=refund,refund_reason=info['note'],refunded_at=now)
+        message=f"Payout of RM {total:,.2f} (simulation) processed for {o['order_id']}"
         for recipient in (o['buyer_id'], o['seller_id']):
-            u.notify(recipient,'REFUNDED:'+o['order_id'],f"Refund of RM {amount:,.2f} processed for {o['order_id']}")
+            u.notify(recipient,'REFUNDED:'+o['order_id'],message)
+    elif name=='catalog.setup':
+        role(actor,'ADMIN'); ensure_categories(u)
     elif name=='listing.save':
         from app.product_image import image_url
-        role(actor,'SELLER'); model=u.one('productmodels',d.get('modelId')); price=money(d.get('price'),Decimal('.01'))
-        pct=money(d.get('minOfferPct')); require(pct<=100,'Invalid minimum offer percentage')
+        role(actor,'SELLER'); price=money(d.get('price'),Decimal('.01'))
+        model=find_or_create_model(u,d['catalog']) if 'catalog' in d else u.one('productmodels',d.get('modelId'))
+        condition=string(d.get('condition'),50)
+        require(condition in CONDITIONS or condition=='Like new','Invalid condition')
+        spec=parse_variant(model)
+        require(d.get('battery') in (None,'') or spec and spec['category']=='Smartphones','Battery health is only available for smartphones')
+        pct=money(d.get('minOfferPct',80)); require(pct<=100,'Invalid minimum offer percentage')
         stock=integer(d.get('stock'), 0 if d.get('id') else 1); enabled=d.get('enabled',True); require(type(enabled) is bool,'Invalid listing flag')
         values=dict(model_id=model['model_id'],price=price,minimum_offer_price=(price*pct/100).quantize(Decimal('.01')),
-                    condition=string(d.get('condition'),50),appearance_note=string(d.get('desc',''),120,True),on_hand_qty=stock,listing_enabled=enabled)
+                    condition=condition,appearance_note=listing_note(d.get('desc',''),d.get('battery')),on_hand_qty=stock,listing_enabled=enabled)
         from app.photo_upload import verify_receipt
         existing = owned(u,'products',d['id'],actor,'seller_id') if d.get('id') else None
         photo = image_url(d.get('imageUrl', existing.get('image_url') if existing else None))
-        require(bool(photo), 'Upload a photo before publishing or saving this listing')
-        if not existing or photo != existing.get('image_url'):
+        require(bool(photo) or spec is not None, 'Upload a photo before publishing or saving this legacy listing')
+        if photo and (not existing or photo != existing.get('image_url')):
             verify_receipt(photo, uid, d.get('uploadToken'), settings)
         values['image_url'] = photo
         if d.get('id'):
             p=owned(u,'products',d['id'],actor,'seller_id'); require(stock>=p['reserved_qty'],'Stock cannot be below reservations')
+            if p.get('model_id') is not None and p['model_id'] != model['model_id']:
+                require(not u.rows('orderitems',product_id=p['product_id']),'Create a new listing to change the model of an ordered item',409)
             require(not enabled or p['listing_enabled'],'Ask Admin to restore disabled listings',403)
             u.stock(p,**values)
         else:
@@ -376,6 +515,7 @@ def command(u, actor, name, d, settings):
             for p in u.rows('products',seller_id=user['user_id']): u.stock(p,listing_enabled=False)
     elif name in ('category.save','category.delete'):
         role(actor,'ADMIN'); old=d.get('old') or d.get('name'); rows=u.rows('categories',category_name=old)
+        require(old not in CATALOG['categories'] or (name=='category.save' and not d.get('old')), 'Standard Apple categories cannot be renamed or deleted')
         if name=='category.delete':
             require(bool(rows),'Category not found',404); require(not u.rows('productmodels',category_id=rows[0]['category_id']),'Category is in use',409)
             u.delete('categories',rows[0]['category_id'])

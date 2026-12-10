@@ -82,14 +82,17 @@ class BusinessTests(unittest.TestCase):
         self.run_command('payment',{'id':oid,'success':True})
         self.assertEqual(self.u.one('products',self.pid)['on_hand_qty'],9)
         self.assertEqual(self.u.rows('cartitems'),[])
-        self.run_command('delivery.ship',{'id':oid,'courier':'Test','tracking':'TEST001'},self.seller)
+        self.run_command('delivery.ship',{'id':oid,'courier':'Pos Laju','tracking':'TEST001'},self.seller)
         with self.assertRaises(HTTPException):self.run_command('delivery.delivered',{'id':oid})
         delivery=self.u.rows('deliveries',order_id=oid)[0]
         future=delivery['next_auto_advance_at']+timedelta(seconds=1)
         # Limit maintenance to the new order to avoid altering historical fixture scenarios.
         self.u.data['orders']=[o for o in self.u.data['orders'] if o['order_status']!='PENDING' or o['order_id']==oid]
         with patch('app.services.utcnow',return_value=future):maintenance(self.u)
-        self.run_command('delivery.delivered',{'id':oid})
+        with self.assertRaises(HTTPException):self.run_command('delivery.delivered',{'id':oid})
+        due=self.u.one('deliveries',delivery['delivery_id'])['next_auto_advance_at']
+        with patch('app.services.utcnow',return_value=due):maintenance(self.u)
+        self.assertEqual(self.u.one('deliveries',delivery['delivery_id'])['delivery_status'],'DELIVERED')
         self.run_command('delivery.receipt',{'id':oid})
         self.run_command('delivery.receipt',{'id':oid})
         self.assertEqual(self.u.one('orders',oid)['order_status'],'COMPLETED')
@@ -166,8 +169,8 @@ class BusinessTests(unittest.TestCase):
         payload['lines'][0].update(id=line['cart_item_id'],revision=line['line_revision'])
         self.run_command('order.cancel',{'id':oid})
         with self.assertRaises(HTTPException): self.run_command('checkout',payload)
-        self.run_command('cart.refresh',{'id':line['cart_item_id'],'revision':line['line_revision']})
         payload['lines'][0]['revision']=self.u.one('cartitems',line['cart_item_id'])['line_revision']
+        self.assertNotEqual(payload['lines'][0]['revision'],line['line_revision'])
         self.assertNotEqual(self.run_command('checkout',payload)['orders'],[oid])
 
     def test_review_restores_same_record_and_derived_rating(self):
