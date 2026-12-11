@@ -515,7 +515,7 @@ def command(u, actor, name, d, settings):
             for p in u.rows('products',seller_id=user['user_id']): u.stock(p,listing_enabled=False)
     elif name in ('category.save','category.delete'):
         role(actor,'ADMIN'); old=d.get('old') or d.get('name'); rows=u.rows('categories',category_name=old)
-        require(old not in CATALOG['categories'] or (name=='category.save' and not d.get('old')), 'Standard Apple categories cannot be renamed or deleted')
+        require(old not in CATALOG['categories'] or (name=='category.save' and not d.get('old')), 'Standard electronics categories cannot be renamed or deleted')
         if name=='category.delete':
             require(bool(rows),'Category not found',404); require(not u.rows('productmodels',category_id=rows[0]['category_id']),'Category is in use',409)
             u.delete('categories',rows[0]['category_id'])

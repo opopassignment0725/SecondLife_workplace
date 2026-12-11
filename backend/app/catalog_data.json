@@ -960,6 +960,832 @@
         "White"
       ],
       "source": "https://support.apple.com/en-my/docs"
+    },
+    {
+      "id": "samsung-s26",
+      "name": "Galaxy S26",
+      "brand": "Samsung",
+      "series": "Galaxy S26 Series",
+      "category": "Smartphones",
+      "screen": "6.3-inch",
+      "storage": [
+        "256GB",
+        "512GB"
+      ],
+      "colors": [
+        "Cobalt Violet",
+        "Sky Blue",
+        "Black",
+        "White",
+        "Silver Shadow",
+        "Pink Gold"
+      ],
+      "source": "https://www.samsung.com/my/smartphones/galaxy-s26/specs/",
+      "reference_price": 3999
+    },
+    {
+      "id": "samsung-s26-plus",
+      "name": "Galaxy S26+",
+      "brand": "Samsung",
+      "series": "Galaxy S26 Series",
+      "category": "Smartphones",
+      "screen": "6.7-inch",
+      "storage": [
+        "256GB",
+        "512GB"
+      ],
+      "colors": [
+        "Cobalt Violet",
+        "Sky Blue",
+        "Black",
+        "White",
+        "Silver Shadow",
+        "Pink Gold"
+      ],
+      "source": "https://www.samsung.com/my/smartphones/galaxy-s26/specs/",
+      "reference_price": 4999
+    },
+    {
+      "id": "samsung-s26-ultra",
+      "name": "Galaxy S26 Ultra",
+      "brand": "Samsung",
+      "series": "Galaxy S26 Series",
+      "category": "Smartphones",
+      "screen": "6.9-inch",
+      "storage": [
+        "256GB",
+        "512GB",
+        "1TB"
+      ],
+      "colors": [
+        "Cobalt Violet",
+        "Sky Blue",
+        "Black",
+        "White",
+        "Silver Shadow",
+        "Pink Gold"
+      ],
+      "source": "https://www.samsung.com/my/smartphones/galaxy-s26/specs/",
+      "reference_price": 5999
+    },
+    {
+      "id": "samsung-s25",
+      "name": "Galaxy S25",
+      "brand": "Samsung",
+      "series": "Galaxy S25 Series",
+      "category": "Smartphones",
+      "screen": "6.2-inch",
+      "storage": [
+        "256GB",
+        "512GB"
+      ],
+      "colors": [
+        "Navy",
+        "Icyblue",
+        "Mint",
+        "Silver Shadow",
+        "Blueblack",
+        "Coralred",
+        "Pinkgold"
+      ],
+      "source": "https://www.samsung.com/my/smartphones/galaxy-s25/specs/",
+      "reference_price": 3999
+    },
+    {
+      "id": "samsung-s25-plus",
+      "name": "Galaxy S25+",
+      "brand": "Samsung",
+      "series": "Galaxy S25 Series",
+      "category": "Smartphones",
+      "screen": "6.7-inch",
+      "storage": [
+        "256GB",
+        "512GB"
+      ],
+      "colors": [
+        "Navy",
+        "Icyblue",
+        "Mint",
+        "Silver Shadow",
+        "Blueblack",
+        "Coralred",
+        "Pinkgold"
+      ],
+      "source": "https://www.samsung.com/my/smartphones/galaxy-s25/specs/",
+      "reference_price": 4999
+    },
+    {
+      "id": "samsung-s25-ultra",
+      "name": "Galaxy S25 Ultra",
+      "brand": "Samsung",
+      "series": "Galaxy S25 Series",
+      "category": "Smartphones",
+      "screen": "6.9-inch",
+      "storage": [
+        "256GB",
+        "512GB",
+        "1TB"
+      ],
+      "colors": [
+        "Titanium Silverblue",
+        "Titanium Gray",
+        "Titanium Whitesilver",
+        "Titanium Black",
+        "Titanium Jadegreen",
+        "Titanium Pinkgold",
+        "Titanium Jetblack"
+      ],
+      "source": "https://www.samsung.com/my/smartphones/galaxy-s25/specs/",
+      "reference_price": 5999
+    },
+    {
+      "id": "samsung-s26-fe",
+      "name": "Galaxy S26 FE",
+      "brand": "Samsung",
+      "series": "Galaxy S26 Series",
+      "category": "Smartphones",
+      "screen": "6.7-inch",
+      "storage": [
+        "128GB",
+        "256GB",
+        "512GB"
+      ],
+      "colors": [
+        "Blueberry",
+        "Graphite",
+        "Pistachio"
+      ],
+      "source": "https://news.samsung.com/my/samsung-galaxy-s26-fe-delivering-the-latest-flagship-experience-focused-on-what-matters-most",
+      "reference_price": 2899
+    },
+    {
+      "id": "samsung-s25-fe",
+      "name": "Galaxy S25 FE",
+      "brand": "Samsung",
+      "series": "Galaxy S25 Series",
+      "category": "Smartphones",
+      "screen": "6.7-inch",
+      "storage": [
+        "256GB",
+        "512GB"
+      ],
+      "colors": [
+        "Navy",
+        "Jetblack",
+        "Icyblue",
+        "White"
+      ],
+      "source": "https://news.samsung.com/my/meet-samsung-galaxy-s25-fe-the-gateway-to-the-galaxy-ai-and-flagship-essentials",
+      "reference_price": 3099
+    },
+    {
+      "id": "samsung-fold8-ultra",
+      "name": "Galaxy Z Fold8 Ultra",
+      "brand": "Samsung",
+      "series": "Galaxy Z8 Series",
+      "category": "Smartphones",
+      "screen": "",
+      "storage": [
+        "256GB",
+        "512GB",
+        "1TB"
+      ],
+      "colors": [
+        "Graphite",
+        "Cream",
+        "Violet Shadow",
+        "Green Shadow"
+      ],
+      "source": "https://news.samsung.com/my/the-all-new-foldable-line-up-is-here",
+      "reference_price": 8099,
+      "photo_source": "https://www.samsung.com/my/smartphones/galaxy-z-fold8-ultra/specs/"
+    },
+    {
+      "id": "samsung-fold8",
+      "name": "Galaxy Z Fold8",
+      "brand": "Samsung",
+      "series": "Galaxy Z8 Series",
+      "category": "Smartphones",
+      "screen": "7.6-inch",
+      "storage": [
+        "256GB",
+        "512GB",
+        "1TB"
+      ],
+      "colors": [
+        "Graphite",
+        "Cream",
+        "Lavender",
+        "Pistachio"
+      ],
+      "source": "https://news.samsung.com/my/the-all-new-foldable-line-up-is-here",
+      "reference_price": 7299,
+      "photo_source": "https://www.samsung.com/my/smartphones/galaxy-z-fold8/specs/"
+    },
+    {
+      "id": "samsung-flip8",
+      "name": "Galaxy Z Flip8",
+      "brand": "Samsung",
+      "series": "Galaxy Z8 Series",
+      "category": "Smartphones",
+      "screen": "6.9-inch",
+      "storage": [
+        "256GB",
+        "512GB"
+      ],
+      "colors": [
+        "Graphite",
+        "Cream",
+        "Pink",
+        "Mint"
+      ],
+      "source": "https://news.samsung.com/my/the-all-new-foldable-line-up-is-here",
+      "reference_price": 5399,
+      "photo_source": "https://www.samsung.com/my/smartphones/galaxy-z-flip8/specs/"
+    },
+    {
+      "id": "samsung-fold7",
+      "name": "Galaxy Z Fold7",
+      "brand": "Samsung",
+      "series": "Galaxy Z7 Series",
+      "category": "Smartphones",
+      "screen": "8.0-inch / 6.5-inch",
+      "storage": [
+        "256GB",
+        "512GB",
+        "1TB"
+      ],
+      "colors": [
+        "Blue Shadow",
+        "Silver Shadow",
+        "Jetblack",
+        "Mint"
+      ],
+      "source": "https://www.samsung.com/my/smartphones/galaxy-z-fold7/specs/",
+      "reference_price": 7799,
+      "allowed": {
+        "256GB": [
+          "Blue Shadow",
+          "Silver Shadow",
+          "Jetblack",
+          "Mint"
+        ],
+        "512GB": [
+          "Blue Shadow",
+          "Silver Shadow",
+          "Jetblack",
+          "Mint"
+        ],
+        "1TB": [
+          "Blue Shadow",
+          "Jetblack"
+        ]
+      }
+    },
+    {
+      "id": "samsung-flip7",
+      "name": "Galaxy Z Flip7",
+      "brand": "Samsung",
+      "series": "Galaxy Z7 Series",
+      "category": "Smartphones",
+      "screen": "6.9-inch / 4.1-inch",
+      "storage": [
+        "256GB",
+        "512GB"
+      ],
+      "colors": [
+        "Blue Shadow",
+        "Jetblack",
+        "Coral Red",
+        "Mint"
+      ],
+      "source": "https://www.samsung.com/my/smartphones/galaxy-z-flip7/specs/",
+      "reference_price": 4999
+    },
+    {
+      "id": "samsung-flip7-fe",
+      "name": "Galaxy Z Flip7 FE",
+      "brand": "Samsung",
+      "series": "Galaxy Z7 Series",
+      "category": "Smartphones",
+      "screen": "6.7-inch / 3.4-inch",
+      "storage": [
+        "128GB",
+        "256GB"
+      ],
+      "colors": [
+        "Black",
+        "White"
+      ],
+      "source": "https://www.samsung.com/my/smartphones/galaxy-z-flip7-fe/specs/",
+      "reference_price": 3999
+    },
+    {
+      "id": "samsung-a56",
+      "name": "Galaxy A56 5G",
+      "brand": "Samsung",
+      "series": "Galaxy A 2025 Series",
+      "category": "Smartphones",
+      "screen": "6.7-inch",
+      "storage": [
+        "128GB",
+        "256GB"
+      ],
+      "colors": [
+        "Awesome Lightgray",
+        "Awesome Graphite",
+        "Awesome Olive",
+        "Awesome Pink"
+      ],
+      "source": "https://news.samsung.com/my/introducing-awesome-intelligence-the-galaxy-a56-5g-galaxy-a36-5g-galaxy-a26-5g-available-in-malaysia-from-18-march-2025",
+      "reference_price": 1999
+    },
+    {
+      "id": "samsung-a36",
+      "name": "Galaxy A36 5G",
+      "brand": "Samsung",
+      "series": "Galaxy A 2025 Series",
+      "category": "Smartphones",
+      "screen": "6.7-inch",
+      "storage": [
+        "128GB",
+        "256GB"
+      ],
+      "colors": [
+        "Awesome Lavender",
+        "Awesome Black",
+        "Awesome White",
+        "Awesome Lime"
+      ],
+      "source": "https://news.samsung.com/my/introducing-awesome-intelligence-the-galaxy-a56-5g-galaxy-a36-5g-galaxy-a26-5g-available-in-malaysia-from-18-march-2025",
+      "reference_price": 1499
+    },
+    {
+      "id": "samsung-a26",
+      "name": "Galaxy A26 5G",
+      "brand": "Samsung",
+      "series": "Galaxy A 2025 Series",
+      "category": "Smartphones",
+      "screen": "6.7-inch",
+      "storage": [
+        "128GB",
+        "256GB"
+      ],
+      "colors": [
+        "Black",
+        "Mint",
+        "Peach Pink"
+      ],
+      "source": "https://news.samsung.com/my/introducing-awesome-intelligence-the-galaxy-a56-5g-galaxy-a36-5g-galaxy-a26-5g-available-in-malaysia-from-18-march-2025",
+      "reference_price": 1199
+    },
+    {
+      "id": "samsung-tab-s12-ultra-wifi",
+      "name": "Galaxy Tab S12 Ultra (Wi-Fi)",
+      "brand": "Samsung",
+      "series": "Galaxy Tab S12 Series",
+      "category": "Tablets",
+      "screen": "14.6-inch",
+      "storage": [
+        "256GB"
+      ],
+      "colors": [
+        "Gray",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/samsung-introduces-galaxy-tab-s12-series-the-ultimate-productivity-powerhouse-built-for-growth",
+      "reference_price": 5999
+    },
+    {
+      "id": "samsung-tab-s12-ultra-5g",
+      "name": "Galaxy Tab S12 Ultra (5G)",
+      "brand": "Samsung",
+      "series": "Galaxy Tab S12 Series",
+      "category": "Tablets",
+      "screen": "14.6-inch",
+      "storage": [
+        "256GB"
+      ],
+      "colors": [
+        "Gray",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/samsung-introduces-galaxy-tab-s12-series-the-ultimate-productivity-powerhouse-built-for-growth",
+      "reference_price": 6649
+    },
+    {
+      "id": "samsung-tab-s12-plus-wifi",
+      "name": "Galaxy Tab S12+ (Wi-Fi)",
+      "brand": "Samsung",
+      "series": "Galaxy Tab S12 Series",
+      "category": "Tablets",
+      "screen": "12.6-inch",
+      "storage": [
+        "256GB"
+      ],
+      "colors": [
+        "Gray",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/samsung-introduces-galaxy-tab-s12-series-the-ultimate-productivity-powerhouse-built-for-growth",
+      "reference_price": 4999
+    },
+    {
+      "id": "samsung-tab-s12-plus-5g",
+      "name": "Galaxy Tab S12+ (5G)",
+      "brand": "Samsung",
+      "series": "Galaxy Tab S12 Series",
+      "category": "Tablets",
+      "screen": "12.6-inch",
+      "storage": [
+        "256GB"
+      ],
+      "colors": [
+        "Gray",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/samsung-introduces-galaxy-tab-s12-series-the-ultimate-productivity-powerhouse-built-for-growth",
+      "reference_price": 5649
+    },
+    {
+      "id": "samsung-watch8-40-bt",
+      "name": "Galaxy Watch8 40mm (Bluetooth)",
+      "brand": "Samsung",
+      "series": "Galaxy Watch8 Series",
+      "category": "Smartwatches",
+      "screen": "40mm",
+      "storage": [],
+      "colors": [
+        "Graphite",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/samsung-launches-galaxy-z-fold7-galaxy-z-flip7-and-galaxy-watch8-series-globally-starting-today",
+      "reference_price": 1299
+    },
+    {
+      "id": "samsung-watch8-40-lte",
+      "name": "Galaxy Watch8 40mm (LTE)",
+      "brand": "Samsung",
+      "series": "Galaxy Watch8 Series",
+      "category": "Smartwatches",
+      "screen": "40mm",
+      "storage": [],
+      "colors": [
+        "Graphite",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/samsung-launches-galaxy-z-fold7-galaxy-z-flip7-and-galaxy-watch8-series-globally-starting-today",
+      "reference_price": 1599
+    },
+    {
+      "id": "samsung-watch8-44-bt",
+      "name": "Galaxy Watch8 44mm (Bluetooth)",
+      "brand": "Samsung",
+      "series": "Galaxy Watch8 Series",
+      "category": "Smartwatches",
+      "screen": "44mm",
+      "storage": [],
+      "colors": [
+        "Graphite",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/samsung-launches-galaxy-z-fold7-galaxy-z-flip7-and-galaxy-watch8-series-globally-starting-today",
+      "reference_price": 1399
+    },
+    {
+      "id": "samsung-watch8-44-lte",
+      "name": "Galaxy Watch8 44mm (LTE)",
+      "brand": "Samsung",
+      "series": "Galaxy Watch8 Series",
+      "category": "Smartwatches",
+      "screen": "44mm",
+      "storage": [],
+      "colors": [
+        "Graphite",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/samsung-launches-galaxy-z-fold7-galaxy-z-flip7-and-galaxy-watch8-series-globally-starting-today",
+      "reference_price": 1699
+    },
+    {
+      "id": "samsung-watch9-40-bt",
+      "name": "Galaxy Watch9 40mm (Bluetooth)",
+      "brand": "Samsung",
+      "series": "Galaxy Watch9 Series",
+      "category": "Smartwatches",
+      "screen": "40mm",
+      "storage": [],
+      "colors": [
+        "Graphite",
+        "Cream"
+      ],
+      "source": "https://news.samsung.com/my/the-all-new-foldable-line-up-is-here",
+      "reference_price": 1499
+    },
+    {
+      "id": "samsung-watch9-40-lte",
+      "name": "Galaxy Watch9 40mm (LTE)",
+      "brand": "Samsung",
+      "series": "Galaxy Watch9 Series",
+      "category": "Smartwatches",
+      "screen": "40mm",
+      "storage": [],
+      "colors": [
+        "Graphite",
+        "Cream"
+      ],
+      "source": "https://news.samsung.com/my/the-all-new-foldable-line-up-is-here",
+      "reference_price": 1799
+    },
+    {
+      "id": "samsung-watch9-44-bt",
+      "name": "Galaxy Watch9 44mm (Bluetooth)",
+      "brand": "Samsung",
+      "series": "Galaxy Watch9 Series",
+      "category": "Smartwatches",
+      "screen": "44mm",
+      "storage": [],
+      "colors": [
+        "Graphite",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/the-all-new-foldable-line-up-is-here",
+      "reference_price": 1599
+    },
+    {
+      "id": "samsung-watch9-44-lte",
+      "name": "Galaxy Watch9 44mm (LTE)",
+      "brand": "Samsung",
+      "series": "Galaxy Watch9 Series",
+      "category": "Smartwatches",
+      "screen": "44mm",
+      "storage": [],
+      "colors": [
+        "Graphite",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/the-all-new-foldable-line-up-is-here",
+      "reference_price": 1899
+    },
+    {
+      "id": "samsung-watch8-classic-bt",
+      "name": "Galaxy Watch8 Classic 46mm (Bluetooth)",
+      "brand": "Samsung",
+      "series": "Galaxy Watch8 Series",
+      "category": "Smartwatches",
+      "screen": "46mm",
+      "storage": [],
+      "colors": [
+        "Black",
+        "White"
+      ],
+      "source": "https://news.samsung.com/my/samsung-launches-galaxy-z-fold7-galaxy-z-flip7-and-galaxy-watch8-series-globally-starting-today",
+      "reference_price": 1799
+    },
+    {
+      "id": "samsung-watch8-classic-lte",
+      "name": "Galaxy Watch8 Classic 46mm (LTE)",
+      "brand": "Samsung",
+      "series": "Galaxy Watch8 Series",
+      "category": "Smartwatches",
+      "screen": "46mm",
+      "storage": [],
+      "colors": [
+        "Black",
+        "White"
+      ],
+      "source": "https://news.samsung.com/my/samsung-launches-galaxy-z-fold7-galaxy-z-flip7-and-galaxy-watch8-series-globally-starting-today",
+      "reference_price": 2099
+    },
+    {
+      "id": "samsung-watch-ultra-2025",
+      "name": "Galaxy Watch Ultra (2025)",
+      "brand": "Samsung",
+      "series": "Galaxy Watch Ultra",
+      "category": "Smartwatches",
+      "screen": "47mm",
+      "storage": [],
+      "colors": [
+        "Titanium Blue"
+      ],
+      "source": "https://news.samsung.com/my/samsung-launches-galaxy-z-fold7-galaxy-z-flip7-and-galaxy-watch8-series-globally-starting-today",
+      "reference_price": 3399
+    },
+    {
+      "id": "samsung-watch-ultra2",
+      "name": "Galaxy Watch Ultra2",
+      "brand": "Samsung",
+      "series": "Galaxy Watch Ultra",
+      "category": "Smartwatches",
+      "screen": "",
+      "storage": [],
+      "colors": [
+        "Titanium Gray",
+        "Titanium Silver"
+      ],
+      "source": "https://news.samsung.com/my/the-all-new-foldable-line-up-is-here",
+      "reference_price": 3399
+    },
+    {
+      "id": "samsung-buds4",
+      "name": "Galaxy Buds4",
+      "brand": "Samsung",
+      "series": "Galaxy Buds4 Series",
+      "category": "Audio & Headphones",
+      "screen": "",
+      "storage": [],
+      "colors": [
+        "White",
+        "Black"
+      ],
+      "source": "https://news.samsung.com/my/samsung-galaxy-s26-series-and-galaxy-buds4-series-now-available-worldwide",
+      "reference_price": 699
+    },
+    {
+      "id": "samsung-buds4-pro",
+      "name": "Galaxy Buds4 Pro",
+      "brand": "Samsung",
+      "series": "Galaxy Buds4 Series",
+      "category": "Audio & Headphones",
+      "screen": "",
+      "storage": [],
+      "colors": [
+        "White",
+        "Black"
+      ],
+      "source": "https://news.samsung.com/my/samsung-galaxy-s26-series-and-galaxy-buds4-series-now-available-worldwide",
+      "reference_price": 999
+    },
+    {
+      "id": "samsung-a57",
+      "name": "Galaxy A57 5G",
+      "brand": "Samsung",
+      "series": "Galaxy A 2026 Series",
+      "category": "Smartphones",
+      "screen": "6.7-inch",
+      "storage": [
+        "256GB",
+        "512GB"
+      ],
+      "colors": [
+        "Awesome Navy",
+        "Awesome Gray",
+        "Awesome Icyblue"
+      ],
+      "source": "https://news.samsung.com/my/samsung-unveils-galaxy-a57-5g-and-galaxy-a37-5g-packing-pro-level-features-at-awesome-price",
+      "reference_price": 2399,
+      "photo_source": "https://www.samsung.com/my/smartphones/galaxy-a/galaxy-a57-5g-awesome-navy-512gb-sm-a576bdbuxme"
+    },
+    {
+      "id": "samsung-a37",
+      "name": "Galaxy A37 5G",
+      "brand": "Samsung",
+      "series": "Galaxy A 2026 Series",
+      "category": "Smartphones",
+      "screen": "6.7-inch",
+      "storage": [
+        "256GB"
+      ],
+      "colors": [
+        "Awesome Lavender",
+        "Awesome Charcoal",
+        "Awesome Graygreen"
+      ],
+      "source": "https://news.samsung.com/my/samsung-unveils-galaxy-a57-5g-and-galaxy-a37-5g-packing-pro-level-features-at-awesome-price",
+      "reference_price": 1899,
+      "photo_source": "https://www.samsung.com/my/smartphones/galaxy-a/galaxy-a37-5g-awesome-lavender-256gb-sm-a376blvuxme"
+    },
+    {
+      "id": "samsung-a27",
+      "name": "Galaxy A27 5G",
+      "brand": "Samsung",
+      "series": "Galaxy A 2026 Series",
+      "category": "Smartphones",
+      "screen": "6.7-inch",
+      "storage": [
+        "128GB",
+        "256GB"
+      ],
+      "colors": [
+        "Black",
+        "Dark Blue",
+        "Light Pink"
+      ],
+      "source": "https://news.samsung.com/my/samsung-galaxy-a27-5g-brings-an-immersive-display-and-awesome-intelligence-to-more-users",
+      "reference_price": 1399
+    },
+    {
+      "id": "samsung-tab-s11-wifi",
+      "name": "Galaxy Tab S11 (Wi-Fi)",
+      "brand": "Samsung",
+      "series": "Galaxy Tab S11 Series",
+      "category": "Tablets",
+      "screen": "11-inch",
+      "storage": [
+        "256GB"
+      ],
+      "colors": [
+        "Gray",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/meet-samsung-galaxy-tab-s11-series-packing-everything-you-expect-from-a-premium-tablet",
+      "reference_price": 3899
+    },
+    {
+      "id": "samsung-tab-s11-5g",
+      "name": "Galaxy Tab S11 (5G)",
+      "brand": "Samsung",
+      "series": "Galaxy Tab S11 Series",
+      "category": "Tablets",
+      "screen": "11-inch",
+      "storage": [
+        "256GB"
+      ],
+      "colors": [
+        "Gray",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/meet-samsung-galaxy-tab-s11-series-packing-everything-you-expect-from-a-premium-tablet",
+      "reference_price": 4399
+    },
+    {
+      "id": "samsung-tab-s11-ultra-wifi",
+      "name": "Galaxy Tab S11 Ultra (Wi-Fi)",
+      "brand": "Samsung",
+      "series": "Galaxy Tab S11 Series",
+      "category": "Tablets",
+      "screen": "14.6-inch",
+      "storage": [
+        "256GB",
+        "512GB"
+      ],
+      "colors": [
+        "Gray",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/meet-samsung-galaxy-tab-s11-series-packing-everything-you-expect-from-a-premium-tablet",
+      "reference_price": 5999
+    },
+    {
+      "id": "samsung-tab-s11-ultra-5g",
+      "name": "Galaxy Tab S11 Ultra (5G)",
+      "brand": "Samsung",
+      "series": "Galaxy Tab S11 Series",
+      "category": "Tablets",
+      "screen": "14.6-inch",
+      "storage": [
+        "256GB",
+        "512GB"
+      ],
+      "colors": [
+        "Gray",
+        "Silver"
+      ],
+      "source": "https://news.samsung.com/my/meet-samsung-galaxy-tab-s11-series-packing-everything-you-expect-from-a-premium-tablet",
+      "reference_price": 6499
+    },
+    {
+      "id": "samsung-odyssey-g80sh-27",
+      "name": "Odyssey OLED G8 G80SH 27-inch",
+      "brand": "Samsung",
+      "series": "Samsung Odyssey OLED",
+      "category": "Monitors",
+      "screen": "27-inch",
+      "storage": [],
+      "colors": [
+        "Silver"
+      ],
+      "source": "https://www.samsung.com/my/monitors/gaming/odyssey-oled-g8-g80sh-27-inch-4k-uhd-240hz-ls27hg802sexxs/",
+      "reference_price": 3500
+    },
+    {
+      "id": "samsung-odyssey-g80sh-32",
+      "name": "Odyssey OLED G8 G80SH 32-inch",
+      "brand": "Samsung",
+      "series": "Samsung Odyssey OLED",
+      "category": "Monitors",
+      "screen": "32-inch",
+      "storage": [],
+      "colors": [
+        "Silver"
+      ],
+      "source": "https://www.samsung.com/my/monitors/gaming/odyssey-oled-g8-g80sh-32-inch-4k-uhd-240hz-ls32hg802sexxs/",
+      "reference_price": 3500
+    },
+    {
+      "id": "samsung-smarttag2",
+      "name": "Galaxy SmartTag2",
+      "brand": "Samsung",
+      "series": "Samsung Accessories",
+      "category": "Accessories",
+      "screen": "",
+      "storage": [],
+      "colors": [
+        "Black",
+        "White"
+      ],
+      "source": "https://www.samsung.com/my/mobile-accessories/galaxy-smarttag2-black-ei-t5600bbegww/",
+      "reference_price": 149
     }
   ]
 }

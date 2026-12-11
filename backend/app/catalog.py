@@ -14,10 +14,11 @@ CONDITIONS = tuple(CATALOG['conditions'])
 
 
 def variant(model_id, storage, color):
-    require(isinstance(model_id,str) and model_id in MODELS,'Choose a supported Apple model')
+    require(isinstance(model_id,str) and model_id in MODELS,'Choose a supported model')
     m = MODELS[model_id]
     require(isinstance(storage,str) and storage in (m['storage'] or ['']),'Choose a valid storage capacity')
     require(isinstance(color,str) and color in (m['colors'] or ['']),'Choose a valid colour')
+    require(not m.get('allowed') or color in m['allowed'].get(storage,[]),'This storage and colour combination is not available')
     spec = dict(model=model_id,storage=storage,color=color)
     key = PREFIX + json.dumps(spec,ensure_ascii=False,separators=(',',':'))
     title = ' · '.join(x for x in (m['name'],storage,color) if x)
@@ -31,7 +32,7 @@ def parse_variant(row):
         return None
     try:
         spec=json.loads(raw[len(PREFIX):]); m,key,title=variant(spec['model'],spec['storage'],spec['color'])
-        if raw!=key or row.get('model_name')!=title or row.get('brand')!='Apple': return None
+        if raw!=key or row.get('model_name')!=title or row.get('brand')!=m.get('brand','Apple'): return None
         return dict(spec,category=m['category'],series=m['series'],name=m['name'],screen=m['screen'])
     except (ValueError,TypeError,KeyError):
         return None
@@ -51,14 +52,14 @@ def ensure_categories(u):
 
 
 def find_or_create_model(u,spec):
-    require(isinstance(spec,dict),'Choose an Apple model and specifications')
+    require(isinstance(spec,dict),'Choose a model and specifications')
     m,key,title=variant(spec.get('model'),spec.get('storage',''),spec.get('color',''))
     existing=next((r for r in u.rows('categories',category_name=m['category'])),None)
     category=existing or u.add('categories',category_name=m['category'])
     matches=u.rows('productmodels',category_id=category['category_id'],model_description=key)
     for row in matches:
         if parse_variant(row): return row
-    return u.add('productmodels',category_id=category['category_id'],brand='Apple',model_name=title,model_description=key,created_at=utcnow())
+    return u.add('productmodels',category_id=category['category_id'],brand=m.get('brand','Apple'),model_name=title,model_description=key,created_at=utcnow())
 
 
 def listing_note(description,battery):

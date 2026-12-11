@@ -438,5 +438,1000 @@
       "page": "https://support.apple.com/en-us/108054",
       "permission": "User must verify reuse rights"
     }
+  },
+  "samsung-s26": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26_Cobalt-Violet_163x346.jpg",
+      "page": "https://www.samsung.com/my/smartphones/galaxy-s26/specs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-s26-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-s26-series.webp",
+      "models": [
+        "samsung-s26",
+        "samsung-s26-plus",
+        "samsung-s26-ultra"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26_Cobalt-Violet_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26-Plus_Cobalt-Violet_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26-Ultra_Cobalt-Violet_163x346.jpg"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-s26-plus": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26-Plus_Cobalt-Violet_163x346.jpg",
+      "page": "https://www.samsung.com/my/smartphones/galaxy-s26/specs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-s26-plus-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-s26-series.webp",
+      "models": [
+        "samsung-s26",
+        "samsung-s26-plus",
+        "samsung-s26-ultra"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26_Cobalt-Violet_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26-Plus_Cobalt-Violet_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26-Ultra_Cobalt-Violet_163x346.jpg"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-s26-ultra": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26-Ultra_Cobalt-Violet_163x346.jpg",
+      "page": "https://www.samsung.com/my/smartphones/galaxy-s26/specs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-s26-ultra-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-s26-series.webp",
+      "models": [
+        "samsung-s26",
+        "samsung-s26-plus",
+        "samsung-s26-ultra"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26_Cobalt-Violet_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26-Plus_Cobalt-Violet_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26-Ultra_Cobalt-Violet_163x346.jpg"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-s25": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25/specs/163x346_Icyblue_P1.jpg",
+      "page": "https://www.samsung.com/my/smartphones/galaxy-s25/specs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-s25-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-s25-series.webp",
+      "models": [
+        "samsung-s25",
+        "samsung-s25-plus",
+        "samsung-s25-ultra"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25/specs/163x346_Icyblue_P1.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25-plus/specs/163x346_Navy_P2.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25-ultra/specs/163x346_Titanium_Silverblue_P3.jpg"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-s25-plus": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25-plus/specs/163x346_Navy_P2.jpg",
+      "page": "https://www.samsung.com/my/smartphones/galaxy-s25/specs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-s25-plus-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-s25-series.webp",
+      "models": [
+        "samsung-s25",
+        "samsung-s25-plus",
+        "samsung-s25-ultra"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25/specs/163x346_Icyblue_P1.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25-plus/specs/163x346_Navy_P2.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25-ultra/specs/163x346_Titanium_Silverblue_P3.jpg"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-s25-ultra": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25-ultra/specs/163x346_Titanium_Silverblue_P3.jpg",
+      "page": "https://www.samsung.com/my/smartphones/galaxy-s25/specs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-s25-ultra-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-s25-series.webp",
+      "models": [
+        "samsung-s25",
+        "samsung-s25-plus",
+        "samsung-s25-ultra"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25/specs/163x346_Icyblue_P1.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25-plus/specs/163x346_Navy_P2.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25-ultra/specs/163x346_Titanium_Silverblue_P3.jpg"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-fold8-ultra": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/assets/my/f2607/specs/Galaxy-Z-Fold8-Ultra_Violet-Shadow_163x346.jpg?$163_346_PNG$",
+      "page": "https://www.samsung.com/my/smartphones/galaxy-z-fold8-ultra/specs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-fold8-ultra-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-z8-series.webp",
+      "models": [
+        "samsung-fold8-ultra",
+        "samsung-fold8",
+        "samsung-flip8"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/f2607/specs/Galaxy-Z-Fold8-Ultra_Violet-Shadow_163x346.jpg?$163_346_PNG$",
+        "https://images.samsung.com/is/image/samsung/assets/my/f2607/specs/Galaxy-Z-Fold8_Pistachio_163x346.jpg?$163_346_PNG$",
+        "https://images.samsung.com/is/image/samsung/assets/my/f2607/specs/Galaxy-Z-Flip8_Pink_163x346.jpg?$163_346_PNG$"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-fold8": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/assets/my/f2607/specs/Galaxy-Z-Fold8_Pistachio_163x346.jpg?$163_346_PNG$",
+      "page": "https://www.samsung.com/my/smartphones/galaxy-z-fold8/specs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-fold8-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-z8-series.webp",
+      "models": [
+        "samsung-fold8-ultra",
+        "samsung-fold8",
+        "samsung-flip8"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/f2607/specs/Galaxy-Z-Fold8-Ultra_Violet-Shadow_163x346.jpg?$163_346_PNG$",
+        "https://images.samsung.com/is/image/samsung/assets/my/f2607/specs/Galaxy-Z-Fold8_Pistachio_163x346.jpg?$163_346_PNG$",
+        "https://images.samsung.com/is/image/samsung/assets/my/f2607/specs/Galaxy-Z-Flip8_Pink_163x346.jpg?$163_346_PNG$"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-flip8": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/assets/my/f2607/specs/Galaxy-Z-Flip8_Pink_163x346.jpg?$163_346_PNG$",
+      "page": "https://www.samsung.com/my/smartphones/galaxy-z-flip8/specs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-flip8-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-z8-series.webp",
+      "models": [
+        "samsung-fold8-ultra",
+        "samsung-fold8",
+        "samsung-flip8"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/f2607/specs/Galaxy-Z-Fold8-Ultra_Violet-Shadow_163x346.jpg?$163_346_PNG$",
+        "https://images.samsung.com/is/image/samsung/assets/my/f2607/specs/Galaxy-Z-Fold8_Pistachio_163x346.jpg?$163_346_PNG$",
+        "https://images.samsung.com/is/image/samsung/assets/my/f2607/specs/Galaxy-Z-Flip8_Pink_163x346.jpg?$163_346_PNG$"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-fold7": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/assets/my/f2507/specs/Galaxy-Z-Fold7_Blue-Shadow_163x346.jpg",
+      "page": "https://www.samsung.com/my/smartphones/galaxy-z-fold7/specs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-fold7-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-z7-series.webp",
+      "models": [
+        "samsung-fold7",
+        "samsung-flip7",
+        "samsung-flip7-fe"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/f2507/specs/Galaxy-Z-Fold7_Blue-Shadow_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/f2507/specs/Galaxy-Z-Flip7_Blue-Shadow_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/f2507/specs/Galaxy-Z-Flip7-FE_Black_163x346.jpg?$163_346_PNG$"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-flip7": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/assets/my/f2507/specs/Galaxy-Z-Flip7_Blue-Shadow_163x346.jpg",
+      "page": "https://www.samsung.com/my/smartphones/galaxy-z-flip7/specs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-flip7-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-z7-series.webp",
+      "models": [
+        "samsung-fold7",
+        "samsung-flip7",
+        "samsung-flip7-fe"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/f2507/specs/Galaxy-Z-Fold7_Blue-Shadow_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/f2507/specs/Galaxy-Z-Flip7_Blue-Shadow_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/f2507/specs/Galaxy-Z-Flip7-FE_Black_163x346.jpg?$163_346_PNG$"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-flip7-fe": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/assets/my/f2507/specs/Galaxy-Z-Flip7-FE_Black_163x346.jpg?$163_346_PNG$",
+      "page": "https://www.samsung.com/my/smartphones/galaxy-z-flip7-fe/specs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-flip7-fe-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-z7-series.webp",
+      "models": [
+        "samsung-fold7",
+        "samsung-flip7",
+        "samsung-flip7-fe"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/f2507/specs/Galaxy-Z-Fold7_Blue-Shadow_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/f2507/specs/Galaxy-Z-Flip7_Blue-Shadow_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/f2507/specs/Galaxy-Z-Flip7-FE_Black_163x346.jpg?$163_346_PNG$"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-a56": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/4E3E2DCBADFDF6826E762352C4A027BBB53DA566D22717BA28EEB734BD9B82A1322029D51573C01B2DA6C9CD58DC378BC8F8A8C6829B0135DB28079A4344C8CD3FFB9EB78AE299D78609519C579562AB5D42013EAA78C5CB7DD6CC48A595F33F53774BC25B082661B541D0547B514EC5DD332ED11F772E81AE67BE3EEF44833E8527791029E2AC91673BEC5BFBA20D80",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-a56-5g",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-a56-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-a-2025-series.webp",
+      "models": [
+        "samsung-a56",
+        "samsung-a36",
+        "samsung-a26"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/4E3E2DCBADFDF6826E762352C4A027BBB53DA566D22717BA28EEB734BD9B82A1322029D51573C01B2DA6C9CD58DC378BC8F8A8C6829B0135DB28079A4344C8CD3FFB9EB78AE299D78609519C579562AB5D42013EAA78C5CB7DD6CC48A595F33F53774BC25B082661B541D0547B514EC5DD332ED11F772E81AE67BE3EEF44833E8527791029E2AC91673BEC5BFBA20D80",
+        "https://api.samsungmobilepress.com/file/80AC2C5BE04EAC25BBFBF2A013C5E634C27831150E04CC0096899B6BEA7F7EDBDAC69796050D102363AF2447156B3AFEC197DE8F807575E9FD18A4E1F62AF07FFA33E0D93E55D9C3DDF9ABB010268063070C91F85826FF8E5CE6A44AA4D901D67A66183EC6169003F67E0660D9E085F4BCCE5FE0C34CFE8B629EA2AAB4B24B15BE4D815402AE8372CE51DC208A08825C",
+        "https://api.samsungmobilepress.com/file/D1F48E026C3F491D7C019B64825DC57EF0134779F409F9715CE545275D6499E0761E17BBFD2A4F17113CC17E51735367384E09EBC75E46532CD8E42F53F686B3B27CB3E6909BB5F33A038B396B8BAB12B7645C3457151F9C1C5845378A291DA58365D2652DB394EE2108CD610BD8C04A6DA172A28EA5BAA861D5364562115718"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-a36": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/80AC2C5BE04EAC25BBFBF2A013C5E634C27831150E04CC0096899B6BEA7F7EDBDAC69796050D102363AF2447156B3AFEC197DE8F807575E9FD18A4E1F62AF07FFA33E0D93E55D9C3DDF9ABB010268063070C91F85826FF8E5CE6A44AA4D901D67A66183EC6169003F67E0660D9E085F4BCCE5FE0C34CFE8B629EA2AAB4B24B15BE4D815402AE8372CE51DC208A08825C",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-a36-5g?category=Product&page=1",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-a36-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-a-2025-series.webp",
+      "models": [
+        "samsung-a56",
+        "samsung-a36",
+        "samsung-a26"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/4E3E2DCBADFDF6826E762352C4A027BBB53DA566D22717BA28EEB734BD9B82A1322029D51573C01B2DA6C9CD58DC378BC8F8A8C6829B0135DB28079A4344C8CD3FFB9EB78AE299D78609519C579562AB5D42013EAA78C5CB7DD6CC48A595F33F53774BC25B082661B541D0547B514EC5DD332ED11F772E81AE67BE3EEF44833E8527791029E2AC91673BEC5BFBA20D80",
+        "https://api.samsungmobilepress.com/file/80AC2C5BE04EAC25BBFBF2A013C5E634C27831150E04CC0096899B6BEA7F7EDBDAC69796050D102363AF2447156B3AFEC197DE8F807575E9FD18A4E1F62AF07FFA33E0D93E55D9C3DDF9ABB010268063070C91F85826FF8E5CE6A44AA4D901D67A66183EC6169003F67E0660D9E085F4BCCE5FE0C34CFE8B629EA2AAB4B24B15BE4D815402AE8372CE51DC208A08825C",
+        "https://api.samsungmobilepress.com/file/D1F48E026C3F491D7C019B64825DC57EF0134779F409F9715CE545275D6499E0761E17BBFD2A4F17113CC17E51735367384E09EBC75E46532CD8E42F53F686B3B27CB3E6909BB5F33A038B396B8BAB12B7645C3457151F9C1C5845378A291DA58365D2652DB394EE2108CD610BD8C04A6DA172A28EA5BAA861D5364562115718"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-a26": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/D1F48E026C3F491D7C019B64825DC57EF0134779F409F9715CE545275D6499E0761E17BBFD2A4F17113CC17E51735367384E09EBC75E46532CD8E42F53F686B3B27CB3E6909BB5F33A038B396B8BAB12B7645C3457151F9C1C5845378A291DA58365D2652DB394EE2108CD610BD8C04A6DA172A28EA5BAA861D5364562115718",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-a26-5g?category=Product&page=1",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-a26-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-a-2025-series.webp",
+      "models": [
+        "samsung-a56",
+        "samsung-a36",
+        "samsung-a26"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/4E3E2DCBADFDF6826E762352C4A027BBB53DA566D22717BA28EEB734BD9B82A1322029D51573C01B2DA6C9CD58DC378BC8F8A8C6829B0135DB28079A4344C8CD3FFB9EB78AE299D78609519C579562AB5D42013EAA78C5CB7DD6CC48A595F33F53774BC25B082661B541D0547B514EC5DD332ED11F772E81AE67BE3EEF44833E8527791029E2AC91673BEC5BFBA20D80",
+        "https://api.samsungmobilepress.com/file/80AC2C5BE04EAC25BBFBF2A013C5E634C27831150E04CC0096899B6BEA7F7EDBDAC69796050D102363AF2447156B3AFEC197DE8F807575E9FD18A4E1F62AF07FFA33E0D93E55D9C3DDF9ABB010268063070C91F85826FF8E5CE6A44AA4D901D67A66183EC6169003F67E0660D9E085F4BCCE5FE0C34CFE8B629EA2AAB4B24B15BE4D815402AE8372CE51DC208A08825C",
+        "https://api.samsungmobilepress.com/file/D1F48E026C3F491D7C019B64825DC57EF0134779F409F9715CE545275D6499E0761E17BBFD2A4F17113CC17E51735367384E09EBC75E46532CD8E42F53F686B3B27CB3E6909BB5F33A038B396B8BAB12B7645C3457151F9C1C5845378A291DA58365D2652DB394EE2108CD610BD8C04A6DA172A28EA5BAA861D5364562115718"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-s26-fe": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/726C9F3824FFF1FE47EC68D1D37F1D95602784FB1DA5442496C514CBAF7941B3784E83DD98B77692BB0656C3934F00A2DDCCA5BC5397FFEF58899D21018369DD1215E863F246A26A6D86E1F55F284C0E862A7566808DA803ECB01CB8BFA1B3BD832C9E830DF84A9EBBC085E692BCD170BB295636ECB54E870BD55CA98D05F57ABC69BB645D95497E0162A6E76E922717",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-s26-fe?category=Product&page=1",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-s26-fe-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-s26-series.webp",
+      "models": [
+        "samsung-s26",
+        "samsung-s26-plus",
+        "samsung-s26-ultra"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26_Cobalt-Violet_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26-Plus_Cobalt-Violet_163x346.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/s2602/specs/Galaxy-S26-Ultra_Cobalt-Violet_163x346.jpg"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-s25-fe": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/5A8FA2805C5CB33059EB637DB9D5CB1B78F0D26803BC593F5E9B9EEF5CA720394C8C52C57F0E06336E0F938381A155A668885C67AF9EB0908A66A7B5CE58DA1E7C2456C97DCB61AD6C28E05CBE9421DFAAA252E03BB8FF9421C6A8946792E018E2CF386025085A70A63CEB2BC9B069A4FDFABDBAA183EED6A0F801CA3F20374B",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-s25-fe",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-s25-fe-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-s25-series.webp",
+      "models": [
+        "samsung-s25",
+        "samsung-s25-plus",
+        "samsung-s25-ultra"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25/specs/163x346_Icyblue_P1.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25-plus/specs/163x346_Navy_P2.jpg",
+        "https://images.samsung.com/is/image/samsung/assets/my/2501/smartphones/galaxy-s25-ultra/specs/163x346_Titanium_Silverblue_P3.jpg"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-tab-s12-ultra-wifi": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/7A8ADFCD7FF5C959A962BA721938653E82772197CBE70AD0279B931C70D05F855108783CEC062A15B35611BF7F21FBC81653F0EC7372316744B61983F912313B457E334D88329C16AD2096DCB5B6D049C5E41A339637ECD4A70A0820D48010AF00EFC3A919DF57BA481B8F2D5E7C393DD25361D152D1DB9C599B7AFE606B19CD76CD83DFD5BF7E545D861B49297A14CC",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-tab-s12-ultra",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-tab-s12-ultra-wifi-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-tab-s12-series.webp",
+      "models": [
+        "samsung-tab-s12-ultra-wifi",
+        "samsung-tab-s12-plus-wifi"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/7A8ADFCD7FF5C959A962BA721938653E82772197CBE70AD0279B931C70D05F855108783CEC062A15B35611BF7F21FBC81653F0EC7372316744B61983F912313B457E334D88329C16AD2096DCB5B6D049C5E41A339637ECD4A70A0820D48010AF00EFC3A919DF57BA481B8F2D5E7C393DD25361D152D1DB9C599B7AFE606B19CD76CD83DFD5BF7E545D861B49297A14CC",
+        "https://api.samsungmobilepress.com/file/FEA1896536ED27A417163ABB57D616FDFAEE60A5767E32EDB8E7A6AD51BAB7C3A83BD64FD79BB6C9499A0DD4746AD484DDEFA3F754A0ED5583214ADF7299BA518BD61C96ADB6C331E9924BE0C3ABE0B82432FB3C952F2A1B04D2ABB1AD5F4ED76751251850575667DF8AD854CD22F475FE6519AB63AF5A79E693AB36344998BF90B1056B413E4D9B321D11A726D79E53"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-tab-s12-ultra-5g": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/7A8ADFCD7FF5C959A962BA721938653E82772197CBE70AD0279B931C70D05F855108783CEC062A15B35611BF7F21FBC81653F0EC7372316744B61983F912313B457E334D88329C16AD2096DCB5B6D049C5E41A339637ECD4A70A0820D48010AF00EFC3A919DF57BA481B8F2D5E7C393DD25361D152D1DB9C599B7AFE606B19CD76CD83DFD5BF7E545D861B49297A14CC",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-tab-s12-ultra",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-tab-s12-ultra-5g-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-tab-s12-series.webp",
+      "models": [
+        "samsung-tab-s12-ultra-wifi",
+        "samsung-tab-s12-plus-wifi"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/7A8ADFCD7FF5C959A962BA721938653E82772197CBE70AD0279B931C70D05F855108783CEC062A15B35611BF7F21FBC81653F0EC7372316744B61983F912313B457E334D88329C16AD2096DCB5B6D049C5E41A339637ECD4A70A0820D48010AF00EFC3A919DF57BA481B8F2D5E7C393DD25361D152D1DB9C599B7AFE606B19CD76CD83DFD5BF7E545D861B49297A14CC",
+        "https://api.samsungmobilepress.com/file/FEA1896536ED27A417163ABB57D616FDFAEE60A5767E32EDB8E7A6AD51BAB7C3A83BD64FD79BB6C9499A0DD4746AD484DDEFA3F754A0ED5583214ADF7299BA518BD61C96ADB6C331E9924BE0C3ABE0B82432FB3C952F2A1B04D2ABB1AD5F4ED76751251850575667DF8AD854CD22F475FE6519AB63AF5A79E693AB36344998BF90B1056B413E4D9B321D11A726D79E53"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-tab-s12-plus-wifi": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/FEA1896536ED27A417163ABB57D616FDFAEE60A5767E32EDB8E7A6AD51BAB7C3A83BD64FD79BB6C9499A0DD4746AD484DDEFA3F754A0ED5583214ADF7299BA518BD61C96ADB6C331E9924BE0C3ABE0B82432FB3C952F2A1B04D2ABB1AD5F4ED76751251850575667DF8AD854CD22F475FE6519AB63AF5A79E693AB36344998BF90B1056B413E4D9B321D11A726D79E53",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-tab-s12",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-tab-s12-plus-wifi-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-tab-s12-series.webp",
+      "models": [
+        "samsung-tab-s12-ultra-wifi",
+        "samsung-tab-s12-plus-wifi"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/7A8ADFCD7FF5C959A962BA721938653E82772197CBE70AD0279B931C70D05F855108783CEC062A15B35611BF7F21FBC81653F0EC7372316744B61983F912313B457E334D88329C16AD2096DCB5B6D049C5E41A339637ECD4A70A0820D48010AF00EFC3A919DF57BA481B8F2D5E7C393DD25361D152D1DB9C599B7AFE606B19CD76CD83DFD5BF7E545D861B49297A14CC",
+        "https://api.samsungmobilepress.com/file/FEA1896536ED27A417163ABB57D616FDFAEE60A5767E32EDB8E7A6AD51BAB7C3A83BD64FD79BB6C9499A0DD4746AD484DDEFA3F754A0ED5583214ADF7299BA518BD61C96ADB6C331E9924BE0C3ABE0B82432FB3C952F2A1B04D2ABB1AD5F4ED76751251850575667DF8AD854CD22F475FE6519AB63AF5A79E693AB36344998BF90B1056B413E4D9B321D11A726D79E53"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-tab-s12-plus-5g": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/FEA1896536ED27A417163ABB57D616FDFAEE60A5767E32EDB8E7A6AD51BAB7C3A83BD64FD79BB6C9499A0DD4746AD484DDEFA3F754A0ED5583214ADF7299BA518BD61C96ADB6C331E9924BE0C3ABE0B82432FB3C952F2A1B04D2ABB1AD5F4ED76751251850575667DF8AD854CD22F475FE6519AB63AF5A79E693AB36344998BF90B1056B413E4D9B321D11A726D79E53",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-tab-s12",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-tab-s12-plus-5g-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-tab-s12-series.webp",
+      "models": [
+        "samsung-tab-s12-ultra-wifi",
+        "samsung-tab-s12-plus-wifi"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/7A8ADFCD7FF5C959A962BA721938653E82772197CBE70AD0279B931C70D05F855108783CEC062A15B35611BF7F21FBC81653F0EC7372316744B61983F912313B457E334D88329C16AD2096DCB5B6D049C5E41A339637ECD4A70A0820D48010AF00EFC3A919DF57BA481B8F2D5E7C393DD25361D152D1DB9C599B7AFE606B19CD76CD83DFD5BF7E545D861B49297A14CC",
+        "https://api.samsungmobilepress.com/file/FEA1896536ED27A417163ABB57D616FDFAEE60A5767E32EDB8E7A6AD51BAB7C3A83BD64FD79BB6C9499A0DD4746AD484DDEFA3F754A0ED5583214ADF7299BA518BD61C96ADB6C331E9924BE0C3ABE0B82432FB3C952F2A1B04D2ABB1AD5F4ED76751251850575667DF8AD854CD22F475FE6519AB63AF5A79E693AB36344998BF90B1056B413E4D9B321D11A726D79E53"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-watch8-40-bt": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/FBDB4726808857718C0B5C6D8C1ECF56731579C1AD7DE28F2D2008D563F2CC70017A7590F66C6673055F88591A1B2C633CC1C1B351B2169E272AF0EFE2A785197F860BAA4E49417C902C3BC64A08A6D5F0AA249D648F1CF281274F3E7799FD8EC32E7DF23439C4353D478556CBC57DD32E5636DE6C04B7E26DBCBAD23129D4EFEB3F0BEFA712D4793A2B0EFE84D89504",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-watch8",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-watch8-40-bt-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-watch8-series.webp",
+      "models": [
+        "samsung-watch8-40-bt",
+        "samsung-watch8-44-bt",
+        "samsung-watch8-classic-bt"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/FBDB4726808857718C0B5C6D8C1ECF56731579C1AD7DE28F2D2008D563F2CC70017A7590F66C6673055F88591A1B2C633CC1C1B351B2169E272AF0EFE2A785197F860BAA4E49417C902C3BC64A08A6D5F0AA249D648F1CF281274F3E7799FD8EC32E7DF23439C4353D478556CBC57DD32E5636DE6C04B7E26DBCBAD23129D4EFEB3F0BEFA712D4793A2B0EFE84D89504",
+        "https://api.samsungmobilepress.com/file/34F710E7F113812704D09E14DD8E439BF6C11473A76722A2A077C66CCE3A6C158FA0098893FF95313A93189603E56BB296F63795B3DFEFB367EA73218835582F9C942F1D160B107A0103820BC2C0B527832608746FE7C3B8B06AD9550CE9D4180832690EB979CBC7BD8E492E2DCEF5E0BDA1ABB63CECC9FD399C9933E5880867AC682E2C479815E5C44750DAF48F4E23",
+        "https://api.samsungmobilepress.com/file/5495BF8144384EE8F4F31254738F9871BE8B11EB552D4F792499937805A123A53F051E9A7FAC6A8499AC9150BD986600DE33B0D2CFACD9366B09B2236275808A365F198DAB89B4ED9C19B4469290D41ED67D25E9E2C78856B69FF004CD241287E29EA0C5F10FCFF6034D6FDBC5CCE88D9501769CA79AA6D90082761A2D8ACD51056A27706657D24F572CC88E2732F47F"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-watch8-40-lte": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/FBDB4726808857718C0B5C6D8C1ECF56731579C1AD7DE28F2D2008D563F2CC70017A7590F66C6673055F88591A1B2C633CC1C1B351B2169E272AF0EFE2A785197F860BAA4E49417C902C3BC64A08A6D5F0AA249D648F1CF281274F3E7799FD8EC32E7DF23439C4353D478556CBC57DD32E5636DE6C04B7E26DBCBAD23129D4EFEB3F0BEFA712D4793A2B0EFE84D89504",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-watch8",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-watch8-40-lte-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-watch8-series.webp",
+      "models": [
+        "samsung-watch8-40-bt",
+        "samsung-watch8-44-bt",
+        "samsung-watch8-classic-bt"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/FBDB4726808857718C0B5C6D8C1ECF56731579C1AD7DE28F2D2008D563F2CC70017A7590F66C6673055F88591A1B2C633CC1C1B351B2169E272AF0EFE2A785197F860BAA4E49417C902C3BC64A08A6D5F0AA249D648F1CF281274F3E7799FD8EC32E7DF23439C4353D478556CBC57DD32E5636DE6C04B7E26DBCBAD23129D4EFEB3F0BEFA712D4793A2B0EFE84D89504",
+        "https://api.samsungmobilepress.com/file/34F710E7F113812704D09E14DD8E439BF6C11473A76722A2A077C66CCE3A6C158FA0098893FF95313A93189603E56BB296F63795B3DFEFB367EA73218835582F9C942F1D160B107A0103820BC2C0B527832608746FE7C3B8B06AD9550CE9D4180832690EB979CBC7BD8E492E2DCEF5E0BDA1ABB63CECC9FD399C9933E5880867AC682E2C479815E5C44750DAF48F4E23",
+        "https://api.samsungmobilepress.com/file/5495BF8144384EE8F4F31254738F9871BE8B11EB552D4F792499937805A123A53F051E9A7FAC6A8499AC9150BD986600DE33B0D2CFACD9366B09B2236275808A365F198DAB89B4ED9C19B4469290D41ED67D25E9E2C78856B69FF004CD241287E29EA0C5F10FCFF6034D6FDBC5CCE88D9501769CA79AA6D90082761A2D8ACD51056A27706657D24F572CC88E2732F47F"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-watch8-44-bt": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/34F710E7F113812704D09E14DD8E439BF6C11473A76722A2A077C66CCE3A6C158FA0098893FF95313A93189603E56BB296F63795B3DFEFB367EA73218835582F9C942F1D160B107A0103820BC2C0B527832608746FE7C3B8B06AD9550CE9D4180832690EB979CBC7BD8E492E2DCEF5E0BDA1ABB63CECC9FD399C9933E5880867AC682E2C479815E5C44750DAF48F4E23",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-watch8?category=Product&page=2",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-watch8-44-bt-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-watch8-series.webp",
+      "models": [
+        "samsung-watch8-40-bt",
+        "samsung-watch8-44-bt",
+        "samsung-watch8-classic-bt"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/FBDB4726808857718C0B5C6D8C1ECF56731579C1AD7DE28F2D2008D563F2CC70017A7590F66C6673055F88591A1B2C633CC1C1B351B2169E272AF0EFE2A785197F860BAA4E49417C902C3BC64A08A6D5F0AA249D648F1CF281274F3E7799FD8EC32E7DF23439C4353D478556CBC57DD32E5636DE6C04B7E26DBCBAD23129D4EFEB3F0BEFA712D4793A2B0EFE84D89504",
+        "https://api.samsungmobilepress.com/file/34F710E7F113812704D09E14DD8E439BF6C11473A76722A2A077C66CCE3A6C158FA0098893FF95313A93189603E56BB296F63795B3DFEFB367EA73218835582F9C942F1D160B107A0103820BC2C0B527832608746FE7C3B8B06AD9550CE9D4180832690EB979CBC7BD8E492E2DCEF5E0BDA1ABB63CECC9FD399C9933E5880867AC682E2C479815E5C44750DAF48F4E23",
+        "https://api.samsungmobilepress.com/file/5495BF8144384EE8F4F31254738F9871BE8B11EB552D4F792499937805A123A53F051E9A7FAC6A8499AC9150BD986600DE33B0D2CFACD9366B09B2236275808A365F198DAB89B4ED9C19B4469290D41ED67D25E9E2C78856B69FF004CD241287E29EA0C5F10FCFF6034D6FDBC5CCE88D9501769CA79AA6D90082761A2D8ACD51056A27706657D24F572CC88E2732F47F"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-watch8-44-lte": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/34F710E7F113812704D09E14DD8E439BF6C11473A76722A2A077C66CCE3A6C158FA0098893FF95313A93189603E56BB296F63795B3DFEFB367EA73218835582F9C942F1D160B107A0103820BC2C0B527832608746FE7C3B8B06AD9550CE9D4180832690EB979CBC7BD8E492E2DCEF5E0BDA1ABB63CECC9FD399C9933E5880867AC682E2C479815E5C44750DAF48F4E23",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-watch8?category=Product&page=2",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-watch8-44-lte-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-watch8-series.webp",
+      "models": [
+        "samsung-watch8-40-bt",
+        "samsung-watch8-44-bt",
+        "samsung-watch8-classic-bt"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/FBDB4726808857718C0B5C6D8C1ECF56731579C1AD7DE28F2D2008D563F2CC70017A7590F66C6673055F88591A1B2C633CC1C1B351B2169E272AF0EFE2A785197F860BAA4E49417C902C3BC64A08A6D5F0AA249D648F1CF281274F3E7799FD8EC32E7DF23439C4353D478556CBC57DD32E5636DE6C04B7E26DBCBAD23129D4EFEB3F0BEFA712D4793A2B0EFE84D89504",
+        "https://api.samsungmobilepress.com/file/34F710E7F113812704D09E14DD8E439BF6C11473A76722A2A077C66CCE3A6C158FA0098893FF95313A93189603E56BB296F63795B3DFEFB367EA73218835582F9C942F1D160B107A0103820BC2C0B527832608746FE7C3B8B06AD9550CE9D4180832690EB979CBC7BD8E492E2DCEF5E0BDA1ABB63CECC9FD399C9933E5880867AC682E2C479815E5C44750DAF48F4E23",
+        "https://api.samsungmobilepress.com/file/5495BF8144384EE8F4F31254738F9871BE8B11EB552D4F792499937805A123A53F051E9A7FAC6A8499AC9150BD986600DE33B0D2CFACD9366B09B2236275808A365F198DAB89B4ED9C19B4469290D41ED67D25E9E2C78856B69FF004CD241287E29EA0C5F10FCFF6034D6FDBC5CCE88D9501769CA79AA6D90082761A2D8ACD51056A27706657D24F572CC88E2732F47F"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-watch9-40-bt": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/B6541C71FBAB963EA4357C0D72D159FF8BF07CFDAF928D0DB5AE29B117BA8EF102FBC771C6613441E3614D452350FBA3ED86182E6D47A4577E87331CF4D9969FBB00785EABAD8794D0DA1A476227E1B6E6FFDAFBCFF3148A14079DB17BC3C396CD144912DAA1EFABBCFDC4EADAE4DCD7C23C123A2C324C53C2EFEE971C2F78744BBD9B931D0CFC3A0ED31EC44947E339",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-watch9?category=Product&page=1",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-watch9-40-bt-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-watch9-series.webp",
+      "models": [
+        "samsung-watch9-40-bt",
+        "samsung-watch9-44-bt"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/B6541C71FBAB963EA4357C0D72D159FF8BF07CFDAF928D0DB5AE29B117BA8EF102FBC771C6613441E3614D452350FBA3ED86182E6D47A4577E87331CF4D9969FBB00785EABAD8794D0DA1A476227E1B6E6FFDAFBCFF3148A14079DB17BC3C396CD144912DAA1EFABBCFDC4EADAE4DCD7C23C123A2C324C53C2EFEE971C2F78744BBD9B931D0CFC3A0ED31EC44947E339",
+        "https://api.samsungmobilepress.com/file/430F5E523FEC407FF0A11F27FA7B2CE87A3F45D76ADC7D27D3C3BF3D7A61760320ABDB17348AB973AA3A2360BEF509527053AA9EF77CAF1CE5944E7E9ADBA515277FB93A89CB2B53566D637A95CA1D77E5EDDDA7F189A8B9EBDE9BC854763E503E8D76FBE6DF7725615A5C2746DBE61597A2F57A5ECE127427AC08420606189A67CEB2DAEF37A593B4FB61532132AE94"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-watch9-40-lte": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/B6541C71FBAB963EA4357C0D72D159FF8BF07CFDAF928D0DB5AE29B117BA8EF102FBC771C6613441E3614D452350FBA3ED86182E6D47A4577E87331CF4D9969FBB00785EABAD8794D0DA1A476227E1B6E6FFDAFBCFF3148A14079DB17BC3C396CD144912DAA1EFABBCFDC4EADAE4DCD7C23C123A2C324C53C2EFEE971C2F78744BBD9B931D0CFC3A0ED31EC44947E339",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-watch9?category=Product&page=1",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-watch9-40-lte-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-watch9-series.webp",
+      "models": [
+        "samsung-watch9-40-bt",
+        "samsung-watch9-44-bt"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/B6541C71FBAB963EA4357C0D72D159FF8BF07CFDAF928D0DB5AE29B117BA8EF102FBC771C6613441E3614D452350FBA3ED86182E6D47A4577E87331CF4D9969FBB00785EABAD8794D0DA1A476227E1B6E6FFDAFBCFF3148A14079DB17BC3C396CD144912DAA1EFABBCFDC4EADAE4DCD7C23C123A2C324C53C2EFEE971C2F78744BBD9B931D0CFC3A0ED31EC44947E339",
+        "https://api.samsungmobilepress.com/file/430F5E523FEC407FF0A11F27FA7B2CE87A3F45D76ADC7D27D3C3BF3D7A61760320ABDB17348AB973AA3A2360BEF509527053AA9EF77CAF1CE5944E7E9ADBA515277FB93A89CB2B53566D637A95CA1D77E5EDDDA7F189A8B9EBDE9BC854763E503E8D76FBE6DF7725615A5C2746DBE61597A2F57A5ECE127427AC08420606189A67CEB2DAEF37A593B4FB61532132AE94"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-watch9-44-bt": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/430F5E523FEC407FF0A11F27FA7B2CE87A3F45D76ADC7D27D3C3BF3D7A61760320ABDB17348AB973AA3A2360BEF509527053AA9EF77CAF1CE5944E7E9ADBA515277FB93A89CB2B53566D637A95CA1D77E5EDDDA7F189A8B9EBDE9BC854763E503E8D76FBE6DF7725615A5C2746DBE61597A2F57A5ECE127427AC08420606189A67CEB2DAEF37A593B4FB61532132AE94",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-watch9?category=Product&page=2",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-watch9-44-bt-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-watch9-series.webp",
+      "models": [
+        "samsung-watch9-40-bt",
+        "samsung-watch9-44-bt"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/B6541C71FBAB963EA4357C0D72D159FF8BF07CFDAF928D0DB5AE29B117BA8EF102FBC771C6613441E3614D452350FBA3ED86182E6D47A4577E87331CF4D9969FBB00785EABAD8794D0DA1A476227E1B6E6FFDAFBCFF3148A14079DB17BC3C396CD144912DAA1EFABBCFDC4EADAE4DCD7C23C123A2C324C53C2EFEE971C2F78744BBD9B931D0CFC3A0ED31EC44947E339",
+        "https://api.samsungmobilepress.com/file/430F5E523FEC407FF0A11F27FA7B2CE87A3F45D76ADC7D27D3C3BF3D7A61760320ABDB17348AB973AA3A2360BEF509527053AA9EF77CAF1CE5944E7E9ADBA515277FB93A89CB2B53566D637A95CA1D77E5EDDDA7F189A8B9EBDE9BC854763E503E8D76FBE6DF7725615A5C2746DBE61597A2F57A5ECE127427AC08420606189A67CEB2DAEF37A593B4FB61532132AE94"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-watch9-44-lte": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/430F5E523FEC407FF0A11F27FA7B2CE87A3F45D76ADC7D27D3C3BF3D7A61760320ABDB17348AB973AA3A2360BEF509527053AA9EF77CAF1CE5944E7E9ADBA515277FB93A89CB2B53566D637A95CA1D77E5EDDDA7F189A8B9EBDE9BC854763E503E8D76FBE6DF7725615A5C2746DBE61597A2F57A5ECE127427AC08420606189A67CEB2DAEF37A593B4FB61532132AE94",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-watch9?category=Product&page=2",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-watch9-44-lte-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-watch9-series.webp",
+      "models": [
+        "samsung-watch9-40-bt",
+        "samsung-watch9-44-bt"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/B6541C71FBAB963EA4357C0D72D159FF8BF07CFDAF928D0DB5AE29B117BA8EF102FBC771C6613441E3614D452350FBA3ED86182E6D47A4577E87331CF4D9969FBB00785EABAD8794D0DA1A476227E1B6E6FFDAFBCFF3148A14079DB17BC3C396CD144912DAA1EFABBCFDC4EADAE4DCD7C23C123A2C324C53C2EFEE971C2F78744BBD9B931D0CFC3A0ED31EC44947E339",
+        "https://api.samsungmobilepress.com/file/430F5E523FEC407FF0A11F27FA7B2CE87A3F45D76ADC7D27D3C3BF3D7A61760320ABDB17348AB973AA3A2360BEF509527053AA9EF77CAF1CE5944E7E9ADBA515277FB93A89CB2B53566D637A95CA1D77E5EDDDA7F189A8B9EBDE9BC854763E503E8D76FBE6DF7725615A5C2746DBE61597A2F57A5ECE127427AC08420606189A67CEB2DAEF37A593B4FB61532132AE94"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-watch-ultra2": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/FF7C6B4459E4E2F4D8339C5C66A99877336021798FAEA5C48794260D404B095D52F9BBF3DB6E937125D97A78C05E7D32A6EEBE48DF3FE522BD8C21725B5E85255CF3D665B78A9AD64A724861D5EEB7104AADA14E28085F7BD3DA33A57CF84C4D1175E75811D1209CA1CD04017AEE7CBC982412D0397D1F2CC42EAA88F806EE8D86158599C24815B9BCB0684D8EB8D78F",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-watch-ultra2?category=Product&page=1",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-watch-ultra2-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-watch-ultra.webp",
+      "models": [
+        "samsung-watch-ultra-2025",
+        "samsung-watch-ultra2"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/25B24F4EE0BC7FDAF3023AABFAF9D547B1B81348393EA3CAB49269EB93460BAB3760D7F398A354B8679ACF86DB688AE0902B2779770D76B18D11957776301F84E6F7C4634B4E47A0A4EA70F827F5DDCB4E0BBD57FE8DF599AC523997E154AE385B8195827ED2595C71246A12D58E7DDBE28030965EAEC9ECC86D789970DA6422F3FA28AAD0A9B9B6981B47DC0A7DDBCA",
+        "https://api.samsungmobilepress.com/file/FF7C6B4459E4E2F4D8339C5C66A99877336021798FAEA5C48794260D404B095D52F9BBF3DB6E937125D97A78C05E7D32A6EEBE48DF3FE522BD8C21725B5E85255CF3D665B78A9AD64A724861D5EEB7104AADA14E28085F7BD3DA33A57CF84C4D1175E75811D1209CA1CD04017AEE7CBC982412D0397D1F2CC42EAA88F806EE8D86158599C24815B9BCB0684D8EB8D78F"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-buds4": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/642051B3178DBF94DF81E30AABA34FA04675EE30A3404B1C9F6361BC78973D687ABECC7330305CD989744C3E79EBD29200DDE4CE03933F3F39F58D5B974A217524BFC485F24E427F3EE8E76BCCBE00E3AAFCEADB4999624AD1592136F77EB17A568D1F93831B289864984C600C783A366D1CFD40DBE78D330ECD9CB2807806F1CE957FA0573CE558CA82F0E83E321723",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-buds4?category=Product&page=1",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-buds4-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-buds4-series.webp",
+      "models": [
+        "samsung-buds4",
+        "samsung-buds4-pro"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/642051B3178DBF94DF81E30AABA34FA04675EE30A3404B1C9F6361BC78973D687ABECC7330305CD989744C3E79EBD29200DDE4CE03933F3F39F58D5B974A217524BFC485F24E427F3EE8E76BCCBE00E3AAFCEADB4999624AD1592136F77EB17A568D1F93831B289864984C600C783A366D1CFD40DBE78D330ECD9CB2807806F1CE957FA0573CE558CA82F0E83E321723",
+        "https://api.samsungmobilepress.com/file/FDD99E898C6FA6749FEF7317EF97B62CEFB26DA746BE26FDEB44531007EEAC4BA9684AB920C08930FA7340E96328BB025058F9C9DFB69C4AE64738A0E2C3E44080085E281F377556C7263E8C6EB180C71D02B0FB0C77FFC6F48BAA60281F547482E646C7AEFBDAFF328825DCF53BBA2DD7BFF28F10CDA149439C8BABFB3CBF9B5234B12FB9665B68B0FA6B78E6025034"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-buds4-pro": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/FDD99E898C6FA6749FEF7317EF97B62CEFB26DA746BE26FDEB44531007EEAC4BA9684AB920C08930FA7340E96328BB025058F9C9DFB69C4AE64738A0E2C3E44080085E281F377556C7263E8C6EB180C71D02B0FB0C77FFC6F48BAA60281F547482E646C7AEFBDAFF328825DCF53BBA2DD7BFF28F10CDA149439C8BABFB3CBF9B5234B12FB9665B68B0FA6B78E6025034",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-buds4-pro",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-buds4-pro-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-buds4-series.webp",
+      "models": [
+        "samsung-buds4",
+        "samsung-buds4-pro"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/642051B3178DBF94DF81E30AABA34FA04675EE30A3404B1C9F6361BC78973D687ABECC7330305CD989744C3E79EBD29200DDE4CE03933F3F39F58D5B974A217524BFC485F24E427F3EE8E76BCCBE00E3AAFCEADB4999624AD1592136F77EB17A568D1F93831B289864984C600C783A366D1CFD40DBE78D330ECD9CB2807806F1CE957FA0573CE558CA82F0E83E321723",
+        "https://api.samsungmobilepress.com/file/FDD99E898C6FA6749FEF7317EF97B62CEFB26DA746BE26FDEB44531007EEAC4BA9684AB920C08930FA7340E96328BB025058F9C9DFB69C4AE64738A0E2C3E44080085E281F377556C7263E8C6EB180C71D02B0FB0C77FFC6F48BAA60281F547482E646C7AEFBDAFF328825DCF53BBA2DD7BFF28F10CDA149439C8BABFB3CBF9B5234B12FB9665B68B0FA6B78E6025034"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-a57": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/DDCF8E77D1EAF8D9B6EA8E61B064928470245F4CDA317FCE55468CC02815FE5FD901F92A514BDE48058E9668F0CFF53B7F38CE24FDB42056CDE190E30F85F8002AD90515443B075B5704B7EB11BEEF6F63F63887E305B6612A1443D793AFCC9DADD8DCC1D9D2F2771DE60E5719ED7B73BCD9F5C8128EE1080A7AA18A8DDFA120",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-a57-5g",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-a57-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-a-2026-series.webp",
+      "models": [
+        "samsung-a57",
+        "samsung-a37",
+        "samsung-a27"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/DDCF8E77D1EAF8D9B6EA8E61B064928470245F4CDA317FCE55468CC02815FE5FD901F92A514BDE48058E9668F0CFF53B7F38CE24FDB42056CDE190E30F85F8002AD90515443B075B5704B7EB11BEEF6F63F63887E305B6612A1443D793AFCC9DADD8DCC1D9D2F2771DE60E5719ED7B73BCD9F5C8128EE1080A7AA18A8DDFA120",
+        "https://api.samsungmobilepress.com/file/D23F77E1B9B50D0B721FD1465C64AA193B9774707726DF57A68875596A5BFCCDEC5D8BC3408A34697F1A9ECBF0DB87BB267516FF4EAAF70A22799647843BD9A2AA61A2E823E044FE16341E69F36D2B36A120503493DC034AA900120EBADD7FAE0770486943F9781C5955A5C341920A4DFFECD259D3DF8AD4AAAD5AB7B2A28971ACD203724636EFBC12D344E4FD904173",
+        "https://api.samsungmobilepress.com/file/809B805839403A2B3215A570601CB1EB2D0E92A6FA8AFE167F24458FF0626883F53329201A4DF32655BE72CB477704C1971835C1A4B74622A610C56CA93DAF0D6EB9370B74F55B0652FC038C2AE41F52D812E5CDE110AA96F0002C981043D72F560A75D0944AE72C84846E72BF2E40FBEFE91BFE47CF95DC9878B085B4F3850685E813994F8C8408CA26B2700ED3F9F9"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-a37": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/D23F77E1B9B50D0B721FD1465C64AA193B9774707726DF57A68875596A5BFCCDEC5D8BC3408A34697F1A9ECBF0DB87BB267516FF4EAAF70A22799647843BD9A2AA61A2E823E044FE16341E69F36D2B36A120503493DC034AA900120EBADD7FAE0770486943F9781C5955A5C341920A4DFFECD259D3DF8AD4AAAD5AB7B2A28971ACD203724636EFBC12D344E4FD904173",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-a37-5g",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-a37-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-a-2026-series.webp",
+      "models": [
+        "samsung-a57",
+        "samsung-a37",
+        "samsung-a27"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/DDCF8E77D1EAF8D9B6EA8E61B064928470245F4CDA317FCE55468CC02815FE5FD901F92A514BDE48058E9668F0CFF53B7F38CE24FDB42056CDE190E30F85F8002AD90515443B075B5704B7EB11BEEF6F63F63887E305B6612A1443D793AFCC9DADD8DCC1D9D2F2771DE60E5719ED7B73BCD9F5C8128EE1080A7AA18A8DDFA120",
+        "https://api.samsungmobilepress.com/file/D23F77E1B9B50D0B721FD1465C64AA193B9774707726DF57A68875596A5BFCCDEC5D8BC3408A34697F1A9ECBF0DB87BB267516FF4EAAF70A22799647843BD9A2AA61A2E823E044FE16341E69F36D2B36A120503493DC034AA900120EBADD7FAE0770486943F9781C5955A5C341920A4DFFECD259D3DF8AD4AAAD5AB7B2A28971ACD203724636EFBC12D344E4FD904173",
+        "https://api.samsungmobilepress.com/file/809B805839403A2B3215A570601CB1EB2D0E92A6FA8AFE167F24458FF0626883F53329201A4DF32655BE72CB477704C1971835C1A4B74622A610C56CA93DAF0D6EB9370B74F55B0652FC038C2AE41F52D812E5CDE110AA96F0002C981043D72F560A75D0944AE72C84846E72BF2E40FBEFE91BFE47CF95DC9878B085B4F3850685E813994F8C8408CA26B2700ED3F9F9"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-tab-s11-wifi": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/86F49613779C84A43F1BE6482C664BAD343CD41BD448304A091BB8795924A3B652ACE3C07EE9E2FB4765D739B9DD4695085CD3B886FE9CF9043B3C0FAA92C98B685EEF80933BDF2FC8C318419A8F9C62658BFD3E65529B18C43AEB2FD24E58C406B1A4E0FF5D47450217889AF6E362FCA517C8E5C5030212AB37C16D0A32E725",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-tab-s11",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-tab-s11-wifi-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-tab-s11-series.webp",
+      "models": [
+        "samsung-tab-s11-wifi",
+        "samsung-tab-s11-ultra-wifi"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/86F49613779C84A43F1BE6482C664BAD343CD41BD448304A091BB8795924A3B652ACE3C07EE9E2FB4765D739B9DD4695085CD3B886FE9CF9043B3C0FAA92C98B685EEF80933BDF2FC8C318419A8F9C62658BFD3E65529B18C43AEB2FD24E58C406B1A4E0FF5D47450217889AF6E362FCA517C8E5C5030212AB37C16D0A32E725",
+        "https://api.samsungmobilepress.com/file/DBAAAE863DE1AFB9798EE4C76DB5361FD5B49D7FB3276180771CD5E40C89C3C81E6F3175027DA5807C6EF20B4712D3D1C79C51D08F620F3E3D2FBDAC6592EC9EE61126460F46AF73C42FAEFAB235CB2061E509E2C4AD99012093ADECAF226C65B8F9C38583640B0FB206579B546D3DE5D5237B39121BABEF21F0B1587E1516CCD53013A140AC3CA0CC78448620BA88A6"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-tab-s11-5g": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/86F49613779C84A43F1BE6482C664BAD343CD41BD448304A091BB8795924A3B652ACE3C07EE9E2FB4765D739B9DD4695085CD3B886FE9CF9043B3C0FAA92C98B685EEF80933BDF2FC8C318419A8F9C62658BFD3E65529B18C43AEB2FD24E58C406B1A4E0FF5D47450217889AF6E362FCA517C8E5C5030212AB37C16D0A32E725",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-tab-s11",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-tab-s11-5g-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-tab-s11-series.webp",
+      "models": [
+        "samsung-tab-s11-wifi",
+        "samsung-tab-s11-ultra-wifi"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/86F49613779C84A43F1BE6482C664BAD343CD41BD448304A091BB8795924A3B652ACE3C07EE9E2FB4765D739B9DD4695085CD3B886FE9CF9043B3C0FAA92C98B685EEF80933BDF2FC8C318419A8F9C62658BFD3E65529B18C43AEB2FD24E58C406B1A4E0FF5D47450217889AF6E362FCA517C8E5C5030212AB37C16D0A32E725",
+        "https://api.samsungmobilepress.com/file/DBAAAE863DE1AFB9798EE4C76DB5361FD5B49D7FB3276180771CD5E40C89C3C81E6F3175027DA5807C6EF20B4712D3D1C79C51D08F620F3E3D2FBDAC6592EC9EE61126460F46AF73C42FAEFAB235CB2061E509E2C4AD99012093ADECAF226C65B8F9C38583640B0FB206579B546D3DE5D5237B39121BABEF21F0B1587E1516CCD53013A140AC3CA0CC78448620BA88A6"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-smarttag2": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/p6pim/my/ei-t5600bbegww/gallery/my-galaxy-smarttag2-ei-t5600-ei-t5600bbegww-538550486?$Q90_2052_1641_JPG$",
+      "page": "https://www.samsung.com/my/mobile-accessories/galaxy-smarttag2-black-ei-t5600bbegww/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-smarttag2-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-samsung-accessories.webp",
+      "models": [
+        "samsung-smarttag2"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/p6pim/my/ei-t5600bbegww/gallery/my-galaxy-smarttag2-ei-t5600-ei-t5600bbegww-538550486?$Q90_2052_1641_JPG$"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-watch8-classic-bt": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/5495BF8144384EE8F4F31254738F9871BE8B11EB552D4F792499937805A123A53F051E9A7FAC6A8499AC9150BD986600DE33B0D2CFACD9366B09B2236275808A365F198DAB89B4ED9C19B4469290D41ED67D25E9E2C78856B69FF004CD241287E29EA0C5F10FCFF6034D6FDBC5CCE88D9501769CA79AA6D90082761A2D8ACD51056A27706657D24F572CC88E2732F47F",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-watch8-classic?category=Product&page=1",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-watch8-classic-bt-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-watch8-series.webp",
+      "models": [
+        "samsung-watch8-40-bt",
+        "samsung-watch8-44-bt",
+        "samsung-watch8-classic-bt"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/FBDB4726808857718C0B5C6D8C1ECF56731579C1AD7DE28F2D2008D563F2CC70017A7590F66C6673055F88591A1B2C633CC1C1B351B2169E272AF0EFE2A785197F860BAA4E49417C902C3BC64A08A6D5F0AA249D648F1CF281274F3E7799FD8EC32E7DF23439C4353D478556CBC57DD32E5636DE6C04B7E26DBCBAD23129D4EFEB3F0BEFA712D4793A2B0EFE84D89504",
+        "https://api.samsungmobilepress.com/file/34F710E7F113812704D09E14DD8E439BF6C11473A76722A2A077C66CCE3A6C158FA0098893FF95313A93189603E56BB296F63795B3DFEFB367EA73218835582F9C942F1D160B107A0103820BC2C0B527832608746FE7C3B8B06AD9550CE9D4180832690EB979CBC7BD8E492E2DCEF5E0BDA1ABB63CECC9FD399C9933E5880867AC682E2C479815E5C44750DAF48F4E23",
+        "https://api.samsungmobilepress.com/file/5495BF8144384EE8F4F31254738F9871BE8B11EB552D4F792499937805A123A53F051E9A7FAC6A8499AC9150BD986600DE33B0D2CFACD9366B09B2236275808A365F198DAB89B4ED9C19B4469290D41ED67D25E9E2C78856B69FF004CD241287E29EA0C5F10FCFF6034D6FDBC5CCE88D9501769CA79AA6D90082761A2D8ACD51056A27706657D24F572CC88E2732F47F"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-watch8-classic-lte": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/5495BF8144384EE8F4F31254738F9871BE8B11EB552D4F792499937805A123A53F051E9A7FAC6A8499AC9150BD986600DE33B0D2CFACD9366B09B2236275808A365F198DAB89B4ED9C19B4469290D41ED67D25E9E2C78856B69FF004CD241287E29EA0C5F10FCFF6034D6FDBC5CCE88D9501769CA79AA6D90082761A2D8ACD51056A27706657D24F572CC88E2732F47F",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-watch8-classic?category=Product&page=1",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-watch8-classic-lte-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-watch8-series.webp",
+      "models": [
+        "samsung-watch8-40-bt",
+        "samsung-watch8-44-bt",
+        "samsung-watch8-classic-bt"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/FBDB4726808857718C0B5C6D8C1ECF56731579C1AD7DE28F2D2008D563F2CC70017A7590F66C6673055F88591A1B2C633CC1C1B351B2169E272AF0EFE2A785197F860BAA4E49417C902C3BC64A08A6D5F0AA249D648F1CF281274F3E7799FD8EC32E7DF23439C4353D478556CBC57DD32E5636DE6C04B7E26DBCBAD23129D4EFEB3F0BEFA712D4793A2B0EFE84D89504",
+        "https://api.samsungmobilepress.com/file/34F710E7F113812704D09E14DD8E439BF6C11473A76722A2A077C66CCE3A6C158FA0098893FF95313A93189603E56BB296F63795B3DFEFB367EA73218835582F9C942F1D160B107A0103820BC2C0B527832608746FE7C3B8B06AD9550CE9D4180832690EB979CBC7BD8E492E2DCEF5E0BDA1ABB63CECC9FD399C9933E5880867AC682E2C479815E5C44750DAF48F4E23",
+        "https://api.samsungmobilepress.com/file/5495BF8144384EE8F4F31254738F9871BE8B11EB552D4F792499937805A123A53F051E9A7FAC6A8499AC9150BD986600DE33B0D2CFACD9366B09B2236275808A365F198DAB89B4ED9C19B4469290D41ED67D25E9E2C78856B69FF004CD241287E29EA0C5F10FCFF6034D6FDBC5CCE88D9501769CA79AA6D90082761A2D8ACD51056A27706657D24F572CC88E2732F47F"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-watch-ultra-2025": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/25B24F4EE0BC7FDAF3023AABFAF9D547B1B81348393EA3CAB49269EB93460BAB3760D7F398A354B8679ACF86DB688AE0902B2779770D76B18D11957776301F84E6F7C4634B4E47A0A4EA70F827F5DDCB4E0BBD57FE8DF599AC523997E154AE385B8195827ED2595C71246A12D58E7DDBE28030965EAEC9ECC86D789970DA6422F3FA28AAD0A9B9B6981B47DC0A7DDBCA",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-watch-ultra?category=Product&page=2",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-watch-ultra-2025-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-watch-ultra.webp",
+      "models": [
+        "samsung-watch-ultra-2025",
+        "samsung-watch-ultra2"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/25B24F4EE0BC7FDAF3023AABFAF9D547B1B81348393EA3CAB49269EB93460BAB3760D7F398A354B8679ACF86DB688AE0902B2779770D76B18D11957776301F84E6F7C4634B4E47A0A4EA70F827F5DDCB4E0BBD57FE8DF599AC523997E154AE385B8195827ED2595C71246A12D58E7DDBE28030965EAEC9ECC86D789970DA6422F3FA28AAD0A9B9B6981B47DC0A7DDBCA",
+        "https://api.samsungmobilepress.com/file/FF7C6B4459E4E2F4D8339C5C66A99877336021798FAEA5C48794260D404B095D52F9BBF3DB6E937125D97A78C05E7D32A6EEBE48DF3FE522BD8C21725B5E85255CF3D665B78A9AD64A724861D5EEB7104AADA14E28085F7BD3DA33A57CF84C4D1175E75811D1209CA1CD04017AEE7CBC982412D0397D1F2CC42EAA88F806EE8D86158599C24815B9BCB0684D8EB8D78F"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-a27": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/809B805839403A2B3215A570601CB1EB2D0E92A6FA8AFE167F24458FF0626883F53329201A4DF32655BE72CB477704C1971835C1A4B74622A610C56CA93DAF0D6EB9370B74F55B0652FC038C2AE41F52D812E5CDE110AA96F0002C981043D72F560A75D0944AE72C84846E72BF2E40FBEFE91BFE47CF95DC9878B085B4F3850685E813994F8C8408CA26B2700ED3F9F9",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-a27-5g?category=Product&page=1",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-a27-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-a-2026-series.webp",
+      "models": [
+        "samsung-a57",
+        "samsung-a37",
+        "samsung-a27"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/DDCF8E77D1EAF8D9B6EA8E61B064928470245F4CDA317FCE55468CC02815FE5FD901F92A514BDE48058E9668F0CFF53B7F38CE24FDB42056CDE190E30F85F8002AD90515443B075B5704B7EB11BEEF6F63F63887E305B6612A1443D793AFCC9DADD8DCC1D9D2F2771DE60E5719ED7B73BCD9F5C8128EE1080A7AA18A8DDFA120",
+        "https://api.samsungmobilepress.com/file/D23F77E1B9B50D0B721FD1465C64AA193B9774707726DF57A68875596A5BFCCDEC5D8BC3408A34697F1A9ECBF0DB87BB267516FF4EAAF70A22799647843BD9A2AA61A2E823E044FE16341E69F36D2B36A120503493DC034AA900120EBADD7FAE0770486943F9781C5955A5C341920A4DFFECD259D3DF8AD4AAAD5AB7B2A28971ACD203724636EFBC12D344E4FD904173",
+        "https://api.samsungmobilepress.com/file/809B805839403A2B3215A570601CB1EB2D0E92A6FA8AFE167F24458FF0626883F53329201A4DF32655BE72CB477704C1971835C1A4B74622A610C56CA93DAF0D6EB9370B74F55B0652FC038C2AE41F52D812E5CDE110AA96F0002C981043D72F560A75D0944AE72C84846E72BF2E40FBEFE91BFE47CF95DC9878B085B4F3850685E813994F8C8408CA26B2700ED3F9F9"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-tab-s11-ultra-wifi": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/DBAAAE863DE1AFB9798EE4C76DB5361FD5B49D7FB3276180771CD5E40C89C3C81E6F3175027DA5807C6EF20B4712D3D1C79C51D08F620F3E3D2FBDAC6592EC9EE61126460F46AF73C42FAEFAB235CB2061E509E2C4AD99012093ADECAF226C65B8F9C38583640B0FB206579B546D3DE5D5237B39121BABEF21F0B1587E1516CCD53013A140AC3CA0CC78448620BA88A6",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-tab-s11-ultra",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-tab-s11-ultra-wifi-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-tab-s11-series.webp",
+      "models": [
+        "samsung-tab-s11-wifi",
+        "samsung-tab-s11-ultra-wifi"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/86F49613779C84A43F1BE6482C664BAD343CD41BD448304A091BB8795924A3B652ACE3C07EE9E2FB4765D739B9DD4695085CD3B886FE9CF9043B3C0FAA92C98B685EEF80933BDF2FC8C318419A8F9C62658BFD3E65529B18C43AEB2FD24E58C406B1A4E0FF5D47450217889AF6E362FCA517C8E5C5030212AB37C16D0A32E725",
+        "https://api.samsungmobilepress.com/file/DBAAAE863DE1AFB9798EE4C76DB5361FD5B49D7FB3276180771CD5E40C89C3C81E6F3175027DA5807C6EF20B4712D3D1C79C51D08F620F3E3D2FBDAC6592EC9EE61126460F46AF73C42FAEFAB235CB2061E509E2C4AD99012093ADECAF226C65B8F9C38583640B0FB206579B546D3DE5D5237B39121BABEF21F0B1587E1516CCD53013A140AC3CA0CC78448620BA88A6"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-tab-s11-ultra-5g": {
+    "model": {
+      "source": "https://api.samsungmobilepress.com/file/DBAAAE863DE1AFB9798EE4C76DB5361FD5B49D7FB3276180771CD5E40C89C3C81E6F3175027DA5807C6EF20B4712D3D1C79C51D08F620F3E3D2FBDAC6592EC9EE61126460F46AF73C42FAEFAB235CB2061E509E2C4AD99012093ADECAF226C65B8F9C38583640B0FB206579B546D3DE5D5237B39121BABEF21F0B1587E1516CCD53013A140AC3CA0CC78448620BA88A6",
+      "page": "https://api.samsungmobilepress.com/media-assets/galaxy-tab-s11-ultra",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-tab-s11-ultra-5g-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-galaxy-tab-s11-series.webp",
+      "models": [
+        "samsung-tab-s11-wifi",
+        "samsung-tab-s11-ultra-wifi"
+      ],
+      "source": [
+        "https://api.samsungmobilepress.com/file/86F49613779C84A43F1BE6482C664BAD343CD41BD448304A091BB8795924A3B652ACE3C07EE9E2FB4765D739B9DD4695085CD3B886FE9CF9043B3C0FAA92C98B685EEF80933BDF2FC8C318419A8F9C62658BFD3E65529B18C43AEB2FD24E58C406B1A4E0FF5D47450217889AF6E362FCA517C8E5C5030212AB37C16D0A32E725",
+        "https://api.samsungmobilepress.com/file/DBAAAE863DE1AFB9798EE4C76DB5361FD5B49D7FB3276180771CD5E40C89C3C81E6F3175027DA5807C6EF20B4712D3D1C79C51D08F620F3E3D2FBDAC6592EC9EE61126460F46AF73C42FAEFAB235CB2061E509E2C4AD99012093ADECAF226C65B8F9C38583640B0FB206579B546D3DE5D5237B39121BABEF21F0B1587E1516CCD53013A140AC3CA0CC78448620BA88A6"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-odyssey-g80sh-27": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/p6pim/my/ls27hg802sexxs/gallery/my-odyssey-oled-g8-g80sh-ls27hg802sexxs-552014136?$1164_776_PNG$=",
+      "page": "https://www.samsung.com/my/monitors/gaming/odyssey-oled-g8-g80sh-27-inch-4k-uhd-240hz-ls27hg802sexxs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-odyssey-g80sh-27-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-samsung-odyssey-oled.webp",
+      "models": [
+        "samsung-odyssey-g80sh-27",
+        "samsung-odyssey-g80sh-32"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/p6pim/my/ls27hg802sexxs/gallery/my-odyssey-oled-g8-g80sh-ls27hg802sexxs-552014136?$1164_776_PNG$=",
+        "https://images.samsung.com/is/image/samsung/p6pim/my/ls32hg802sexxs/gallery/my-odyssey-oled-g8-g80sh-ls32hg802sexxs-552014192?$1164_776_PNG$"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
+  },
+  "samsung-odyssey-g80sh-32": {
+    "model": {
+      "source": "https://images.samsung.com/is/image/samsung/p6pim/my/ls32hg802sexxs/gallery/my-odyssey-oled-g8-g80sh-ls32hg802sexxs-552014192?$1164_776_PNG$",
+      "page": "https://www.samsung.com/my/monitors/gaming/odyssey-oled-g8-g80sh-32-inch-4k-uhd-240hz-ls32hg802sexxs/",
+      "review": "automatic candidate; visually verify model and angle",
+      "file": "samsung-odyssey-g80sh-32-standard.webp",
+      "standard_style": true
+    },
+    "series": {
+      "file": "samsung-series-samsung-odyssey-oled.webp",
+      "models": [
+        "samsung-odyssey-g80sh-27",
+        "samsung-odyssey-g80sh-32"
+      ],
+      "source": [
+        "https://images.samsung.com/is/image/samsung/p6pim/my/ls27hg802sexxs/gallery/my-odyssey-oled-g8-g80sh-ls27hg802sexxs-552014136?$1164_776_PNG$=",
+        "https://images.samsung.com/is/image/samsung/p6pim/my/ls32hg802sexxs/gallery/my-odyssey-oled-g8-g80sh-ls32hg802sexxs-552014192?$1164_776_PNG$"
+      ],
+      "review": "Composition of candidate reference photographs; verify before publishing"
+    }
   }
 }

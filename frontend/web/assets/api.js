@@ -1,8 +1,13 @@
 import { API_BASE } from './config.js';
 const BASE = API_BASE.replace(/\/$/, '');
 const KEY = 'secondlife-access-token:' + (BASE || location.origin);
-export const sessionToken = () => sessionStorage.getItem(KEY) || '';
-export const saveToken = token => token ? sessionStorage.setItem(KEY, token) : sessionStorage.removeItem(KEY);
+// SecondLife remember and footer v1
+export const remembersSession = () => !!localStorage.getItem(KEY);
+export const sessionToken = () => sessionStorage.getItem(KEY) || localStorage.getItem(KEY) || '';
+export const saveToken = (token, remember=remembersSession()) => {
+  sessionStorage.removeItem(KEY); localStorage.removeItem(KEY);
+  if(token) (remember ? localStorage : sessionStorage).setItem(KEY, token);
+};
 export class ApiError extends Error { constructor(message, status) { super(message); this.status = status; } }
 export async function api(path, body) {
   const controller = new AbortController();
