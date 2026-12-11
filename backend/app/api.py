@@ -208,6 +208,8 @@ def execute(name: str, body: Command, request: Request):
     with transaction(request.app) as u:
         actor=authenticate(request,u)
         result=command(u,actor,name,body.data,request.app.state.settings)
+        if name == 'wishlist.set':
+            return {'result': result}
         # Return the authoritative state from the same transaction snapshot.
         return {'result':result,'state':state(u,session_actor(u.one('users',actor['user_id']), actor['role']))}
 

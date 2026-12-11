@@ -61,16 +61,17 @@ class Repository:
                 self.metadata.reflect(bind=connection, only=TABLES)
         tables = {name: self.metadata.tables['public.' + name] for name in TABLES}
         count = sum(len(t.c) for t in tables.values())
+        base_count = count - int('original_price' in tables['products'].c)
         extension = {'address_label','address_parts','is_default_dispatch'}
         migrated = extension.issubset(tables['addresses'].c.keys()) and 'dispatch_address_snapshot' in tables['orders'].c
-        require(count in (129,133)
+        require(base_count in (129,133)
                 and 'image_url' in tables['products'].c
                 and 'region' in tables['users'].c
                 and 'password_encoded' in tables['users'].c
                 and 'full_address' in tables['addresses'].c
                 and 'shipping_address_snapshot' in tables['orders'].c,
                 'Database schema requires 129 base fields including Users.region and Products.image_url. Apply supabase/migrations/004_seller_region.sql and 005_product_image_url.sql as needed, then restart the API.', 503)
-        require((count == 129 and not (extension & set(tables['addresses'].c.keys())) and 'dispatch_address_snapshot' not in tables['orders'].c) or (count == 133 and migrated), 'Unexpected database field layout; check migration 006_address_preferences.sql',503)
+        require((base_count == 129 and not (extension & set(tables['addresses'].c.keys())) and 'dispatch_address_snapshot' not in tables['orders'].c) or (base_count == 133 and migrated), 'Unexpected database field layout; check migration 006_address_preferences.sql',503)
         return tables
 
 

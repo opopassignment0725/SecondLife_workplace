@@ -1008,6 +1008,14 @@ The generated SQL additionally enforces at most one default address per user thr
 - `ReportsDisputes.evidence_url` remains a nullable schema field; current case creation does not implement evidence upload. This must not be confused with implemented product-photo upload.
 - Examples illustrate fields and are not a complete related dataset. Use `supabase/data_dictionary_samples.json` for the related fixture. Platform setting values remain text and are interpreted according to value_type; foreign keys and DB checks do not validate every setting's business range.
 
+### Migration 007 — public discount and independent buyer offers
+
+The baseline schema above is retained for seed/schema generator compatibility.
+Migration `007_public_discount.sql` adds nullable `Products.original_price` (`decimal(10,2)`, NULL for no discount, otherwise >= `price`). `Products.price` is the actual public selling price used by checkout. `minimum_offer_price` is a legacy field, not a buyer-negotiation floor in the updated application. A new buyer offer must be positive, at least RM 0.01, and no greater than the current selling price; seller approval is still required. Existing orders retain their unit-price snapshots. With migration 006 and 007 applied, the runtime schema has 19 tables and 134 fields; the baseline remains 129 fields.
+
+<!-- SL_DISCOUNT_ADMIN_DELIVERY_V1 -->
+Admin may advance a paid simulated shipment one stage at a time (SHIPPED → IN_TRANSIT → DELIVERED). Tracking events record ADMIN SIMULATION; buyer receipt confirmation remains required for completion. No additional fields are introduced.
+
 ### Physical implementation notes
 
 The final dictionary contains 19 tables and 129 fields. Data Format is authoritative for identifiers: UID, ADD, CAT, MOD, PROD, WISH, CART, CTI, OFR, ORD, OIT, PAY, DLV, EVT, REV, CAS and NTF are followed by exactly four digits; revisions use CLR plus four digits. Field Size 8 is the maximum text capacity. Date / Time values use UTC, represented as YYYY-MM-DD HH:MM:SS. Decimal sizes specify precision and scale, not character counts; Boolean display size does not describe PostgreSQL storage bytes.

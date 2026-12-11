@@ -2,7 +2,7 @@
 import json
 from datetime import timezone
 from decimal import Decimal, InvalidOperation
-from app.shipping import parse_eta
+from app.shipping import parse_eta, delivery_stage_ranges
 from app.catalog import parse_variant, parse_note
 
 
@@ -140,7 +140,7 @@ def state(u, actor):
         spec=parse_variant(m)
         description,battery=parse_note(p.get('appearance_note')) if spec else (p.get('appearance_note') or '',None)
         result['products'].append(dict(id=p['product_id'], title=m['model_name'], category=categories[m['category_id']],
-            modelId=p['model_id'], condition=p['condition'], price=float(p['price']), stock=p['on_hand_qty'], reserved=p['reserved_qty'],
+            modelId=p['model_id'], condition=p['condition'], price=float(p['price']), originalPrice=float(p['original_price']) if p.get('original_price') is not None else None, stock=p['on_hand_qty'], reserved=p['reserved_qty'],
             enabled=p['listing_enabled'], sellerId=p['seller_id'], minOfferPct=float(p['minimum_offer_price'] / p['price'] * 100), minimumOfferPrice=float(p['minimum_offer_price']),
             desc=description if spec else description or m['model_description'] or '', catalog=spec, batteryHealth=battery, imageUrl=p.get('image_url'), hue=160))
     for c in cart:
@@ -210,9 +210,16 @@ def state(u, actor):
     result['notices'] = [dict(id=n['notification_id'], recipientId=uid, **notification_text(n, raw), at=ms(n['created_at']), read=bool(n['read_at']))
                          for n in raw['notifications'] if n['recipient_id'] == uid]
     delivery_orders = {d['delivery_id']: oid for oid, d in deliveries.items()}
-    result['events'] = [dict(id=e['event_id'], orderId=delivery_orders[e['delivery_id']], type=e['event_type'], at=ms(e['event_time']), source={'SHIPPED':'SELLER','CANCELLED':'SELLER','IN_TRANSIT':'SYSTEM','DELIVERED':'SYSTEM' if e.get('remarks')=='DELIVERED (SYSTEM)' else 'BUYER','RECEIPT_CONFIRMED':'BUYER'}[e['event_type']])
+    result['events'] = [dict(id=e['event_id'], orderId=delivery_orders[e['delivery_id']], type=e['event_type'], at=ms(e['event_time']), source='ADMIN' if e.get('remarks') in ('IN_TRANSIT (ADMIN SIMULATION)','DELIVERED (ADMIN SIMULATION)') else {'SHIPPED':'SELLER','CANCELLED':'SELLER','IN_TRANSIT':'SYSTEM','DELIVERED':'SYSTEM' if e.get('remarks')=='DELIVERED (SYSTEM)' else 'BUYER','RECEIPT_CONFIRMED':'BUYER'}[e['event_type']])
                         for e in raw['trackingevents'] if e['delivery_id'] in delivery_orders]
     settings = {s['setting_key']: float(s['setting_value']) for s in raw['platformsettings']}
     result['settings'] = dict(paymentMinutes=settings['payment_timeout_seconds']/60, offerHours=settings['offer_expiration_seconds']/3600,
                               cooldownSeconds=settings['delivery_cooldown_seconds'])
+    # SL_SETTINGS_DELIVERY_RANGE_V1
+    if admin:
+        result['sellerReputationSettings']=dict(minimumReviews=settings['trusted_seller_min_reviews'], minimumRating=settings['trusted_seller_min_rating'])
+        # SL_DELIVERY_TWO_RANGES_V2
+        result['deliveryStageSettings']=dict(zip(('shipMin','shipMax','transitMin','transitMax'),delivery_stage_ranges(settings)))
     return result
+
+# SL_DISCOUNT_ADMIN_DELIVERY_V1

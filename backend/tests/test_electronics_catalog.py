@@ -26,10 +26,24 @@ class ElectronicsTests(TestCase):
         self.cmd(BUYER,'payment',dict(id=oid,success=True));self.assertEqual(self.u.rows('cartitems'),[])
     def test_variant_data_fits_schema(self):
         self.assertEqual(len(CATALOG['categories']),8)
+        # SL_CATALOG_TEST_SYNC: validate both allowed and forbidden combinations.
         for m in CATALOG['models']:
+            valid_count = 0
             for storage in m['storage'] or ['']:
                 for color in m['colors'] or ['']:
-                    variant(m['id'],storage,color)
+                    with self.subTest(model=m['id'], storage=storage, color=color):
+                        allowed = not m.get('allowed') or color in m['allowed'].get(storage, [])
+                        if allowed:
+                            model, key, title = variant(m['id'], storage, color)
+                            self.assertEqual(model['id'], m['id'])
+                            self.assertLessEqual(len(key), 120)
+                            self.assertLessEqual(len(title), 120)
+                            valid_count += 1
+                        else:
+                            with self.assertRaises(HTTPException) as exc:
+                                variant(m['id'], storage, color)
+                            self.assertEqual(exc.exception.status_code, 400)
+            self.assertGreater(valid_count, 0, m['id'])
         with self.assertRaises(HTTPException):variant(CATALOG['models'][0]['id'],'999TB','unknown')
     def test_variant_reused_and_battery_roundtrip(self):
         m=CATALOG['models'][0]; spec=dict(model=m['id'],storage=(m['storage'] or [''])[0],color=(m['colors'] or [''])[0])

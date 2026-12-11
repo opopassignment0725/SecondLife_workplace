@@ -9,7 +9,7 @@ from sqlalchemy import select
 from app.repository import require, fail, string, integer, money, utcnow
 from app.views import resolution, approved_payouts, payout_limit, ms
 from app.addresses import extended, address_command, dispatch_snapshot
-from app.shipping import COURIERS, deadlines, eta_note, parse_eta
+from app.shipping import COURIERS, deadlines, eta_note, parse_eta, delivery_stage_ranges, STAGE_KEYS, valid_stage_ranges
 from app.catalog import CONDITIONS, find_or_create_model, ensure_categories, listing_note, parse_variant, CATALOG
 
 
@@ -152,7 +152,7 @@ def checkout(u, actor, data):
             offer = owned(u, 'offers', expected['offerId'], actor, 'buyer_id')
             require(offer['product_id'] == p['product_id'] and offer['offer_status'] == 'ACCEPTED'
                     and offer['expires_at'] > utcnow() and not u.rows('offerredemptions', offer_id=offer['offer_id']), 'Offer is no longer eligible', 409)
-            require(offer['offer_price'] >= p['minimum_offer_price'], 'Offer below current minimum', 409)
+            require(Decimal('.01') <= offer['offer_price'] <= p['price'], 'Accepted offer is higher than the current selling price; choose the regular price explicitly', 409)
             price = offer['offer_price']
         require(price == money(expected.get('price')), 'Price changed; refresh before checkout', 409)
         groups.setdefault(p['seller_id'], []).append((line, p, price, offer, qty))
@@ -295,6 +295,14 @@ def command(u, actor, name, d, settings):
     elif name in ('notice.read', 'notice.all'):
         for n in u.rows('notifications', recipient_id=uid):
             if name == 'notice.all' or n['notification_id'] == d.get('id'): u.put('notifications', n['notification_id'], read_at=now)
+    # SL_WISHLIST_DISCOUNT_V1
+    elif name == 'wishlist.set':
+        role(actor, 'BUYER'); pid=d.get('id'); u.one('products',pid)
+        wanted=d.get('saved'); require(type(wanted) is bool,'Invalid wishlist state')
+        rows=u.rows('wishlist',user_id=uid,product_id=pid)
+        if wanted and not rows: u.add('wishlist',user_id=uid,product_id=pid,note='',created_at=now)
+        elif not wanted and rows: u.delete('wishlist',rows[0]['wishlist_id'])
+        return {'ok':True,'saved':wanted,'note':(rows[0]['note'] or '') if wanted and rows else ''}
     elif name in ('wishlist.toggle', 'wishlist.note'):
         role(actor, 'BUYER'); pid = d.get('id'); u.one('products', pid)
         rows = u.rows('wishlist', user_id=uid, product_id=pid)
@@ -351,7 +359,7 @@ def command(u, actor, name, d, settings):
         role(actor,'BUYER'); p=u.one('products',d.get('id'),lock=True); price=money(d.get('price'),Decimal('.01'))
         require(p['seller_id'] != uid, 'You cannot make an offer on your own listing', 403)
         require(p['listing_enabled'] and p['on_hand_qty']>p['reserved_qty'] and u.one('users',p['seller_id'])['account_status']=='ACTIVE','Listing unavailable')
-        require(p['minimum_offer_price'] <= price <= p['price'],'Offer outside permitted price range')
+        require(Decimal('.01') <= price <= p['price'],'Offer must be positive and no higher than the current selling price')  # SL_OFFER_ONE_CENT_V1
         offer=u.add('offers',product_id=p['product_id'],buyer_id=uid,offer_price=price,offer_status='PENDING',created_at=now,
                     expires_at=now+timedelta(seconds=float(u.setting('offer_expiration_seconds'))))
         u.notify(p['seller_id'],'OFFER_CREATED:'+offer['offer_id'],'New offer received.')
@@ -366,10 +374,47 @@ def command(u, actor, name, d, settings):
             role(actor,'SELLER'); require(u.one('products',o['product_id'])['seller_id']==uid and o['buyer_id']!=uid,'Access denied',403)
             require(o['offer_status']=='PENDING','Offer already decided',409)
             require(type(d.get('accept')) is bool,'Invalid decision'); status='ACCEPTED' if d['accept'] else 'REJECTED'
+            if d['accept']:
+                p=u.one('products',o['product_id'],lock=True)
+                require(Decimal('.01') <= o['offer_price'] <= p['price'],'Offer is above the current selling price',409)
         u.put('offers',o['offer_id'],offer_status=status,decided_at=now)
         u.notify(u.one('products',o['product_id'])['seller_id'] if status == 'WITHDRAWN' else o['buyer_id'],'OFFER_'+status+':'+o['offer_id'],'Offer '+o['offer_id']+' '+status.lower())
     elif name == 'order.cancel':
         role(actor,'BUYER'); cancel(u,owned(u,'orders',d.get('id'),actor,'buyer_id'),'BUYER_CANCELLED')
+    # SL_DISCOUNT_ADMIN_DELIVERY_V1
+    elif name == 'delivery.admin.advance':
+        role(actor, 'ADMIN')
+        o=u.one('orders',d.get('id'),lock=True)
+        require(o['order_status']=='PAID','Only paid orders can advance delivery',409)
+        rows=u.rows('deliveries',order_id=o['order_id'])
+        require(len(rows)==1,'Shipment must first be registered and shipped by the seller',409)
+        delivery=u.one('deliveries',rows[0]['delivery_id'],lock=True)
+        did=delivery['delivery_id']; current=delivery['delivery_status']
+        require(delivery.get('tracking_number')=='SL-DEMO-'+o['order_id'],'Only simulated shipments may be advanced',403)
+        require(current in ('SHIPPED','IN_TRANSIT') and d.get('expected')==current,'Delivery changed; refresh before advancing',409)
+        events={r['event_type']:r for r in u.rows('trackingevents',delivery_id=did)}
+        ship=events.get('SHIPPED')
+        require(ship is not None and ship['event_time']<=now,'Shipment history is unavailable',409)
+        target='IN_TRANSIT' if current=='SHIPPED' else 'DELIVERED'
+        require(target not in events,'Tracking event already exists; refresh',409)
+        if current=='IN_TRANSIT':
+            transit=events.get('IN_TRANSIT')
+            require(transit is not None and ship['event_time']<=transit['event_time']<=now,'Invalid tracking chronology',409)
+        # Preserve sequence; do not allow automatic ETA reconciliation to restore the old deadline.
+        if target=='IN_TRANSIT':
+            old_eta=parse_eta(ship.get('remarks'))
+            due=min(now+timedelta(seconds=60),old_eta) if old_eta and old_eta>now else now+timedelta(seconds=1)
+        else:
+            due=now
+        u.put('trackingevents',ship['event_id'],remarks=eta_note(due))
+        u.put('deliveries',did,delivery_status=target,next_auto_advance_at=due)
+        u.add('trackingevents',delivery_id=did,event_type=target,event_time=now,remarks=target+' (ADMIN SIMULATION)')
+        if target=='IN_TRANSIT':
+            u.notify(o['buyer_id'],'IN_TRANSIT:'+did,'Your parcel for '+o['order_id']+' is in transit.')
+        else:
+            for recipient in (o['buyer_id'],o['seller_id']):
+                u.notify(recipient,'DELIVERED:'+did,'Parcel for '+o['order_id']+' delivered. Buyer can now confirm receipt.')
+        return {'ok':True,'tracking':target}
     elif name in ('delivery.register','delivery.ship','delivery.cancel','delivery.delivered','delivery.receipt'):
         o=u.one('orders',d.get('id'),lock=True)
         seller_action=name in ('delivery.register','delivery.ship','delivery.cancel')
@@ -390,7 +435,12 @@ def command(u, actor, name, d, settings):
                 u.put('deliveries',delivery['delivery_id'],**values)
             else: delivery=u.add('deliveries',order_id=o['order_id'],**values)
             if name=='delivery.ship':
-                first, eta = deadlines(now, getattr(settings, 'delivery_demo_mode', False))
+                # SL_SETTINGS_DELIVERY_RANGE_V1
+                cap = u.setting('delivery_cooldown_seconds')
+                require(cap.is_finite() and cap == int(cap) and 1 <= cap <= 1209600, 'Invalid delivery timing setting; ask an administrator', 409)
+                # SL_DELIVERY_TWO_RANGES_V2
+                ranges = delivery_stage_ranges({row['setting_key']: row['setting_value'] for row in u.rows('platformsettings')})
+                first, eta = deadlines(now, getattr(settings, 'delivery_demo_mode', False), stage_ranges=ranges)
                 u.put('deliveries',delivery['delivery_id'],delivery_status='SHIPPED',next_auto_advance_at=first)
                 u.add('trackingevents',delivery_id=delivery['delivery_id'],event_type='SHIPPED',event_time=now,remarks=eta_note(eta))
                 u.notify(o['buyer_id'],'SHIPPED:'+delivery['delivery_id'],'Your parcel for ' + o['order_id'] + ' has shipped.')
@@ -493,6 +543,15 @@ def command(u, actor, name, d, settings):
         if photo and (not existing or photo != existing.get('image_url')):
             verify_receipt(photo, uid, d.get('uploadToken'), settings)
         values['image_url'] = photo
+        if 'originalPrice' in d:
+            original = None if d['originalPrice'] is None else money(d['originalPrice'], Decimal('.01'))
+            require(original is None or original >= price, 'Original price must not be below the selling price')
+            has_discount_field = 'original_price' in u.t['products'].c
+            require(original is None or has_discount_field, 'Discounts require migration 007; contact the administrator', 503)
+            if has_discount_field: values['original_price'] = original if original is not None and original > price else None
+            values['minimum_offer_price'] = Decimal('.01')
+        elif existing and existing.get('original_price') is not None and existing['original_price'] < price:
+            values['original_price'] = None
         if d.get('id'):
             p=owned(u,'products',d['id'],actor,'seller_id'); require(stock>=p['reserved_qty'],'Stock cannot be below reservations')
             if p.get('model_id') is not None and p['model_id'] != model['model_id']:
@@ -526,7 +585,26 @@ def command(u, actor, name, d, settings):
         role(actor,'ADMIN')
         values={'payment_timeout_seconds':integer(d.get('paymentMinutes'),1,1440)*60,
                 'offer_expiration_seconds':integer(d.get('offerHours'),1,168)*3600,
-                'delivery_cooldown_seconds':integer(d.get('cooldownSeconds'),1,86400)}
-        for key,value in values.items(): u.put('platformsettings',key,setting_value=str(value),updated_by=uid,updated_at=now)
+                'delivery_cooldown_seconds':integer(d.get('cooldownSeconds'),3,1209600)}
+        if 'trustedMinReviews' in d:
+            values['trusted_seller_min_reviews']=integer(d['trustedMinReviews'],1,10000)
+        if 'trustedMinRating' in d:
+            rating=money(d['trustedMinRating'],Decimal('1'))
+            require(rating<=Decimal('5'),'Trusted seller rating must be 1 to 5')
+            values['trusted_seller_min_rating']=rating
+        stage_fields = ('shipMin', 'shipMax', 'transitMin', 'transitMax')
+        if any(k in d for k in stage_fields):
+            require(all(k in d for k in stage_fields), 'All four stage limits are required')
+            # SL_DELIVERY_DAYS_FIX_V3
+            ranges = tuple(integer(d[k],1,604800) for k in stage_fields)
+            require(valid_stage_ranges(ranges), 'Invalid delivery stage limits')
+            require(ranges[1]+ranges[3] == values['delivery_cooldown_seconds'], 'Delivery maximum does not match stage limits')
+            values.update(zip(STAGE_KEYS,ranges))
+        for key,value in values.items():
+            fields = dict(setting_value=str(value),updated_by=uid,updated_at=now)
+            if key in STAGE_KEYS and not u.rows('platformsettings',setting_key=key):
+                u.add('platformsettings',setting_key=key,value_type='INTEGER',description='Simulated delivery stage duration in seconds',**fields)
+            else:
+                u.put('platformsettings',key,**fields)
     else: fail('Unknown operation',404)
     return {'ok':True}
