@@ -1316,7 +1316,10 @@ body:has(.seller-full-shell) dialog.account-dialog button[type=submit]:disabled{
 
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.admin-store-header .seller-mega-link:hover{transform:scale(1.035)}}
 
-.admin-store-header:has(.store-mega:not([hidden]):not(.store-panel-closing))+.admin-full-shell{pointer-events:none}
+/* Intercept clicks without recalculating inherited pointer-events on every listing. */
+.admin-store-header:has(.store-mega:not([hidden]):not(.store-panel-closing)) + .admin-full-shell::before{
+ content:"";position:fixed;inset:0;z-index:9;background:transparent;pointer-events:auto
+}
 .final-store-header.admin-store-header .store-mega,
 .final-store-header.admin-store-header .store-mega.store-panel-closing{
  animation:none;transition:none;clip-path:none;opacity:1;transform:none
