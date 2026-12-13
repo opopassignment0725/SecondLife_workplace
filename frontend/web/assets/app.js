@@ -244,7 +244,7 @@ function setBusy(v){busy=v;document.body.dataset.busy=String(v);}
 function logout(){resetCartEdits();seriesSelections.clear();classicOrderTab='all';paymentChoices.clear();paymentAttempts.clear();epoch++;saveToken('');authTab='login';registrationDraft=null;registrationStep=1;slRegAddress=null;slLoginEmail='';slLoginStep=0;data=null;checkoutAddress=null;selected.clear();chosen={};error='';loading=false;dialog.close();go('/login',true);}
 
 
-async function refresh(show=false){if(!sessionToken()||busy||refreshing||hasCartEdits()||document.querySelector('.final-store-header [aria-expanded="true"]'))return;refreshing=true;const current=epoch;try{const next=await api('/api/state');if(current!==epoch)return;const changed=renderedState!==JSON.stringify(next);data=next;loading=false;error='';if(show||changed&&!dialog.open&&!document.querySelector('.confirm-dialog')&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))render();}catch(err){if(current!==epoch)return;if([401,403].includes(err.status)){logout();toast(err.message,'error');}else{loading=false;error=err.message;if(show||!data)render();}}finally{refreshing=false;}}
+async function refresh(show=false){if(!sessionToken()||busy||refreshing||hasCartEdits()||document.querySelector('.final-store-header [aria-expanded="true"]'))return;refreshing=true;const current=epoch;try{const next=await api('/api/state');if(current!==epoch||document.querySelector('.admin-store-header :is([aria-expanded="true"],.store-panel-closing)'))return;const changed=renderedState!==JSON.stringify(next);data=next;loading=false;error='';if(show||changed&&!dialog.open&&!document.querySelector('.confirm-dialog')&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))render();}catch(err){if(current!==epoch)return;if([401,403].includes(err.status)){logout();toast(err.message,'error');}else{loading=false;error=err.message;if(show||!data)render();}}finally{refreshing=false;}}
 
 
 async function auth(endpoint,payload,remember){const old=sessionToken(), oldRemember=remembersSession();const current=++epoch;try{const reply=await api(endpoint,payload);if(current!==epoch)return;saveToken(reply.token,remember??oldRemember);paymentChoices.clear();paymentAttempts.clear();const next=reply.state??await api('/api/state');if(current!==epoch)return;data=next;resetCartEdits();seriesSelections.clear();checkoutAddress=null;selected.clear();chosen={};dialog.close();error='';go('/'+reply.role.toLowerCase(),true);}catch(err){if(current===epoch)saveToken(old,oldRemember);throw err;}}
@@ -715,7 +715,55 @@ let megaCloseTimer;
 const storePanelTimers=new WeakMap();
 
 
+// Admin panels share the same screen area. Reverse an interrupted exit,
+// and switch directly between panels without stacking translucent layers.
+const adminAnimations=new WeakMap();
+function animateAdminPanel(panel,open){
+ const header=panel.parentElement;
+ if(open===(!panel.hidden&&!panel.inert))return;
+ const previous=adminAnimations.get(panel);
+ let switching=false;
+ if(open){
+  for(const other of header.querySelectorAll('.store-mega:not([hidden])')){
+   if(other===panel)continue;
+   switching=true;
+   adminAnimations.get(other)?.cancel();
+   adminAnimations.delete(other);
+   other.hidden=true;
+   other.inert=true;
+   other.classList.remove('store-panel-closing');
+  }
+  panel.hidden=false;
+ }
+ panel.inert=!open;
+ panel.classList.toggle('store-panel-closing',!open);
+ if(switching||!panel.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  previous?.cancel();
+  adminAnimations.delete(panel);
+  panel.hidden=!open;
+  panel.classList.remove('store-panel-closing');
+  return;
+ }
+ if(previous){
+  previous.reverse();
+  return;
+ }
+ const duration=190;
+ const motion=panel.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'translateY(0)'}],
+  {duration,easing:'cubic-bezier(.2,.65,.35,1)',fill:'both'});
+ if(!open){motion.currentTime=duration;motion.reverse();}
+ adminAnimations.set(panel,motion);
+ motion.onfinish=()=>{
+  if(adminAnimations.get(panel)!==motion||motion.playState!=='finished')return;
+  panel.hidden=panel.inert;
+  panel.classList.remove('store-panel-closing');
+  adminAnimations.delete(panel);
+  motion.cancel();
+ };
+}
+
 function animateStorePanel(panel,open){
+ if(panel?.parentElement?.classList.contains('admin-store-header'))return animateAdminPanel(panel,open);
 
 
  if(!panel)return;
@@ -766,7 +814,7 @@ function openStoreMega(c){clearTimeout(megaCloseTimer);const panel=document.getE
 document.addEventListener('pointerover',ev=>{if(ev.pointerType!=='mouse')return;const h=ev.target.closest('.final-store-header');if(!h)return;clearTimeout(megaCloseTimer);const b=ev.target.closest('[data-seller-mega],[data-mega-category],[data-shop-search],[data-store-personal]');if(!b||b.contains(ev.relatedTarget))return;if(shopSearchOpen&&document.activeElement?.matches('#shop-search-panel input,#shop-search-panel select')&&!b.hasAttribute('data-shop-search'))return;if(b.hasAttribute('data-seller-mega'))openSellerMega(b.dataset.sellerMega);else if(b.hasAttribute('data-mega-category'))openStoreMega(b.dataset.megaCategory);else if(b.hasAttribute('data-shop-search')){closeStoreMega();closePersonalPanels();setShopSearch(true,false);}else togglePersonalPanel(b.dataset.storePersonal,true);});
 
 
-document.addEventListener('pointerout',ev=>{const h=ev.target.closest('.final-store-header');if(ev.pointerType==='mouse'&&h&&!h.contains(ev.relatedTarget)){clearTimeout(megaCloseTimer);megaCloseTimer=setTimeout(()=>{if(shopSearchOpen&&document.activeElement?.matches('#shop-search-panel input,#shop-search-panel select'))return;closeStoreHeaderPanels();},220);}});
+document.addEventListener('pointerout',ev=>{const h=ev.target.closest('.final-store-header');if(ev.pointerType==='mouse'&&h&&!h.contains(ev.relatedTarget)){clearTimeout(megaCloseTimer);megaCloseTimer=setTimeout(()=>{if(shopSearchOpen&&document.activeElement?.matches('#shop-search-panel input,#shop-search-panel select'))return;if(h.isConnected)closeStoreHeaderPanels();},h.classList.contains("admin-store-header")?80:220);}});
 
 
 document.addEventListener('click',ev=>{const store=ev.target.closest('[data-store-home]');if(store&&!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey&&!ev.altKey&&ev.button===0){ev.preventDefault();ev.stopImmediatePropagation();filters={q:'',category:'',condition:'',min:'',max:'',sort:''};closeStoreMega();setShopSearch(false,false);closePersonalPanels();go(path('products'));return;}const b=ev.target.closest('[data-mega-category]'),j=ev.target.closest('[data-store-jump]');if(b){openStoreMega(b.dataset.megaCategory);return;}if(j){const c=j.dataset.storeJump;closeStoreMega();if(!document.getElementById(categorySlug(c)))go(path('products'));document.getElementById(categorySlug(c))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return;}if(!ev.target.closest('#store-mega,[data-seller-mega]'))closeStoreMega();const personal=ev.target.closest('[data-store-personal]');if(personal){if(personal.dataset.storePersonal==='cart')return;togglePersonalPanel(personal.dataset.storePersonal,true);return;}if(!ev.target.closest('.store-personal-panel'))closePersonalPanels();});
@@ -1476,13 +1524,73 @@ setInterval(()=>{if(!document.hidden&&!dialog.open&&!document.querySelector('.co
 function sellerMenuFilter(){return ['SELLER','ADMIN'].includes(view().role)?new URLSearchParams(location.search).get('sellerStatus')||'':'';}
 
 
+const adminMenus=new WeakMap();
+function buildAdminGroups(){
+ // Avoid path() here. It derives the entire marketplace view for each link.
+ const nav=(label,p,status='')=>link(label,'/admin/'+p+(status?'?sellerStatus='+encodeURIComponent(status):''),'seller-mega-link');
+ const jump=(label,id)=>`<button type="button" class="seller-mega-link" data-seller-jump="${e(id)}">${e(label)}</button>`;
+ return {
+
+
+ overview:[['Platform',nav('Overview','overview'),jump('Recent transactions','admin-recent-transactions')],['Activity',nav('Orders & payments','orders'),nav('Pending offers','offers','PENDING')],['Administration',nav('Users','users'),nav('Settings','settings')]],
+
+
+ users:[['User management',nav('All users','users')],['Administration',nav('Account management','users'),nav('Settings','settings')]],
+
+
+ listings:[['Listing moderation',nav('All listings','listings'),nav('Active listings','listings','ACTIVE')],['Listing status',nav('Sold out','listings','SOLD'),nav('Disabled listings','listings','Disabled')]],
+
+
+ categories:[['Catalogue',nav('All categories','categories')],['Manage',nav('Manage categories','categories')]],
+
+
+ orders:[['Orders & payments',nav('All orders','orders'),nav('Paid orders','orders','PAID')],['Order status',nav('Pending','orders','PENDING'),nav('Completed','orders','COMPLETED')],['Offers',nav('All offers','offers'),nav('Pending offers','offers','PENDING')]],
+
+
+ delivery:[['Delivery',nav('All deliveries','delivery'),nav('Ready to ship','delivery','PENDING')],['Delivery status',nav('In transit','delivery','IN_TRANSIT'),nav('Delivered','delivery','DELIVERED')]],
+
+
+ cases:[['Reports & disputes',nav('All cases','cases'),nav('Open cases','cases','OPEN')],['Case status',nav('Resolved cases','cases','RESOLVED')]],
+
+
+ settings:[['Platform settings',nav('Shared settings','settings')],['Administration',nav('Users','users'),nav('Categories','categories')]]};
+}
+function openAdminMega(panel,page){
+ const header=panel.parentElement;
+ if(panel.dataset.page===page&&!panel.hidden&&!panel.inert)return;
+ let cache=adminMenus.get(panel);
+ if(!cache){
+  cache={groups:buildAdminGroups(),nodes:new Map()};
+  adminMenus.set(panel,cache);
+ }
+ const group=cache.groups[page];
+ if(!group)return;
+ closePersonalPanels();
+ if(!cache.nodes.has(page)){
+  const node=document.createElement('div');
+  node.className='store-mega-inner seller-mega-inner';
+  node.innerHTML=group.map(([heading,...items])=>`<div><small>${e(heading)}</small>${items.join('')}</div>`).join('');
+  cache.nodes.set(page,node);
+ }
+ if(panel.dataset.page!==page){
+  panel.replaceChildren(cache.nodes.get(page));
+  panel.dataset.page=page;
+ }
+ animateAdminPanel(panel,true);
+ for(const b of header.querySelectorAll('[data-seller-mega]')){
+  const expanded=String(b.dataset.sellerMega===page);
+  if(b.getAttribute('aria-expanded')!==expanded)b.setAttribute('aria-expanded',expanded);
+ }
+}
 function openSellerMega(page){
 
 
  const panel=document.querySelector('.seller-store-header #store-mega');if(!panel)return;
 
 
- clearTimeout(megaCloseTimer);closePersonalPanels();
+ clearTimeout(megaCloseTimer);
+ if(panel.parentElement.classList.contains('admin-store-header'))return openAdminMega(panel,page);
+ closePersonalPanels();
 
 
  const nav=(label,p,status='')=>link(label,path(p)+(status?'?sellerStatus='+encodeURIComponent(status):''),'seller-mega-link');
@@ -1518,36 +1626,7 @@ function openSellerMega(page){
  cases:[['Manage cases',nav('All cases','cases'),nav('Open cases','cases','OPEN')],['Case status',nav('Resolved cases','cases','RESOLVED')],['Support',button('Create case','case-form',{},'seller-mega-link')]]};
 
 
- const adminGroups={
-
-
- overview:[['Platform',nav('Overview','overview'),jump('Recent transactions','admin-recent-transactions')],['Activity',nav('Orders & payments','orders'),nav('Pending offers','offers','PENDING')],['Administration',nav('Users','users'),nav('Settings','settings')]],
-
-
- users:[['User management',nav('All users','users')],['Administration',nav('Account management','users'),nav('Settings','settings')]],
-
-
- listings:[['Listing moderation',nav('All listings','listings'),nav('Active listings','listings','ACTIVE')],['Listing status',nav('Sold out','listings','SOLD'),nav('Disabled listings','listings','Disabled')]],
-
-
- categories:[['Catalogue',nav('All categories','categories')],['Manage',nav('Manage categories','categories')]],
-
-
- orders:[['Orders & payments',nav('All orders','orders'),nav('Paid orders','orders','PAID')],['Order status',nav('Pending','orders','PENDING'),nav('Completed','orders','COMPLETED')],['Offers',nav('All offers','offers'),nav('Pending offers','offers','PENDING')]],
-
-
- delivery:[['Delivery',nav('All deliveries','delivery'),nav('Ready to ship','delivery','PENDING')],['Delivery status',nav('In transit','delivery','IN_TRANSIT'),nav('Delivered','delivery','DELIVERED')]],
-
-
- cases:[['Reports & disputes',nav('All cases','cases'),nav('Open cases','cases','OPEN')],['Case status',nav('Resolved cases','cases','RESOLVED')]],
-
-
- settings:[['Platform settings',nav('Shared settings','settings')],['Administration',nav('Users','users'),nav('Categories','categories')]]};
-
-
-const activeGroups=view().admin?adminGroups:groups;
-
-
+ const activeGroups=groups;
  if(!activeGroups[page])return;
 
 
@@ -1689,6 +1768,15 @@ function adminOverview(v){
 function adminStatus(p){return !p.enabled?'Disabled':p.stock===0?'SOLD':'ACTIVE';}
 
 
+// SL_INDEPENDENT_ACCOUNT_LISTINGS_V1
+function adminListingStatus(p){
+ if(!p.enabled)return 'Disabled';
+ if(account(p.sellerId)?.status!=='ACTIVE')return 'Seller restricted';
+ if(p.stock===0)return 'SOLD';
+ return p.stock<=p.reserved?'Reserved':'ACTIVE';
+}
+
+
 function adminListingCards(){
 
 
@@ -1701,10 +1789,10 @@ function adminListingCards(){
  const nav=`<nav class="admin-category-nav" aria-label="Listing categories">${groups.map((c,i)=>`<a href="#admin-category-${i}" data-admin-category="${i}">${catalogData.categories.includes(c)?categoryCover(c):'<span class="admin-category-placeholder">◇</span>'}<span>${e(c)}</span></a>`).join('')}</nav>`;
 
 
- const sections=groups.map((c,i)=>{const rows=all.filter(p=>(p.category||'Other')===c&&(!status||adminStatus(p)===status));return `<section class="admin-category-section" id="admin-category-${i}"><h2>${e(c)}.</h2><div class="admin-card-grid">${rows.map(p=>`<article class="admin-record" data-admin-record data-admin-status="${e(adminStatus(p))}" data-admin-search="${e([p.title,account(p.sellerId)?.name,p.sellerId,p.id,c].join(' ').toLowerCase())}"><div class="admin-record-top"><small>Product listing</small>${chip(adminStatus(p))}</div><div class="admin-product-art">${photo(p)}</div><h3>${e(p.title)}</h3><p class="muted">Sold by ${e(account(p.sellerId)?.name||p.sellerId)}</p><strong class="admin-amount">${money(p.price)}</strong><div class="admin-record-meta"><span>Stock: ${e(p.stock)}</span><span>Reserved: ${e(p.reserved??0)}</span></div><div class="admin-record-actions">${button(p.enabled?'Disable':'Restore','confirm-command',{name:'listing.moderate',data:{id:p.id,enabled:!p.enabled},message:'Change listing availability?'},p.enabled?'danger':'secondary')}</div></article>`).join('')}</div><p class="admin-empty" ${rows.length?'hidden':''}>No matching listings.</p></section>`;}).join('');
+ const sections=groups.map((c,i)=>{const rows=all.filter(p=>(p.category||'Other')===c&&(!status||adminListingStatus(p)===status));return `<section class="admin-category-section" id="admin-category-${i}"><h2>${e(c)}.</h2><div class="admin-card-grid">${rows.map(p=>`<article class="admin-record" data-admin-record data-admin-status="${e(adminListingStatus(p))}" data-admin-search="${e([p.title,account(p.sellerId)?.name,p.sellerId,p.id,c].join(' ').toLowerCase())}"><div class="admin-record-top"><small>Product listing</small>${chip(adminListingStatus(p))}</div><div class="admin-product-art">${photo(p)}</div><h3>${e(p.title)}</h3><p class="muted">Sold by ${e(account(p.sellerId)?.name||p.sellerId)}</p><strong class="admin-amount">${money(p.price)}</strong><div class="admin-record-meta"><span>Stock: ${e(p.stock)}</span><span>Reserved: ${e(p.reserved??0)}</span></div><div class="admin-record-actions">${!p.enabled&&account(p.sellerId)?.status!=='ACTIVE'?'<button class="btn secondary" disabled>Restore seller first</button>':button(p.enabled?'Disable':'Restore' ,'confirm-command',{name:'listing.moderate',data:{id:p.id,enabled:!p.enabled},message:'Change listing availability?'},p.enabled?'danger':'secondary')}</div></article>`).join('')}</div><p class="admin-empty" ${rows.length?'hidden':''}>No matching listings.</p></section>`;}).join('');
 
 
- return (selected?link('‹ Back to categories',path('categories'),'ghost'):'')+title(selected||'Listings.',selected?'Manage listings in this category.':'Manage products across your marketplace.')+`<div class="admin-card-page">${nav}<div class="admin-toolbar"><input type="search" aria-label="Search listings" placeholder="Search products or sellers" data-admin-search-input><select aria-label="Listing status" data-admin-status-filter><option value="">All statuses</option>${['ACTIVE','SOLD','Disabled'].map(s=>`<option value="${s}">${s[0]+s.slice(1).toLowerCase()}</option>`).join('')}</select>${status?link('Show all listings',path('listings'),'seller-text-link'):''}</div>${sections}</div>`;
+ return (selected?link('‹ Back to categories',path('categories'),'ghost'):'')+title(selected||'Listings.',selected?'Manage listings in this category.':'Manage products across your marketplace.')+`<div class="admin-card-page">${nav}<div class="admin-toolbar"><input type="search" aria-label="Search listings" placeholder="Search products or sellers" data-admin-search-input><select aria-label="Listing status" data-admin-status-filter><option value="">All statuses</option>${['ACTIVE','SOLD','Disabled','Seller restricted','Reserved'].map(s=>`<option value="${s}">${s[0]+s.slice(1).toLowerCase()}</option>`).join('')}</select>${status?link('Show all listings',path('listings'),'seller-text-link'):''}</div>${sections}</div>`;
 
 
 }

@@ -896,9 +896,9 @@ body:has(.seller-full-shell) dialog.account-dialog button[type=submit]:disabled{
 
 .seller-store-header .seller-mega-link:hover{color:#08765b;text-decoration:none;background:none}
 
-.seller-store-header:has(#store-mega:not([hidden]):not(.store-panel-closing))+.seller-full-shell{filter:blur(4px);pointer-events:none}
+.seller-store-header:not(.admin-store-header):has(#store-mega:not([hidden]):not(.store-panel-closing))+.seller-full-shell{filter:blur(4px);pointer-events:none}
 
-.seller-full-shell{transition:filter .25s ease}
+.seller-full-shell:not(.admin-full-shell){transition:filter .25s ease}
 
 #seller-recent-transactions,#seller-sales-history{scroll-margin-top:80px}
 
@@ -1316,7 +1316,15 @@ body:has(.seller-full-shell) dialog.account-dialog button[type=submit]:disabled{
 
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.admin-store-header .seller-mega-link:hover{transform:scale(1.035)}}
 
-.admin-store-header:has(.store-personal-panel:not([hidden]):not(.store-panel-closing))+.admin-full-shell{filter:blur(4px);pointer-events:none}
+.admin-store-header:has(.store-mega:not([hidden]):not(.store-panel-closing))+.admin-full-shell{pointer-events:none}
+.final-store-header.admin-store-header .store-mega,
+.final-store-header.admin-store-header .store-mega.store-panel-closing{
+ animation:none;transition:none;clip-path:none;opacity:1;transform:none
+}
+.final-store-header.admin-store-header .store-mega .store-mega-inner{
+ transition:none;opacity:1;transform:none
+}
+@media(prefers-reduced-motion:reduce){.admin-store-header .seller-mega-link{transition:none;transform:none}}
 
 .admin-full-shell .seller-metric{min-width:0}
 

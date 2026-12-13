@@ -135,13 +135,14 @@ def state(u, actor):
                 sellerEnabled=r['role'] == 'SELLER', status=r['account_status'], rating=rating, reviewCount=len(ratings),
                 trusted=bool(ratings and len(ratings) >= trusted_minimum and rating >= trusted_threshold),
                 sales=sum(o['seller_id']==r['user_id'] and o['order_status']=='COMPLETED' for o in raw['orders']), since=r['created_at'].year))
+    # SL_INDEPENDENT_ACCOUNT_LISTINGS_V1: admin sees stored flag; other clients see effective availability.
     for p in products:
         m = models[p['model_id']]
         spec=parse_variant(m)
         description,battery=parse_note(p.get('appearance_note')) if spec else (p.get('appearance_note') or '',None)
         result['products'].append(dict(id=p['product_id'], title=m['model_name'], category=categories[m['category_id']],
             modelId=p['model_id'], condition=p['condition'], price=float(p['price']), originalPrice=float(p['original_price']) if p.get('original_price') is not None else None, stock=p['on_hand_qty'], reserved=p['reserved_qty'],
-            enabled=p['listing_enabled'], sellerId=p['seller_id'], minOfferPct=float(p['minimum_offer_price'] / p['price'] * 100), minimumOfferPrice=float(p['minimum_offer_price']),
+            enabled=bool(p['listing_enabled'] and (admin or users[p['seller_id']]['account_status'] == 'ACTIVE')), sellerId=p['seller_id'], minOfferPct=float(p['minimum_offer_price'] / p['price'] * 100), minimumOfferPrice=float(p['minimum_offer_price']),
             desc=description if spec else description or m['model_description'] or '', catalog=spec, batteryHealth=battery, imageUrl=p.get('image_url'), hue=160))
     for c in cart:
         result['cart'].append(dict(id=c['cart_item_id'], buyerId=uid, productId=c['product_id'], qty=c['quantity'],

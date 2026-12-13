@@ -250,6 +250,12 @@ def payment(u, actor, data, settings):
     return dict(ok=True, removed=removed, kept=kept, removedUnits=removed_units, remainingUnits=remaining_units, changedLines=changed_lines, directPurchase=direct_purchase)
 
 
+def require_wishlist_listing(u, product):
+    # Keep existing wishes removable even when a seller is restricted.
+    require(product['listing_enabled'] and u.one('users', product['seller_id'])['account_status'] == 'ACTIVE',
+            'Listing unavailable', 409)
+
+
 def command(u, actor, name, d, settings):
     for key in ('id', 'address', 'orderId', 'subjectId', 'modelId', 'caseType', 'old'):
         if key in d and d[key] is not None:
@@ -297,20 +303,24 @@ def command(u, actor, name, d, settings):
             if name == 'notice.all' or n['notification_id'] == d.get('id'): u.put('notifications', n['notification_id'], read_at=now)
     # SL_WISHLIST_DISCOUNT_V1
     elif name == 'wishlist.set':
-        role(actor, 'BUYER'); pid=d.get('id'); u.one('products',pid)
+        role(actor, 'BUYER'); pid=d.get('id'); product=u.one('products',pid)
         wanted=d.get('saved'); require(type(wanted) is bool,'Invalid wishlist state')
         rows=u.rows('wishlist',user_id=uid,product_id=pid)
-        if wanted and not rows: u.add('wishlist',user_id=uid,product_id=pid,note='',created_at=now)
+        if wanted and not rows:
+            require_wishlist_listing(u, product)
+            u.add('wishlist',user_id=uid,product_id=pid,note='',created_at=now)
         elif not wanted and rows: u.delete('wishlist',rows[0]['wishlist_id'])
         return {'ok':True,'saved':wanted,'note':(rows[0]['note'] or '') if wanted and rows else ''}
     elif name in ('wishlist.toggle', 'wishlist.note'):
-        role(actor, 'BUYER'); pid = d.get('id'); u.one('products', pid)
+        role(actor, 'BUYER'); pid = d.get('id'); product = u.one('products', pid)
         rows = u.rows('wishlist', user_id=uid, product_id=pid)
         if name == 'wishlist.note':
             require(bool(rows), 'Wishlist entry not found',404)
             u.put('wishlist', rows[0]['wishlist_id'], note=string(d.get('note'),120,True))
         elif rows: u.delete('wishlist', rows[0]['wishlist_id'])
-        else: u.add('wishlist', user_id=uid, product_id=pid, note='', created_at=now)
+        else:
+            require_wishlist_listing(u, product)
+            u.add('wishlist', user_id=uid, product_id=pid, note='', created_at=now)
     elif name == 'cart.quantities':
         role(actor, 'BUYER')
         edits = d.get('lines')
@@ -570,8 +580,8 @@ def command(u, actor, name, d, settings):
         user=u.one('users',d.get('id')); require(user['role']!='ADMIN','Admin accounts cannot be changed here',403)
         require(d.get('status') in ('ACTIVE','SUSPENDED','DEACTIVATED'),'Invalid account status')
         u.put('users',user['user_id'],account_status=d['status'])
-        if d['status']!='ACTIVE':
-            for p in u.rows('products',seller_id=user['user_id']): u.stock(p,listing_enabled=False)
+        # SL_INDEPENDENT_ACCOUNT_LISTINGS_V1: account restrictions do not overwrite independent listing flags.
+        # Catalogue, cart, offers and checkout enforce seller account status separately.
     elif name in ('category.save','category.delete'):
         role(actor,'ADMIN'); old=d.get('old') or d.get('name'); rows=u.rows('categories',category_name=old)
         require(old not in CATALOG['categories'] or (name=='category.save' and not d.get('old')), 'Standard electronics categories cannot be renamed or deleted')
