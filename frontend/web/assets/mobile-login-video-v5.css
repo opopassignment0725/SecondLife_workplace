@@ -10,6 +10,4 @@
 .sl-login-video-host .sl-login-fields label.sl-float > input {color:#1d1d1f;-webkit-text-fill-color:#1d1d1f;color-scheme:light;}
 .sl-login-video-host .sl-login-fields label.sl-float > input:-webkit-autofill { -webkit-box-shadow:0 0 0 1000px #fff inset!important;-webkit-text-fill-color:#1d1d1f!important; }
 .sl-login-video-host .sl-login-privacy p,.sl-login-video-host .sl-auth-switch {text-shadow:0 0 5px #fff,0 0 9px #fff;}
-.sl-auth-shell > main.sl-login-video-host > button.sl-login-video-toggle {position:absolute;z-index:2;bottom:4px;right:6px;min-height:44px;padding:0 8px;background:#ffffffe8;color:#6e6e73;border:0;border-radius:6px;font:12px/1.2 system-ui,sans-serif;box-shadow:none;}
-.sl-auth-shell > main.sl-login-video-host > button.sl-login-video-toggle[hidden] {display:none;}
 }

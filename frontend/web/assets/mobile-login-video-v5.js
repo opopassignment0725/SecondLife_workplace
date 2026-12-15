@@ -3,16 +3,16 @@ const mobile = matchMedia('(max-width: 900px) and (hover: none) and (pointer: co
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const phone = /Android|iPhone|iPod|iPad/i.test(navigator.userAgent);
 const root = document.getElementById('root');
-let layer, host, video, button, failed = false, userPaused = false, queued = false;
+let layer, host, video, failed = false, queued = false;
 let stylesheet;
 const src = '/assets/login-background-mobile-v5.mp4';
 function removeLayer() {
   if (video) { video.pause(); video.removeAttribute('src'); video.load(); }
-  layer?.remove(); button?.remove(); host?.classList.remove('sl-login-video-host');
-  layer = host = video = button = undefined;
+  layer?.remove(); host?.classList.remove('sl-login-video-host');
+  layer = host = video = undefined;
 }
 function play() {
-  if (!video || !video.getAttribute("src") || userPaused || document.hidden) return;
+  if (!video || !video.getAttribute("src") || document.hidden) return;
   video.play().catch(() => { /* Keep the white fallback until playback is allowed. */ });
 }
 function sync() {
@@ -36,13 +36,11 @@ function sync() {
   video = document.createElement('video'); video.autoplay = true; video.muted = true; video.defaultMuted = true; video.loop = true; video.playsInline = true; video.preload = 'none';
   for (const attr of ['autoplay','muted','loop','playsinline']) video.setAttribute(attr,'');
   const current = video;
-  video.addEventListener('playing', () => { if (video === current) { layer.classList.add('sl-video-playing'); button.hidden = false; } });
+  video.addEventListener('playing', () => { if (video === current) { layer.classList.add('sl-video-playing'); } });
   video.addEventListener('error', () => { if (video === current) { failed = true; removeLayer(); stylesheet?.remove(); stylesheet = undefined; } }, {once:true});
-  button = document.createElement('button'); button.type = 'button'; button.className = 'sl-login-video-toggle'; button.hidden = true; button.textContent = userPaused ? 'Play background' : 'Pause background';
-  button.addEventListener('click', () => { userPaused = !userPaused; button.textContent = userPaused ? 'Play background' : 'Pause background'; if (userPaused) video.pause(); else play(); });
-  layer.append(video); host.prepend(layer); host.append(button);
+  layer.append(video); host.prepend(layer);
   // Let the original login UI render first; the background is not a startup dependency.
-  requestAnimationFrame(() => requestAnimationFrame(() => { if (video !== current || !host?.isConnected) return; current.src = src; if (!userPaused) play(); }));
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (video !== current || !host?.isConnected) return; current.src = src; play(); }));
 }
 function schedule() { if (!queued) { queued = true; queueMicrotask(sync); } }
 if (phone && root) {
