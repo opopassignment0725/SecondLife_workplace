@@ -26,4 +26,21 @@ if (phonePlatform) {
   mobile.addEventListener("change", () => syncMobile().catch(console.error));
   syncMobile().catch(console.error);
 }
-</script></body></html>
+</script>
+<!-- SL_MOBILE_LOGIN_VIDEO_V5_START -->
+<script type="module">
+if (/Android|iPhone|iPod|iPad/i.test(navigator.userAgent)) {
+  const gate = matchMedia('(max-width: 900px) and (hover: none) and (pointer: coarse)');
+  let loaded = false;
+  const load = () => {
+    if (!gate.matches || loaded) return;
+    loaded = true;
+    import('/assets/mobile-login-video-v5.js').catch(() => { loaded = false; });
+  };
+  gate.addEventListener('change', load);
+  load();
+}
+</script>
+<!-- SL_MOBILE_LOGIN_VIDEO_V5_END -->
+
+</body></html>
