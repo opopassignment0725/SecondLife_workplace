@@ -130,7 +130,49 @@ const submit=(label)=>`<button type="submit">${e(label)}</button>`;
 const form=(name,html,args={})=>`<form data-form="${e(name)}" data-args="${e(JSON.stringify(args))}">${html}</form>`;
 
 
-const field=(label,name,value='',attrs='')=>`<label class="field">${e(label)}<input name="${e(name)}" value="${e(value)}" ${attrs}></label>`;
+const field=(label,name,value='',attrs='')=>{
+  const markup=`<label class="field">${e(label)}<input name="${e(name)}" value="${e(value)}" ${attrs}></label>`;
+  return slIsAccountPassword(attrs)?slPasswordWrap(markup,label,'normal'):markup;
+};
+
+// SL_PASSWORD_VISIBILITY_V1
+function slIsAccountPassword(attrs){
+  return /\btype\s*=\s*["']password["']/i.test(attrs) && /\bautocomplete\s*=\s*["'](?:current-password|new-password)["']/i.test(attrs);
+}
+function slPasswordEye(shown){
+  const body=!shown?'<path d="m3 3 18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.9 5.3A10.5 10.5 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.7M6 6.5C3.4 8.4 2 12 2 12s4 7 10 7a10 10 0 0 0 4-.8"/>':'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>';
+  return `<svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+}
+function slPasswordWrap(markup,label,kind){
+  const description=label==='Confirm password'?'confirmation password':String(label).toLowerCase();
+  return `<div class="sl-password-wrap sl-password-${kind}">${markup}<button type="button" class="sl-password-eye" data-sl-password-eye aria-label="Show ${e(description)}" aria-pressed="false" title="Show password">${slPasswordEye(false)}</button></div>`;
+}
+function slToggleAccountPassword(b){
+  const input=b.closest('.sl-password-wrap')?.querySelector('input');
+  if(!input||input.disabled||!['password','text'].includes(input.type))return;
+  const shown=input.type==='password';
+  // Preserve the same input node, value, name, validity constraints and selection.
+  const start=input.selectionStart,end=input.selectionEnd,direction=input.selectionDirection;
+  input.type=shown?'text':'password';
+  input.setAttribute('autocapitalize','none');
+  input.spellcheck=false;
+  if(start!==null&&end!==null){try{input.setSelectionRange(start,end,direction||'none');}catch{}}
+  b.setAttribute('aria-pressed',String(shown));
+  b.title=shown?'Hide password':'Show password';
+  b.innerHTML=slPasswordEye(shown);
+}
+// Keep the keyboard and cursor in the field when its eye is pressed by pointer.
+document.addEventListener('pointerdown',ev=>{
+  const b=ev.target.closest?.('[data-sl-password-eye]');
+  if(b&&b.closest('.sl-password-wrap')?.contains(document.activeElement)&&document.activeElement?.tagName==='INPUT')ev.preventDefault();
+});
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest?.('[data-sl-password-eye]');
+  if(!b)return;
+  ev.preventDefault();
+  slToggleAccountPassword(b);
+});
+
 
 
 function moneyField(label,name,value='',min=0,max=99999999.99,required=false){
@@ -244,7 +286,7 @@ function setBusy(v){busy=v;document.body.dataset.busy=String(v);}
 function logout(){resetCartEdits();seriesSelections.clear();classicOrderTab='all';paymentChoices.clear();paymentAttempts.clear();epoch++;saveToken('');authTab='login';registrationDraft=null;registrationStep=1;slRegAddress=null;slLoginEmail='';slLoginStep=0;data=null;checkoutAddress=null;selected.clear();chosen={};error='';loading=false;dialog.close();go('/login',true);}
 
 
-async function refresh(show=false){if(!sessionToken()||busy||refreshing||hasCartEdits()||document.querySelector('.final-store-header [aria-expanded="true"]'))return;refreshing=true;const current=epoch;try{const next=await api('/api/state');if(current!==epoch)return;const changed=renderedState!==JSON.stringify(next);data=next;loading=false;error='';if(show||changed&&!dialog.open&&!document.querySelector('.confirm-dialog')&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))render();}catch(err){if(current!==epoch)return;if([401,403].includes(err.status)){logout();toast(err.message,'error');}else{loading=false;error=err.message;if(show||!data)render();}}finally{refreshing=false;}}
+async function refresh(show=false){if(!sessionToken()||busy||refreshing||hasCartEdits()||document.querySelector('.final-store-header [aria-expanded="true"]'))return;refreshing=true;const current=epoch;try{const next=await api('/api/state');if(current!==epoch||document.querySelector('.admin-store-header :is([aria-expanded="true"],.store-panel-closing)'))return;const changed=renderedState!==JSON.stringify(next);data=next;loading=false;error='';if(show||changed&&!dialog.open&&!document.querySelector('.confirm-dialog')&&!document.querySelector('form.sl-has-inline-error [data-form-error]:not([hidden])')&&!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement?.tagName))render();}catch(err){if(current!==epoch)return;if([401,403].includes(err.status)){logout();toast(err.message,'error');}else{loading=false;error=err.message;if(show||!data)render();}}finally{refreshing=false;}}
 
 
 async function auth(endpoint,payload,remember){const old=sessionToken(), oldRemember=remembersSession();const current=++epoch;try{const reply=await api(endpoint,payload);if(current!==epoch)return;saveToken(reply.token,remember??oldRemember);paymentChoices.clear();paymentAttempts.clear();const next=reply.state??await api('/api/state');if(current!==epoch)return;data=next;resetCartEdits();seriesSelections.clear();checkoutAddress=null;selected.clear();chosen={};dialog.close();error='';go('/'+reply.role.toLowerCase(),true);}catch(err){if(current===epoch)saveToken(old,oldRemember);throw err;}}
@@ -306,7 +348,10 @@ let slLoginEmail='',slLoginStep=0,slRegAddress=null;
 // SecondLife Apple login final v3
 
 
-function slFloat(name,label,value,attrs){return `<label class="sl-float"><input name="${name}" value="${e(value)}" placeholder=" " ${attrs}><span>${label}</span></label>`;}
+function slFloat(name,label,value,attrs){
+  const markup=`<label class="sl-float"><input name="${name}" value="${e(value)}" placeholder=" " ${attrs}><span>${label}</span></label>`;
+  return slIsAccountPassword(attrs)?slPasswordWrap(markup,label,'float'):markup;
+}
 
 
 // SecondLife remember and footer v1
@@ -336,7 +381,7 @@ function slLoginArt(){let dots='';for(let r=0;r<3;r++)for(let i=0;i<36;i++){cons
 function slLoginSync(f){const email=f.elements.email,pw=f.elements.password,b=f.querySelector('.sl-login-submit');if(b)b.disabled=!email.value.trim()||!email.validity.valid||(!!pw&&!pw.validity.valid);}
 
 
-document.addEventListener('input',ev=>{const t=ev.target,f=t.closest?.('form[data-form="login"],form[data-form="sl-login-email"]');if(!f||!f.closest('.sl-auth-shell'))return;if(t.name==='email'){const changed=t.value!==slLoginEmail;slLoginEmail=t.value;if(slLoginStep&&changed){slLoginStep=0;f.querySelector('.sl-remember')?.remove();const pw=f.elements.password;pw?.closest('.sl-float')?.remove();f.dataset.form='sl-login-email';const fields=f.querySelector('.sl-login-fields');fields.classList.remove('expanded');const temp=document.createElement('template');temp.innerHTML=slLoginFields();const privacy=temp.content.querySelector('.sl-login-privacy');const b=f.querySelector('.sl-login-submit');if(privacy) b.before(privacy);b.textContent='Continue';}}slLoginSync(f);});
+document.addEventListener('input',ev=>{const t=ev.target,f=t.closest?.('form[data-form="login"],form[data-form="sl-login-email"]');if(!f||!f.closest('.sl-auth-shell'))return;if(t.name==='email'){const changed=t.value!==slLoginEmail;slLoginEmail=t.value;if(slLoginStep&&changed){slLoginStep=0;f.querySelector('.sl-remember')?.remove();const pw=f.elements.password;(pw?.closest('.sl-password-wrap')||pw?.closest('.sl-float'))?.remove();f.dataset.form='sl-login-email';const fields=f.querySelector('.sl-login-fields');fields.classList.remove('expanded');const temp=document.createElement('template');temp.innerHTML=slLoginFields();const privacy=temp.content.querySelector('.sl-login-privacy');const b=f.querySelector('.sl-login-submit');if(privacy) b.before(privacy);b.textContent='Continue';}}slLoginSync(f);});
 
 
 function slConsent(d){return `<div class="sl-consent"><input id="sl-terms" type="checkbox" name="terms" ${d.terms?'checked':''} required><div><label for="sl-terms">I have read and agree to the</label> <button type="button" data-sl-policy="terms">Terms and Conditions</button> and <button type="button" data-sl-policy="privacy">Privacy Policy</button>.</div></div>`;}
@@ -374,6 +419,88 @@ document.addEventListener('change',ev=>{if(ev.target.matches('#sl-terms')){const
 
 
 
+
+
+// SL_INLINE_FORM_ERRORS_V1
+function slClearFormError(f){
+  if(!f)return;
+  for(const box of f.querySelectorAll('[data-form-error]')){
+    box.hidden=true;box.textContent='';
+  }
+  for(const field of f.querySelectorAll('[data-sl-invalid]')){
+    field.removeAttribute('data-sl-invalid');field.removeAttribute('aria-invalid');
+    const id=field.dataset.slErrorDescription;
+    if(id){const ids=(field.getAttribute('aria-describedby')||'').split(/\s+/).filter(x=>x&&x!==id);if(ids.length)field.setAttribute('aria-describedby',ids.join(' '));else field.removeAttribute('aria-describedby');delete field.dataset.slErrorDescription;}
+  }
+  f.classList.remove('sl-has-inline-error','sl-login-invalid');
+}
+let slInlineErrorId=0;
+function slShowFormError(f,message,fields=[],scroll=true){
+  if(!f?.isConnected)return false;
+  slClearFormError(f);
+  let box=f.querySelector('[data-form-error]');
+  if(!box){
+    box=document.createElement('div');box.setAttribute('data-form-error','');
+    const submit=[...f.querySelectorAll('button[type="submit"],input[type="submit"]')].find(b=>!b.closest('[hidden]'));
+    if(submit)submit.before(box);else f.append(box);
+  }
+  box.classList.add('sl-inline-form-error');box.setAttribute('role','alert');
+  if(!box.id)box.id='sl-inline-error-'+(++slInlineErrorId);
+  box.textContent=String(message||'Unable to complete this action. Please try again.');box.hidden=false;
+  f.classList.add('sl-has-inline-error');
+  for(const name of fields){
+    const el=f.elements.namedItem(name);
+    if(!el||!el.setAttribute||el.type==='hidden'||el.disabled)continue;
+    el.setAttribute('aria-invalid','true');el.setAttribute('data-sl-invalid','');
+    const ids=(el.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean);
+    if(!ids.includes(box.id)){ids.push(box.id);el.setAttribute('aria-describedby',ids.join(' '));el.dataset.slErrorDescription=box.id;}
+  }
+  if(f.dataset.form==='login'&&fields.includes('password'))f.classList.add('sl-login-invalid');
+  if(scroll){const rect=box.getBoundingClientRect();if(rect.bottom>window.innerHeight||rect.top<0)box.scrollIntoView({block:'nearest',behavior:'auto'});}
+  return true;
+}
+function slFormFailureDetails(type,err){
+  const status=err instanceof ApiError?err.status:0;
+  const raw=String(err?.message||'Operation failed');let message=raw,fields=[];
+  if(type==='login'&&status===401){message='Your email address or password is incorrect.';fields=['password'];}
+  else if(type==='register'&&/passwords do not match/i.test(raw)){message='Your passwords do not match.';fields=['confirm'];}
+  else if(type==='register'&&/supported password characters/i.test(raw)){message='Use 8–12 supported password characters.';fields=['password'];}
+  else if(['register','profile'].includes(type)&&/email/i.test(raw)&&/already|in use|taken|registered|exist/i.test(raw)){message='This email address is already in use.';fields=['email'];}
+  else if(['address','register-address','start-selling'].includes(type)&&/mobile number|phone number/i.test(raw))fields=['phone'];
+  else if(type==='offer'&&/offer|amount|price/i.test(raw))fields=['price'];
+  else if(type==='listing'&&/valid stock/i.test(raw))fields=['stock'];
+  else if(type==='checkout'&&/choose a delivery address/i.test(raw))fields=['address'];
+  else if(type==='resolve'&&/valid payout amount/i.test(raw))fields=['refund'];
+  else if(type==='filter'&&/minimum price must not exceed/i.test(raw))fields=['min','max'];
+  else if(type==='payment'){
+    if(/expiry date/i.test(raw))fields=['slTxCardExpiry'];
+    else if(/CVV/i.test(raw))fields=['slTxCardCvv'];
+    else if(/cardholder/i.test(raw))fields=['slTxCardName'];
+    else if(/card number/i.test(raw))fields=['slTxCardNumber'];
+    else if(/mobile number/i.test(raw))fields=['slTxMobile'];
+  }
+  if(status>=500||/failed to fetch|networkerror|network request failed/i.test(raw))message='Unable to connect. Please try again.';
+  return {message,fields,status};
+}
+function slHandleFormFailure(f,type,err){
+  const d=slFormFailureDetails(type,err);
+  // Preserve the global expired-session/logout protection for signed-in operations.
+  // A rejected guest login is not an expired session.
+  if(d.status===401&&!(type==='login'&&!sessionToken()))return false;
+  if(!f.isConnected)return false;
+  if(type==='login'&&d.status===401){
+    const pw=f.elements.namedItem('password');
+    // Do not keep a rejected password visible or retain it for another attempt.
+    if(pw){pw.value='';pw.type='password';const b=pw.closest('.sl-password-wrap')?.querySelector('[data-sl-password-eye]');if(b){b.setAttribute('aria-pressed','false');b.title='Show password';b.innerHTML=slPasswordEye(false);}}
+    slLoginSync(f);pw?.focus({preventScroll:true});
+  }
+  return slShowFormError(f,d.message,d.fields);
+}
+// Clear stale inline errors when a user actually edits a value. Native validation
+// (including required, pattern, min/max and reportValidity) remains authoritative.
+function slOnFormEdit(ev){const el=ev.target;if(!el.matches?.('input,select,textarea'))return;const f=el.closest('form[data-form]');if(f?.classList.contains('sl-has-inline-error'))slClearFormError(f);}
+document.addEventListener('input',slOnFormEdit,true);
+document.addEventListener('change',slOnFormEdit,true);
 
 function slAuthError(){return '<div class="alert error" data-form-error role="alert" hidden></div>';}
 
@@ -509,7 +636,7 @@ function slSellingStep(f,step){
  f.querySelector('[data-sl-selling-back]').hidden=step===1;f.querySelector('[data-sl-selling-next]').hidden=step===3;f.querySelector('button[type=submit]').hidden=step!==3;
  const error=f.querySelector('[data-form-error]');error.hidden=true;error.textContent='';dialog.scrollTop=0;
 }
-document.addEventListener('click',ev=>{const b=ev.target.closest('[data-sl-selling-next],[data-sl-selling-back]');if(!b||busy)return;const f=b.closest('form[data-form="start-selling"]');if(!f)return;const step=Number(f.dataset.slSellingStep);try{if(b.hasAttribute('data-sl-selling-back')){slSellingStep(f,Math.max(1,step-1));return;}if(step===1){slSellingStep(f,2);return;}if(step===2){if(!f.reportValidity())return;const a=slSellingRecord(f);f.querySelector('[data-sl-selling-review]').innerHTML=slSellingSummary(a);slSellingStep(f,3);}}catch(err){const box=f.querySelector('[data-form-error]');box.textContent=err.message;box.hidden=false;}});
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-sl-selling-next],[data-sl-selling-back]');if(!b||busy)return;const f=b.closest('form[data-form="start-selling"]');if(!f)return;const step=Number(f.dataset.slSellingStep);try{if(b.hasAttribute('data-sl-selling-back')){slSellingStep(f,Math.max(1,step-1));return;}if(step===1){slSellingStep(f,2);return;}if(step===2){if(!f.reportValidity())return;const a=slSellingRecord(f);f.querySelector('[data-sl-selling-review]').innerHTML=slSellingSummary(a);slSellingStep(f,3);}}catch(err){slShowFormError(f,err.message,slFormFailureDetails('start-selling',err).fields);}});
 // Enter on an earlier step must never submit the account activation.
 document.addEventListener('submit',ev=>{const f=ev.target;if(!f.matches('form[data-form="start-selling"][data-sl-selling-step]')||f.dataset.slSellingStep==='3')return;ev.preventDefault();ev.stopImmediatePropagation();f.querySelector('[data-sl-selling-next]').click();},true);
 
@@ -715,7 +842,55 @@ let megaCloseTimer;
 const storePanelTimers=new WeakMap();
 
 
+// Admin panels share the same screen area. Reverse an interrupted exit,
+// and switch directly between panels without stacking translucent layers.
+const adminAnimations=new WeakMap();
+function animateAdminPanel(panel,open){
+ const header=panel.parentElement;
+ if(open===(!panel.hidden&&!panel.inert))return;
+ const previous=adminAnimations.get(panel);
+ let switching=false;
+ if(open){
+  for(const other of header.querySelectorAll('.store-mega:not([hidden])')){
+   if(other===panel)continue;
+   switching=true;
+   adminAnimations.get(other)?.cancel();
+   adminAnimations.delete(other);
+   other.hidden=true;
+   other.inert=true;
+   other.classList.remove('store-panel-closing');
+  }
+  panel.hidden=false;
+ }
+ panel.inert=!open;
+ panel.classList.toggle('store-panel-closing',!open);
+ if(switching||!panel.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){
+  previous?.cancel();
+  adminAnimations.delete(panel);
+  panel.hidden=!open;
+  panel.classList.remove('store-panel-closing');
+  return;
+ }
+ if(previous){
+  previous.reverse();
+  return;
+ }
+ const duration=190;
+ const motion=panel.animate([{opacity:0,transform:'translateY(-8px)'},{opacity:1,transform:'translateY(0)'}],
+  {duration,easing:'cubic-bezier(.2,.65,.35,1)',fill:'both'});
+ if(!open){motion.currentTime=duration;motion.reverse();}
+ adminAnimations.set(panel,motion);
+ motion.onfinish=()=>{
+  if(adminAnimations.get(panel)!==motion||motion.playState!=='finished')return;
+  panel.hidden=panel.inert;
+  panel.classList.remove('store-panel-closing');
+  adminAnimations.delete(panel);
+  motion.cancel();
+ };
+}
+
 function animateStorePanel(panel,open){
+ if(panel?.parentElement?.classList.contains('admin-store-header'))return animateAdminPanel(panel,open);
 
 
  if(!panel)return;
@@ -766,7 +941,7 @@ function openStoreMega(c){clearTimeout(megaCloseTimer);const panel=document.getE
 document.addEventListener('pointerover',ev=>{if(ev.pointerType!=='mouse')return;const h=ev.target.closest('.final-store-header');if(!h)return;clearTimeout(megaCloseTimer);const b=ev.target.closest('[data-seller-mega],[data-mega-category],[data-shop-search],[data-store-personal]');if(!b||b.contains(ev.relatedTarget))return;if(shopSearchOpen&&document.activeElement?.matches('#shop-search-panel input,#shop-search-panel select')&&!b.hasAttribute('data-shop-search'))return;if(b.hasAttribute('data-seller-mega'))openSellerMega(b.dataset.sellerMega);else if(b.hasAttribute('data-mega-category'))openStoreMega(b.dataset.megaCategory);else if(b.hasAttribute('data-shop-search')){closeStoreMega();closePersonalPanels();setShopSearch(true,false);}else togglePersonalPanel(b.dataset.storePersonal,true);});
 
 
-document.addEventListener('pointerout',ev=>{const h=ev.target.closest('.final-store-header');if(ev.pointerType==='mouse'&&h&&!h.contains(ev.relatedTarget)){clearTimeout(megaCloseTimer);megaCloseTimer=setTimeout(()=>{if(shopSearchOpen&&document.activeElement?.matches('#shop-search-panel input,#shop-search-panel select'))return;closeStoreHeaderPanels();},220);}});
+document.addEventListener('pointerout',ev=>{const h=ev.target.closest('.final-store-header');if(ev.pointerType==='mouse'&&h&&!h.contains(ev.relatedTarget)){clearTimeout(megaCloseTimer);megaCloseTimer=setTimeout(()=>{if(shopSearchOpen&&document.activeElement?.matches('#shop-search-panel input,#shop-search-panel select'))return;if(h.isConnected)closeStoreHeaderPanels();},h.classList.contains("admin-store-header")?80:220);}});
 
 
 document.addEventListener('click',ev=>{const store=ev.target.closest('[data-store-home]');if(store&&!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey&&!ev.altKey&&ev.button===0){ev.preventDefault();ev.stopImmediatePropagation();filters={q:'',category:'',condition:'',min:'',max:'',sort:''};closeStoreMega();setShopSearch(false,false);closePersonalPanels();go(path('products'));return;}const b=ev.target.closest('[data-mega-category]'),j=ev.target.closest('[data-store-jump]');if(b){openStoreMega(b.dataset.megaCategory);return;}if(j){const c=j.dataset.storeJump;closeStoreMega();if(!document.getElementById(categorySlug(c)))go(path('products'));document.getElementById(categorySlug(c))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});return;}if(!ev.target.closest('#store-mega,[data-seller-mega]'))closeStoreMega();const personal=ev.target.closest('[data-store-personal]');if(personal){if(personal.dataset.storePersonal==='cart')return;togglePersonalPanel(personal.dataset.storePersonal,true);return;}if(!ev.target.closest('.store-personal-panel'))closePersonalPanels();});
@@ -1168,7 +1343,7 @@ function slTxPayFields(method,expired=false,amount=''){const off=expired?'disabl
 function slTxValidate(method,x){if(method==='fpx'){if(!Object.hasOwn(slTxBanks,x.slTxBank))throw Error('Choose a bank.');if(!['savings','current'].includes(x.slTxBankAccount))throw Error('Choose a fictional test account.');if(x.slTxBankConsent!=='yes')throw Error('Confirm the simulated payment authorization.');return x.slTxBank;}if(method==='ewallet'){if(!slTxWallets.includes(x.slTxWallet))throw Error('Choose an e-wallet.');const raw=String(x.slTxMobile||'');if(!/^(?:11\d{8}|1[02346789]\d{7})$/.test(raw))throw Error('Enter a valid Malaysian mobile number after +60. Do not include the leading 0.');if(x.slTxPhoneSource!=='manual'&&!slTxSavedPhones().some(p=>p.n===raw&&p.n===x.slTxPhoneSource))throw Error('Choose a saved number or enter another number.');return x.slTxWallet;}if(method==='card')return slManualCardValidate(x);throw Error('Choose a supported test payment method.');}
 /* SL_PAYMENT_FLOW_V1 — one shared three-step flow, simulated only. */
 function slFlowExpired(f){const c=f.querySelector('[data-payment-clock]');return !c||!Number.isFinite(Number(c.dataset.paymentClock))||Number(c.dataset.paymentClock)<=Date.now();}
-function slFlowError(f,message=''){const b=f.querySelector('[data-form-error]');b.textContent=message;b.hidden=!message;}
+function slFlowError(f,message=''){if(message)slShowFormError(f,message,slFormFailureDetails('payment',Error(message)).fields);else slClearFormError(f);}
 function slFlowStep(f,step){
  const box=f.querySelector('.sl-purchase-wizard');box.dataset.step=String(step);
  for(const s of box.querySelectorAll('[data-sl-flow-step]'))s.hidden=Number(s.dataset.slFlowStep)!==step;
@@ -1239,7 +1414,7 @@ function paymentReceipt(o){
 }
 
 
-async function submitPayment(o,method,success,provider){if(!o||o.status!=='AWAITING_PAYMENT'||paymentExpired(o))throw Error('Order is no longer payable. Refresh your orders.');if(!paymentMethods.some(([value])=>value===method))throw Error('Choose a payment method.');const key=paymentKey(o.id);paymentChoices.set(key,method);const result=await command('payment',{id:o.id,success});paymentAttempts.set(key,{...result,method,provider});if(result?.ok===true){go(path('pay',o.id));}else{render();toast(result?.reason||'Simulated payment declined','error');}}
+async function submitPayment(o,method,success,provider){if(!o||o.status!=='AWAITING_PAYMENT'||paymentExpired(o))throw Error('Order is no longer payable. Refresh your orders.');if(!paymentMethods.some(([value])=>value===method))throw Error('Choose a payment method.');const key=paymentKey(o.id);paymentChoices.set(key,method);const result=await command('payment',{id:o.id,success});paymentAttempts.set(key,{...result,method,provider});if(result?.ok===true){go(path('pay',o.id));}else{render();if(!document.querySelector('form[data-form="payment"] .alert.error[role="alert"]:not([hidden])'))toast(result?.reason||'Simulated payment declined','error');}}
 
 
 /* SL_ORDER_LAYOUT_V1 — buyer order overview and separate payment route */
@@ -1398,13 +1573,13 @@ document.addEventListener('click',ev=>{const nav=ev.target.closest('a[data-nav]'
 void withAction(async()=>{switch(action){case 'switch':await auth('/api/auth/switch-workspace',{mode:a.mode,includeState:true});break;case 'command':case 'confirm-command':await perform(a.name,a.data);break;case 'cart-add':await perform('cart.add',{id:a.id,qty:productChoice(a.id)});break;case 'buy-now':startDirect(a.id,a.qty??productChoice(a.id));break;case 'cart-qty':{const l=cartLines().find(l=>l.id===a.id);if(l)stageCartQty(l,a.qty);break;}case 'use-offer':{const o=view().offers.find(o=>o.id===a.id);if(!o||offerStatus(o)!=='ACCEPTED'||o.usedBy)throw Error('Offer is unavailable');const existing=cartLines().find(l=>l.productId===o.productId);await command(existing?'cart.move':'cart.add',existing?linePayload(existing,{status:'ACTIVE'}):{id:o.productId,qty:1});chosen[o.productId]=o.id;go(path('cart'));toast('Offer selected for checkout');break;}case 'register-delivery':{const f=b.closest('form');if(!f.reportValidity())return;const x=Object.fromEntries(new FormData(f));await perform('delivery.register',{id:a.id,courier:x.courier,tracking:x.tracking});break;}}});});
 
 
-document.addEventListener('change',ev=>{const el=ev.target;const af=el.closest('form');if(el.matches('[data-series-filter]')){const f=seriesSelections.get(el.dataset.seriesFilter);if(f){f[el.name]=el.value;render();}return;}if(af?.dataset.form==='listing'&&['catalogCategory','catalogSeries','catalogModel'].includes(el.name)){updateListingCatalog(af,el.name);return;}if(af?.dataset.form==='listing'&&el.name==='catalogStorage'){const m=catalogData.models.find(v=>v.id===af.elements.catalogModel?.value);if(m?.allowed){if(!m.allowed[el.value]?.includes(af.elements.catalogColor?.value))af.elements.catalogColor.value='';updateListingCatalog(af,el.name);return;}}if(af?.dataset.form==='listing'&&['catalogColor','catalogStorage'].includes(el.name)){refreshListingPhoto(af);return;}if(af?.dataset.form==='resolve'&&el.name==='payoutPreset'){const amount=af.elements.refund;if(el.value!=='custom'){amount.value=centsText(presetPayoutCents(af.querySelector('[data-payout]').dataset.paid,el.value));validateMoneyField(amount);}paintPayout(af);return;}if(af?.dataset.form==='payment'){const box=af.querySelector('[data-form-error]');if(box)box.hidden=true;slTxPayChange(af,el);return;}if(af?.dataset.form==='checkout'&&el.name==='address'){checkoutAddress=el.value;af.querySelector('button[type=submit]').disabled=!deliveryAddressChoice(data.addresses,checkoutAddress);return;}if(af?.querySelector('[data-address-fields]')){if(el.name==='addressId'){const fs=af.querySelector('[data-new-dispatch]');fs.hidden=!!el.value;fs.disabled=!!el.value||af.dataset.slSellingStep==='1';return;}if(['state','district','city','postcode'].includes(el.name)){resetUnlistedConfirmation(af);syncAddressChoice(af,el.name);}updateAddressFields(af);}if(el.matches('[data-select]')){const l=visibleCartLine(el.closest('[data-cart-row]'));if(!l)return;if(el.checked){selected.add(l.id);if(!purchaseQty.has(l.id))purchaseQty.set(l.id,buyQty(l));}else selected.delete(l.id);paintCart();return;}if(el.name==='caseType'){el.closest('form').querySelector('[data-case-target]').innerHTML=caseTarget(el.value);return;}if(el.name==='photo'&&el.files?.length){const f=el.closest('form'),status=f.querySelector('#photo-status'),submitButton=f.querySelector('button[type=submit]');if(busy)return;const previous=f.elements.imageUrl.value;submitButton.disabled=true;status.textContent='Uploading…';void withAction(async()=>{try{const result=await uploadPhoto(el.files[0]);f.elements.imageUrl.value=result.imageUrl;f.elements.uploadToken.value=result.uploadToken;refreshListingPhoto(f);status.textContent='Actual photo uploaded';}catch(err){status.textContent=err.message;submitButton.disabled=!!f.elements.modelId&&!validPhoto(previous);throw err;}});}});
+document.addEventListener('change',ev=>{const el=ev.target;const af=el.closest('form');if(el.matches('[data-series-filter]')){const f=seriesSelections.get(el.dataset.seriesFilter);if(f){f[el.name]=el.value;render();}return;}if(af?.dataset.form==='listing'&&['catalogCategory','catalogSeries','catalogModel'].includes(el.name)){updateListingCatalog(af,el.name);return;}if(af?.dataset.form==='listing'&&el.name==='catalogStorage'){const m=catalogData.models.find(v=>v.id===af.elements.catalogModel?.value);if(m?.allowed){if(!m.allowed[el.value]?.includes(af.elements.catalogColor?.value))af.elements.catalogColor.value='';updateListingCatalog(af,el.name);return;}}if(af?.dataset.form==='listing'&&['catalogColor','catalogStorage'].includes(el.name)){refreshListingPhoto(af);return;}if(af?.dataset.form==='resolve'&&el.name==='payoutPreset'){const amount=af.elements.refund;if(el.value!=='custom'){amount.value=centsText(presetPayoutCents(af.querySelector('[data-payout]').dataset.paid,el.value));validateMoneyField(amount);}paintPayout(af);return;}if(af?.dataset.form==='payment'){const box=af.querySelector('[data-form-error]');if(box)box.hidden=true;slTxPayChange(af,el);return;}if(af?.dataset.form==='checkout'&&el.name==='address'){checkoutAddress=el.value;af.querySelector('button[type=submit]').disabled=!deliveryAddressChoice(data.addresses,checkoutAddress);return;}if(af?.querySelector('[data-address-fields]')){if(el.name==='addressId'){const fs=af.querySelector('[data-new-dispatch]');fs.hidden=!!el.value;fs.disabled=!!el.value||af.dataset.slSellingStep==='1';return;}if(['state','district','city','postcode'].includes(el.name)){resetUnlistedConfirmation(af);syncAddressChoice(af,el.name);}updateAddressFields(af);}if(el.matches('[data-select]')){const l=visibleCartLine(el.closest('[data-cart-row]'));if(!l)return;if(el.checked){selected.add(l.id);if(!purchaseQty.has(l.id))purchaseQty.set(l.id,buyQty(l));}else selected.delete(l.id);paintCart();return;}if(el.name==='caseType'){el.closest('form').querySelector('[data-case-target]').innerHTML=caseTarget(el.value);return;}if(el.name==='photo'&&el.files?.length){const f=el.closest('form'),status=f.querySelector('#photo-status'),submitButton=f.querySelector('button[type=submit]');if(busy)return;const previous=f.elements.imageUrl.value;submitButton.disabled=true;status.textContent='Uploading…';void withAction(async()=>{try{const result=await uploadPhoto(el.files[0]);f.elements.imageUrl.value=result.imageUrl;f.elements.uploadToken.value=result.uploadToken;refreshListingPhoto(f);status.textContent='Actual photo uploaded';}catch(err){status.textContent=err.message;status.setAttribute('role','alert');submitButton.disabled=!!f.elements.modelId&&!validPhoto(previous);if(err instanceof ApiError&&err.status===401)throw err;}});}});
 
 
 document.addEventListener('input',ev=>{const f=ev.target.closest('form');if(f?.querySelector('[data-address-fields]')){const picker=ev.target.closest('[data-address-picker]');if(picker){const kind=ev.target.name;resetUnlistedConfirmation(f);if(kind==='district'){f.elements.city.value='';f.elements.postcode.value='';}else if(kind==='city'){f.elements.postcode.value='';}else if(kind==='postcode'&&/^\d{5}$/.test(ev.target.value))syncAddressChoice(f,'postcode');showAddressPicker(picker);}updateAddressFields(f);}});
 
 
-document.addEventListener('submit',ev=>{const f=ev.target;if(!f.matches('form[data-form]'))return;ev.preventDefault();if(busy)return;const type=f.dataset.form,a=JSON.parse(f.dataset.args||'{}'),x=Object.fromEntries(new FormData(f));const run=async()=>{switch(type){case 'login':slLoginEmail=x.email.trim();await auth('/api/auth/login',{email:slLoginEmail,password:x.password},!!x.remember);break;case 'sl-login-email':slLoginEmail=x.email.trim();slLoginStep=1;render();root.querySelector('input[name="password"]')?.focus();break;case 'register':if(x.password!==x.confirm)throw Error('Passwords do not match.');if(!/^[a-zA-Z0-9!@#$%^&*()?]{8,12}$/.test(x.password))throw Error('Use 8–12 supported password characters.');{const submitButton=f.querySelector('button[type=submit]');submitButton.disabled=true;submitButton.textContent='Checking email…';try{const email=x.email.trim().toLowerCase();const result=await api('/api/auth/check-email',{email});if(result.available!==true)throw Error('Unable to verify email. Please try again.');if(!f.isConnected||authTab!=='register'||registrationStep!==1)return;const current=Object.fromEntries(new FormData(f));if(['email','password','confirm'].some(key=>current[key]!==x[key]))throw Error('Details changed. Please click Continue again.');registrationDraft={...registrationDraft,email,password:x.password};registrationStep=2;render();}finally{if(f.isConnected){submitButton.disabled=false;submitButton.textContent='Continue →';}}}break;case 'sl-register-personal':if(!registrationDraft)throw Error('Restart registration.');if(!x.terms)throw Error('Accept the terms to continue.');registrationDraft={...registrationDraft,name:x.name,terms:true};registrationStep=3;render();break;case 'register-address':{if(!registrationDraft)throw Error('Restart registration.');const skip=ev.submitter?.name==='skip';await auth('/api/auth/register',{email:registrationDraft.email,password:registrationDraft.password,name:registrationDraft.name,...(skip?{}:{address:slTxAddressPayload(x)})});registrationDraft=null;registrationStep=1;slRegAddress=null;break;}case 'order-filter':rowFilter=x.query||'';render();break;case 'classic-order-search':rowFilter=x.query||'';render();break;case 'filter':if(x.min&&x.max&&Number(x.min)>Number(x.max))throw Error('Minimum price must not exceed maximum price.');rememberSearch(x.q);filters=x;shopSearchOpen=false;if(location.pathname!==path('products'))go(path('products'));else render();requestAnimationFrame(()=>document.getElementById('shop-search-results')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));break;case 'start-selling':await auth('/api/auth/start-selling',x.addressId?{addressId:x.addressId}:{address:slTxAddressPayload(x)});break;case 'profile':await perform('profile',{name:x.name,email:x.email,region:view().account.region});break;case 'address':if(a.fromCheckout){const result=await command('address.save',{...slTxAddressPayload(x),isDefault:!!x.isDefault});checkoutAddress=deliveryAddressChoice(data.addresses,result?.addressId||'');closeDialog();render();toast(checkoutAddress?'Address saved and selected':'Address saved. Select it to continue.');break;}await perform('address.save',{id:a.id,...slTxAddressPayload(x),isDefault:!!x.isDefault});if(new URLSearchParams(location.search).get('redirect')==='/buyer/checkout'&&view().role==='BUYER')go('/buyer/checkout');break;case 'offer':await perform('offer.create',{id:a.id,price:Number(x.price)});break;case 'wish-note':await perform('wishlist.note',{id:a.id,note:x.note});break;case 'checkout':{const direct=directRequest();if(direct){if(!directValid(direct))throw Error('Price or quantity has changed. Start again from the listing.');if(!x.address||!data.addresses.some(a=>a.id===x.address))throw Error('Choose a delivery address');const result=await command('checkout.direct',{...direct,address:x.address});go(path('pay',result.orders[0]));toast('Order created');break;}const lines=checkoutCartLines();if(cartLines().some(l=>selected.has(l.id)&&!validPurchase(l)))throw Error('Checkout quantity is no longer available.');if(!lines.length)throw Error('Select at least one item');if(lines.some(l=>invalidSelectedOffer(l,data.offers,chosen)))throw Error('Selected offer is no longer available. Return to your cart and choose a price.');if(!x.address||!data.addresses.some(a=>a.id===x.address))throw Error('Choose a delivery address');const result=await command('checkout',{address:x.address,lines:checkoutLines(lines,data.products,data.offers,chosen)});for(const l of lines){delete chosen[l.productId];purchaseQty.delete(l.id);}selected.clear();go(result.orders?.length===1?path('pay',result.orders[0]):path('orders'));toast('Order created');break;}case 'payment':{const provider=slTxValidate(x.paymentMethod,x);const order=view().orders.find(o=>o.id===a.id);if(!order||order.status!=='AWAITING_PAYMENT'||paymentExpired(order))throw Error('Order is no longer payable. Refresh your orders.');await submitPayment(order,x.paymentMethod,ev.submitter?.value!=='declined',provider);break;}case 'ship':await perform('delivery.ship',{id:a.id,courier:x.courier});break;case 'review':await perform('review.save',{id:a.id,rating:Number(x.rating),text:x.text});break;case 'case':await perform('case.create',{caseType:x.caseType,...(x.caseType==='ORDER_DISPUTE'?{orderId:x.target}:{subjectId:x.target}),details:x.details});break;case 'resolve':{const cents=x.refund===undefined?0:moneyCents(x.refund);if(cents===null)throw Error('Enter a valid payout amount.');await perform('case.resolve',{id:a.id,note:x.note,refund:cents/100});break;}case 'listing':if(!Number.isInteger(Number(x.stock))||Number(x.stock)<(a.id?(product(a.id)?.reserved||0):1))throw Error('Enter valid stock (new listings require at least one item).');if(!x.catalogModel&&!validPhoto(x.imageUrl))throw Error('Upload a valid photo for this legacy listing first.');await perform('listing.save',{id:a.id,...(x.catalogModel?{catalog:{model:x.catalogModel,storage:x.catalogStorage||'',color:x.catalogColor||''},battery:x.battery===''||x.battery===undefined?null:Number(x.battery)}:{modelId:x.modelId}),...slListingPrices(x),stock:Number(x.stock),condition:x.condition,desc:x.desc,enabled:!!x.enabled,imageUrl:x.imageUrl,uploadToken:x.uploadToken});break;case 'category':await perform('category.save',{name:x.name,old:a.old});break;case 'settings':await perform('settings.save',Object.fromEntries(Object.entries(x).map(([k,v])=>[k,Number(v)])));break;}};void withAction(async()=>{try{await run();}catch(err){const box=f.querySelector('[data-form-error]');if(box){box.hidden=false;box.textContent=err.message;}throw err;}});});
+document.addEventListener('submit',ev=>{const f=ev.target;if(!f.matches('form[data-form]'))return;ev.preventDefault();if(busy)return;const type=f.dataset.form,a=JSON.parse(f.dataset.args||'{}'),x=Object.fromEntries(new FormData(f));const run=async()=>{switch(type){case 'login':slLoginEmail=x.email.trim();await auth('/api/auth/login',{email:slLoginEmail,password:x.password},!!x.remember);break;case 'sl-login-email':slLoginEmail=x.email.trim();slLoginStep=1;render();root.querySelector('input[name="password"]')?.focus();break;case 'register':if(x.password!==x.confirm)throw Error('Passwords do not match.');if(!/^[a-zA-Z0-9!@#$%^&*()?]{8,12}$/.test(x.password))throw Error('Use 8–12 supported password characters.');{const submitButton=f.querySelector('button[type=submit]');submitButton.disabled=true;submitButton.textContent='Checking email…';try{const email=x.email.trim().toLowerCase();const result=await api('/api/auth/check-email',{email});if(result.available!==true)throw Error('Unable to verify email. Please try again.');if(!f.isConnected||authTab!=='register'||registrationStep!==1)return;const current=Object.fromEntries(new FormData(f));if(['email','password','confirm'].some(key=>current[key]!==x[key]))throw Error('Details changed. Please click Continue again.');registrationDraft={...registrationDraft,email,password:x.password};registrationStep=2;render();}finally{if(f.isConnected){submitButton.disabled=false;submitButton.textContent='Continue →';}}}break;case 'sl-register-personal':if(!registrationDraft)throw Error('Restart registration.');if(!x.terms)throw Error('Accept the terms to continue.');registrationDraft={...registrationDraft,name:x.name,terms:true};registrationStep=3;render();break;case 'register-address':{if(!registrationDraft)throw Error('Restart registration.');const skip=ev.submitter?.name==='skip';await auth('/api/auth/register',{email:registrationDraft.email,password:registrationDraft.password,name:registrationDraft.name,...(skip?{}:{address:slTxAddressPayload(x)})});registrationDraft=null;registrationStep=1;slRegAddress=null;break;}case 'order-filter':rowFilter=x.query||'';render();break;case 'classic-order-search':rowFilter=x.query||'';render();break;case 'filter':if(x.min&&x.max&&Number(x.min)>Number(x.max))throw Error('Minimum price must not exceed maximum price.');rememberSearch(x.q);filters=x;shopSearchOpen=false;if(location.pathname!==path('products'))go(path('products'));else render();requestAnimationFrame(()=>document.getElementById('shop-search-results')?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));break;case 'start-selling':await auth('/api/auth/start-selling',x.addressId?{addressId:x.addressId}:{address:slTxAddressPayload(x)});break;case 'profile':await perform('profile',{name:x.name,email:x.email,region:view().account.region});break;case 'address':if(a.fromCheckout){const result=await command('address.save',{...slTxAddressPayload(x),isDefault:!!x.isDefault});checkoutAddress=deliveryAddressChoice(data.addresses,result?.addressId||'');closeDialog();render();toast(checkoutAddress?'Address saved and selected':'Address saved. Select it to continue.');break;}await perform('address.save',{id:a.id,...slTxAddressPayload(x),isDefault:!!x.isDefault});if(new URLSearchParams(location.search).get('redirect')==='/buyer/checkout'&&view().role==='BUYER')go('/buyer/checkout');break;case 'offer':await perform('offer.create',{id:a.id,price:Number(x.price)});break;case 'wish-note':await perform('wishlist.note',{id:a.id,note:x.note});break;case 'checkout':{const direct=directRequest();if(direct){if(!directValid(direct))throw Error('Price or quantity has changed. Start again from the listing.');if(!x.address||!data.addresses.some(a=>a.id===x.address))throw Error('Choose a delivery address');const result=await command('checkout.direct',{...direct,address:x.address});go(path('pay',result.orders[0]));toast('Order created');break;}const lines=checkoutCartLines();if(cartLines().some(l=>selected.has(l.id)&&!validPurchase(l)))throw Error('Checkout quantity is no longer available.');if(!lines.length)throw Error('Select at least one item');if(lines.some(l=>invalidSelectedOffer(l,data.offers,chosen)))throw Error('Selected offer is no longer available. Return to your cart and choose a price.');if(!x.address||!data.addresses.some(a=>a.id===x.address))throw Error('Choose a delivery address');const result=await command('checkout',{address:x.address,lines:checkoutLines(lines,data.products,data.offers,chosen)});for(const l of lines){delete chosen[l.productId];purchaseQty.delete(l.id);}selected.clear();go(result.orders?.length===1?path('pay',result.orders[0]):path('orders'));toast('Order created');break;}case 'payment':{const provider=slTxValidate(x.paymentMethod,x);const order=view().orders.find(o=>o.id===a.id);if(!order||order.status!=='AWAITING_PAYMENT'||paymentExpired(order))throw Error('Order is no longer payable. Refresh your orders.');await submitPayment(order,x.paymentMethod,ev.submitter?.value!=='declined',provider);break;}case 'ship':await perform('delivery.ship',{id:a.id,courier:x.courier});break;case 'review':await perform('review.save',{id:a.id,rating:Number(x.rating),text:x.text});break;case 'case':await perform('case.create',{caseType:x.caseType,...(x.caseType==='ORDER_DISPUTE'?{orderId:x.target}:{subjectId:x.target}),details:x.details});break;case 'resolve':{const cents=x.refund===undefined?0:moneyCents(x.refund);if(cents===null)throw Error('Enter a valid payout amount.');await perform('case.resolve',{id:a.id,note:x.note,refund:cents/100});break;}case 'listing':if(!Number.isInteger(Number(x.stock))||Number(x.stock)<(a.id?(product(a.id)?.reserved||0):1))throw Error('Enter valid stock (new listings require at least one item).');if(!x.catalogModel&&!validPhoto(x.imageUrl))throw Error('Upload a valid photo for this legacy listing first.');await perform('listing.save',{id:a.id,...(x.catalogModel?{catalog:{model:x.catalogModel,storage:x.catalogStorage||'',color:x.catalogColor||''},battery:x.battery===''||x.battery===undefined?null:Number(x.battery)}:{modelId:x.modelId}),...slListingPrices(x),stock:Number(x.stock),condition:x.condition,desc:x.desc,enabled:!!x.enabled,imageUrl:x.imageUrl,uploadToken:x.uploadToken});break;case 'category':await perform('category.save',{name:x.name,old:a.old});break;case 'settings':await perform('settings.save',Object.fromEntries(Object.entries(x).map(([k,v])=>[k,Number(v)])));break;}};void withAction(async()=>{slClearFormError(f);try{await run();}catch(err){if(!slHandleFormFailure(f,type,err))throw err;}});});
 
 
 window.addEventListener('popstate',render);setInterval(updatePaymentClock,1000);render();if(sessionToken())void refresh(true);setInterval(()=>{if(!document.hidden&&!dialog.open&&!document.querySelector('.confirm-dialog')&&(!document.activeElement||!['INPUT','SELECT','TEXTAREA'].includes(document.activeElement.tagName)))void refresh();},15000);
@@ -1476,13 +1651,73 @@ setInterval(()=>{if(!document.hidden&&!dialog.open&&!document.querySelector('.co
 function sellerMenuFilter(){return ['SELLER','ADMIN'].includes(view().role)?new URLSearchParams(location.search).get('sellerStatus')||'':'';}
 
 
+const adminMenus=new WeakMap();
+function buildAdminGroups(){
+ // Avoid path() here. It derives the entire marketplace view for each link.
+ const nav=(label,p,status='')=>link(label,'/admin/'+p+(status?'?sellerStatus='+encodeURIComponent(status):''),'seller-mega-link');
+ const jump=(label,id)=>`<button type="button" class="seller-mega-link" data-seller-jump="${e(id)}">${e(label)}</button>`;
+ return {
+
+
+ overview:[['Platform',nav('Overview','overview'),jump('Recent transactions','admin-recent-transactions')],['Activity',nav('Orders & payments','orders'),nav('Pending offers','offers','PENDING')],['Administration',nav('Users','users'),nav('Settings','settings')]],
+
+
+ users:[['User management',nav('All users','users')],['Administration',nav('Account management','users'),nav('Settings','settings')]],
+
+
+ listings:[['Listing moderation',nav('All listings','listings'),nav('Active listings','listings','ACTIVE')],['Listing status',nav('Sold out','listings','SOLD'),nav('Disabled listings','listings','Disabled')]],
+
+
+ categories:[['Catalogue',nav('All categories','categories')],['Manage',nav('Manage categories','categories')]],
+
+
+ orders:[['Orders & payments',nav('All orders','orders'),nav('Paid orders','orders','PAID')],['Order status',nav('Pending','orders','PENDING'),nav('Completed','orders','COMPLETED')],['Offers',nav('All offers','offers'),nav('Pending offers','offers','PENDING')]],
+
+
+ delivery:[['Delivery',nav('All deliveries','delivery'),nav('Ready to ship','delivery','PENDING')],['Delivery status',nav('In transit','delivery','IN_TRANSIT'),nav('Delivered','delivery','DELIVERED')]],
+
+
+ cases:[['Reports & disputes',nav('All cases','cases'),nav('Open cases','cases','OPEN')],['Case status',nav('Resolved cases','cases','RESOLVED')]],
+
+
+ settings:[['Platform settings',nav('Shared settings','settings')],['Administration',nav('Users','users'),nav('Categories','categories')]]};
+}
+function openAdminMega(panel,page){
+ const header=panel.parentElement;
+ if(panel.dataset.page===page&&!panel.hidden&&!panel.inert)return;
+ let cache=adminMenus.get(panel);
+ if(!cache){
+  cache={groups:buildAdminGroups(),nodes:new Map()};
+  adminMenus.set(panel,cache);
+ }
+ const group=cache.groups[page];
+ if(!group)return;
+ closePersonalPanels();
+ if(!cache.nodes.has(page)){
+  const node=document.createElement('div');
+  node.className='store-mega-inner seller-mega-inner';
+  node.innerHTML=group.map(([heading,...items])=>`<div><small>${e(heading)}</small>${items.join('')}</div>`).join('');
+  cache.nodes.set(page,node);
+ }
+ if(panel.dataset.page!==page){
+  panel.replaceChildren(cache.nodes.get(page));
+  panel.dataset.page=page;
+ }
+ animateAdminPanel(panel,true);
+ for(const b of header.querySelectorAll('[data-seller-mega]')){
+  const expanded=String(b.dataset.sellerMega===page);
+  if(b.getAttribute('aria-expanded')!==expanded)b.setAttribute('aria-expanded',expanded);
+ }
+}
 function openSellerMega(page){
 
 
  const panel=document.querySelector('.seller-store-header #store-mega');if(!panel)return;
 
 
- clearTimeout(megaCloseTimer);closePersonalPanels();
+ clearTimeout(megaCloseTimer);
+ if(panel.parentElement.classList.contains('admin-store-header'))return openAdminMega(panel,page);
+ closePersonalPanels();
 
 
  const nav=(label,p,status='')=>link(label,path(p)+(status?'?sellerStatus='+encodeURIComponent(status):''),'seller-mega-link');
@@ -1518,36 +1753,7 @@ function openSellerMega(page){
  cases:[['Manage cases',nav('All cases','cases'),nav('Open cases','cases','OPEN')],['Case status',nav('Resolved cases','cases','RESOLVED')],['Support',button('Create case','case-form',{},'seller-mega-link')]]};
 
 
- const adminGroups={
-
-
- overview:[['Platform',nav('Overview','overview'),jump('Recent transactions','admin-recent-transactions')],['Activity',nav('Orders & payments','orders'),nav('Pending offers','offers','PENDING')],['Administration',nav('Users','users'),nav('Settings','settings')]],
-
-
- users:[['User management',nav('All users','users')],['Administration',nav('Account management','users'),nav('Settings','settings')]],
-
-
- listings:[['Listing moderation',nav('All listings','listings'),nav('Active listings','listings','ACTIVE')],['Listing status',nav('Sold out','listings','SOLD'),nav('Disabled listings','listings','Disabled')]],
-
-
- categories:[['Catalogue',nav('All categories','categories')],['Manage',nav('Manage categories','categories')]],
-
-
- orders:[['Orders & payments',nav('All orders','orders'),nav('Paid orders','orders','PAID')],['Order status',nav('Pending','orders','PENDING'),nav('Completed','orders','COMPLETED')],['Offers',nav('All offers','offers'),nav('Pending offers','offers','PENDING')]],
-
-
- delivery:[['Delivery',nav('All deliveries','delivery'),nav('Ready to ship','delivery','PENDING')],['Delivery status',nav('In transit','delivery','IN_TRANSIT'),nav('Delivered','delivery','DELIVERED')]],
-
-
- cases:[['Reports & disputes',nav('All cases','cases'),nav('Open cases','cases','OPEN')],['Case status',nav('Resolved cases','cases','RESOLVED')]],
-
-
- settings:[['Platform settings',nav('Shared settings','settings')],['Administration',nav('Users','users'),nav('Categories','categories')]]};
-
-
-const activeGroups=view().admin?adminGroups:groups;
-
-
+ const activeGroups=groups;
  if(!activeGroups[page])return;
 
 
@@ -1602,7 +1808,7 @@ document.addEventListener('pointerdown', ev => {
     if (!(active instanceof HTMLInputElement) || !active.matches('.sl-login-page .sl-float input')) return;
 
 
-    const field = active.closest('.sl-float');
+    const field = active.closest('.sl-password-wrap') || active.closest('.sl-float');
 
 
     if (field && !field.contains(ev.target)) active.blur();
@@ -1632,7 +1838,7 @@ document.addEventListener('pointerdown', ev => {
     const active = document.activeElement;
 
 
-    if (!active?.matches(selector) || active.closest('.sl-float').contains(ev.target)) return;
+    if (!active?.matches(selector) || (active.closest('.sl-password-wrap')||active.closest('.sl-float')).contains(ev.target)) return;
 
 
     active.blur();
@@ -1689,6 +1895,15 @@ function adminOverview(v){
 function adminStatus(p){return !p.enabled?'Disabled':p.stock===0?'SOLD':'ACTIVE';}
 
 
+// SL_INDEPENDENT_ACCOUNT_LISTINGS_V1
+function adminListingStatus(p){
+ if(!p.enabled)return 'Disabled';
+ if(account(p.sellerId)?.status!=='ACTIVE')return 'Seller restricted';
+ if(p.stock===0)return 'SOLD';
+ return p.stock<=p.reserved?'Reserved':'ACTIVE';
+}
+
+
 function adminListingCards(){
 
 
@@ -1701,10 +1916,10 @@ function adminListingCards(){
  const nav=`<nav class="admin-category-nav" aria-label="Listing categories">${groups.map((c,i)=>`<a href="#admin-category-${i}" data-admin-category="${i}">${catalogData.categories.includes(c)?categoryCover(c):'<span class="admin-category-placeholder">◇</span>'}<span>${e(c)}</span></a>`).join('')}</nav>`;
 
 
- const sections=groups.map((c,i)=>{const rows=all.filter(p=>(p.category||'Other')===c&&(!status||adminStatus(p)===status));return `<section class="admin-category-section" id="admin-category-${i}"><h2>${e(c)}.</h2><div class="admin-card-grid">${rows.map(p=>`<article class="admin-record" data-admin-record data-admin-status="${e(adminStatus(p))}" data-admin-search="${e([p.title,account(p.sellerId)?.name,p.sellerId,p.id,c].join(' ').toLowerCase())}"><div class="admin-record-top"><small>Product listing</small>${chip(adminStatus(p))}</div><div class="admin-product-art">${photo(p)}</div><h3>${e(p.title)}</h3><p class="muted">Sold by ${e(account(p.sellerId)?.name||p.sellerId)}</p><strong class="admin-amount">${money(p.price)}</strong><div class="admin-record-meta"><span>Stock: ${e(p.stock)}</span><span>Reserved: ${e(p.reserved??0)}</span></div><div class="admin-record-actions">${button(p.enabled?'Disable':'Restore','confirm-command',{name:'listing.moderate',data:{id:p.id,enabled:!p.enabled},message:'Change listing availability?'},p.enabled?'danger':'secondary')}</div></article>`).join('')}</div><p class="admin-empty" ${rows.length?'hidden':''}>No matching listings.</p></section>`;}).join('');
+ const sections=groups.map((c,i)=>{const rows=all.filter(p=>(p.category||'Other')===c&&(!status||adminListingStatus(p)===status));return `<section class="admin-category-section" id="admin-category-${i}"><h2>${e(c)}.</h2><div class="admin-card-grid">${rows.map(p=>`<article class="admin-record" data-admin-record data-admin-status="${e(adminListingStatus(p))}" data-admin-search="${e([p.title,account(p.sellerId)?.name,p.sellerId,p.id,c].join(' ').toLowerCase())}"><div class="admin-record-top"><small>Product listing</small>${chip(adminListingStatus(p))}</div><div class="admin-product-art">${photo(p)}</div><h3>${e(p.title)}</h3><p class="muted">Sold by ${e(account(p.sellerId)?.name||p.sellerId)}</p><strong class="admin-amount">${money(p.price)}</strong><div class="admin-record-meta"><span>Stock: ${e(p.stock)}</span><span>Reserved: ${e(p.reserved??0)}</span></div><div class="admin-record-actions">${!p.enabled&&account(p.sellerId)?.status!=='ACTIVE'?'<button class="btn secondary" disabled>Restore seller first</button>':button(p.enabled?'Disable':'Restore' ,'confirm-command',{name:'listing.moderate',data:{id:p.id,enabled:!p.enabled},message:'Change listing availability?'},p.enabled?'danger':'secondary')}</div></article>`).join('')}</div><p class="admin-empty" ${rows.length?'hidden':''}>No matching listings.</p></section>`;}).join('');
 
 
- return (selected?link('‹ Back to categories',path('categories'),'ghost'):'')+title(selected||'Listings.',selected?'Manage listings in this category.':'Manage products across your marketplace.')+`<div class="admin-card-page">${nav}<div class="admin-toolbar"><input type="search" aria-label="Search listings" placeholder="Search products or sellers" data-admin-search-input><select aria-label="Listing status" data-admin-status-filter><option value="">All statuses</option>${['ACTIVE','SOLD','Disabled'].map(s=>`<option value="${s}">${s[0]+s.slice(1).toLowerCase()}</option>`).join('')}</select>${status?link('Show all listings',path('listings'),'seller-text-link'):''}</div>${sections}</div>`;
+ return (selected?link('‹ Back to categories',path('categories'),'ghost'):'')+title(selected||'Listings.',selected?'Manage listings in this category.':'Manage products across your marketplace.')+`<div class="admin-card-page">${nav}<div class="admin-toolbar"><input type="search" aria-label="Search listings" placeholder="Search products or sellers" data-admin-search-input><select aria-label="Listing status" data-admin-status-filter><option value="">All statuses</option>${['ACTIVE','SOLD','Disabled','Seller restricted','Reserved'].map(s=>`<option value="${s}">${s[0]+s.slice(1).toLowerCase()}</option>`).join('')}</select>${status?link('Show all listings',path('listings'),'seller-text-link'):''}</div>${sections}</div>`;
 
 
 }
