@@ -1,2 +1,29 @@
 <!doctype html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>SecondLife | Shared marketplace</title><link rel="stylesheet" href="/assets/styles.css"></head><body><a class="skip" href="#main">Skip to content</a><div id="root"></div><div id="toasts" role="status" aria-live="polite"></div><dialog id="dialog"></dialog><script type="module" src="/assets/app.js"></script></body></html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>SecondLife | Shared marketplace</title><link rel="stylesheet" href="/assets/styles.css"><script>
+// Fetch the two mobile enhancements in parallel with the existing application.
+if (/Android|iPhone|iPod|iPad/i.test(navigator.userAgent) && matchMedia("(max-width: 900px) and (hover: none) and (pointer: coarse)").matches) {
+  for (const name of ["mobile-enhancements.js"]) {
+    const link = document.createElement("link");
+    link.rel = "modulepreload"; link.href = "/assets/" + name;
+    document.head.append(link);
+  }
+  const style = document.createElement("link");
+  style.rel = "preload"; style.as = "style"; style.href = "/assets/mobile-enhancements.css";
+  document.head.append(style);
+}
+</script></head><body><a class="skip" href="#main">Skip to content</a><div id="root"></div><div id="toasts" role="status" aria-live="polite"></div><dialog id="dialog"></dialog><script type="module" src="/assets/app.js"></script><script type="module">
+// Load mobile enhancements only for small, touch-first viewports.
+const phonePlatform = /Android|iPhone|iPod|iPad/i.test(navigator.userAgent);
+const mobile = matchMedia("(max-width: 900px) and (hover: none) and (pointer: coarse)");
+let enhancement;
+async function syncMobile() {
+  if (phonePlatform && mobile.matches) {
+    enhancement ??= await import("/assets/mobile-enhancements.js");
+    if (mobile.matches) enhancement.enable();
+  } else enhancement?.disable();
+}
+if (phonePlatform) {
+  mobile.addEventListener("change", () => syncMobile().catch(console.error));
+  syncMobile().catch(console.error);
+}
+</script></body></html>

@@ -1,0 +1,166 @@
+/* Touch-first layout only. Desktop styles and application handlers remain unchanged. */
+@media (max-width: 900px) and (hover: none) and (pointer: coarse) {
+  .seller-store-header .seller-top-links, .admin-store-header .seller-top-links {
+    justify-content: flex-start; flex: 1 1 auto; min-width: 0; overflow-x: auto;
+    scrollbar-width: thin; scrollbar-color: #b6b6bb transparent;
+  }
+  .seller-store-header .seller-top-links::-webkit-scrollbar { display: block; height: 3px; }
+  .seller-store-header .seller-top-links::-webkit-scrollbar-thumb { background: #b6b6bb; border-radius: 3px; }
+  .final-store-header .store-nav-inner > :is(.store-icon,.store-symbol) { height: 44px; min-height: 44px; }
+  .final-store-header :is(.store-categories,.seller-top-links) .store-home-link { min-height: 44px; }
+  /* Keep native table markup and existing action buttons; stack only Buyer activity records. */
+  .buyer-shell main table.sl-mobile-records { display: block; width: 100%; min-width: 0; }
+  .buyer-shell main table.sl-mobile-records thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .buyer-shell main table.sl-mobile-records tbody { display: grid; gap: 12px; width: 100%; }
+  .buyer-shell main table.sl-mobile-records tbody tr { display: grid; min-width: 0; border: 1px solid #d2d2d7; border-radius: 12px; padding: 10px 12px; background: #fff; }
+  .buyer-shell main table.sl-mobile-records td { display: grid; grid-template-columns: minmax(72px, 32%) minmax(0,1fr); gap: 8px; align-items: start; width: auto; min-width: 0; padding: 8px 0; border: 0; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  .buyer-shell main table.sl-mobile-records td + td { border-top: 1px solid #ededf0; }
+  .buyer-shell main table.sl-mobile-records td::before { content: attr(data-sl-mobile-label); color: #6e6e73; font-size: 12px; font-weight: 500; }
+  .buyer-shell main table.sl-mobile-records td > .sl-mobile-cell { min-width: 0; overflow-wrap: anywhere; }
+  .buyer-shell main table.sl-mobile-records td .row { flex-wrap: wrap; }
+  .buyer-shell main table.sl-mobile-records td button { min-height: 44px; max-width: 100%; white-space: normal; }
+  /* Unified select and searchable-address visual tokens without changing form semantics. */
+  :is(#root,dialog.sl-unified-dialog) .field select {
+    appearance: none; min-height: 48px; border-radius: 11px; padding: 10px 40px 10px 13px;
+    background-color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23424245' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-size: 16px 16px; background-position: right 14px center; background-repeat: no-repeat;
+    border: 1px solid #d2d2d7; box-sizing: border-box;
+  }
+  :is(#root,dialog.sl-unified-dialog) .field select:disabled { background-color: #f5f5f7; color: #86868b; opacity: 0.8; }
+  :is(#root,dialog.sl-unified-dialog) [data-address-picker] { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; align-items: start; }
+  :is(#root,dialog.sl-unified-dialog) [data-address-picker] .field { grid-column: 1; grid-row: 1; min-width: 0; margin: 0; }
+  :is(#root,dialog.sl-unified-dialog) [data-address-picker] .field input { width: 100%; box-sizing: border-box; height: 48px; min-height: 48px; border-radius: 11px; border: 1px solid #d2d2d7; padding-right: 48px; }
+  :is(#root,dialog.sl-unified-dialog) [data-address-picker] .field input:disabled { background: #f5f5f7; color: #86868b; }
+  :is(#root,dialog.sl-unified-dialog) [data-address-picker] button[data-address-choose] {
+    position: relative; grid-column: 1; grid-row: 1; align-self: end; justify-self: end; z-index: 2;
+    box-sizing: border-box; display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; min-height: 44px; margin: 0 2px 2px 0; padding: 0;
+    border: 0; border-radius: 8px; background: transparent !important; color: #424245 !important; box-shadow: none; transform: none; -webkit-tap-highlight-color: transparent;
+  }
+  :is(#root,dialog.sl-unified-dialog) [data-address-picker] button[data-address-choose]:disabled { color: #a1a1a6 !important; }
+  :is(#root,dialog.sl-unified-dialog) [data-address-picker] button[data-address-choose] svg { display: block; width: 16px; height: 16px; flex: none; pointer-events: none; }
+  :is(#root,dialog.sl-unified-dialog) [data-address-picker] button[data-address-choose][aria-expanded=true] svg { transform: rotate(180deg); }
+  :is(#root,dialog.sl-unified-dialog) [data-address-picker] .address-hint { grid-column: 1; grid-row: 2; }
+  :is(#root,dialog.sl-unified-dialog) [data-address-picker] .address-options { grid-column: 1; }
+  /* Small preview stays within the Finish section and never covers the page controls. */
+  .sl-market .sl-mobile-finish-preview { display: flex; align-items: center; gap: 12px; min-height: 96px; box-sizing: border-box; margin: 0 0 14px; padding: 10px 12px; border: 1px solid #d2d2d7; border-radius: 14px; background: #f5f5f7; position: sticky; top: 108px; z-index: 3; }
+  .sl-market .sl-mobile-finish-preview img { width: 72px; height: 80px; object-fit: contain; flex: 0 0 72px; mix-blend-mode: multiply; }
+  .sl-market .sl-mobile-finish-preview div { min-width: 0; display: grid; gap: 3px; overflow-wrap: anywhere; }
+  .sl-market .sl-mobile-finish-preview strong { font-size: 14px; }
+  .sl-market .sl-mobile-finish-preview small { font-size: 11px; color: #6e6e73; }
+  @media (max-height: 480px) { .sl-market .sl-mobile-finish-preview { position: static; } }
+  .sl-mobile-modal-error { margin: 12px 0; padding: 12px; color: #9f1c22; background: #fff1f0; border: 1px solid #f1b7b7; border-radius: 10px; overflow-wrap: anywhere; }
+  .final-store-header #store-notices .store-notice-preview { height: auto; min-height: 85px; }
+  .final-store-header #store-notices .store-notice-preview strong,
+  .final-store-header #store-notices .store-notice-preview span:not(.store-notice-unread) { display: block; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; -webkit-line-clamp: unset; }
+}
+
+/* Additional mobile-only adjustments. Do not affect password forms or desktop UA. */
+@media (max-width: 900px) and (hover: none) and (pointer: coarse) {
+  .final-store-header .store-nav-inner > :is(.store-icon,.store-symbol) { flex: 0 0 44px; width: 44px; min-width: 44px; }
+  .final-store-header .store-categories > :is(button,a) { min-width: 44px; }
+  .final-store-header .store-categories > button, .final-store-header .store-categories > a,
+  .final-store-header .store-mega button, .final-store-header .store-mega a {
+    min-height: 44px;
+  }
+  .final-store-header .store-mega a { display: flex; align-items: center; }
+  .sl-auth-shell :is(.sl-auth-header,.sl-auth-top) :is(a,button),
+  dialog.sl-unified-dialog:not(:has(form[data-form="change-password"])) button[data-action=close] {
+    min-height: 44px; min-width: 44px;
+  }
+  #root :is(.sl-settings-page,.sl-market,.apple-personal-page,.admin-card-page) :is(button.secondary,button.ghost,button.danger,button[type=submit]),
+  dialog.sl-unified-dialog:has(form[data-form="address"]) :is(button[data-postcode-reset],button.address-option) {
+    min-height: 44px; max-width: 100%; white-space: normal;
+  }
+  /* Native select controls retain their native accessible option picker. */
+  :is(#root,dialog.sl-unified-dialog) select:not([multiple]):not([size]):not([data-no-mobile-style]) {
+    appearance: none !important; min-height: 48px !important; border-radius: 11px !important; padding-right: 36px !important;
+    border: 1px solid #d2d2d7 !important; background-color: #fff !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23424245' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") !important;
+    background-size: 16px 16px !important; background-position: right 12px center !important; background-repeat: no-repeat !important;
+    box-sizing: border-box;
+  }
+  :is(#root,dialog.sl-unified-dialog) select:disabled { background-color: #f5f5f7 !important; color: #86868b; }
+  /* Address sheet: compact spacing without hiding validation, hints, or required fields. */
+  dialog.sl-unified-dialog:has(form[data-form="address"]) {
+    width: min(100vw - 16px, 560px); max-width: calc(100vw - 16px); max-height: calc(100dvh - 16px);
+    padding: 14px; box-sizing: border-box;
+  }
+  dialog.sl-unified-dialog:has(form[data-form="address"]) > .account-dialog-heading {
+    top: -14px; padding: 8px 0; margin-bottom: 10px;
+  }
+  dialog.sl-unified-dialog form[data-form="address"] [data-address-fields] { gap: 8px; }
+  dialog.sl-unified-dialog form[data-form="address"] [data-address-fields] > :is(.field,.address-picker,p) { margin: 0; }
+  dialog.sl-unified-dialog form[data-form="address"] [data-address-fields] .address-hint { line-height: 1.35; margin: 0; }
+  dialog.sl-unified-dialog form[data-form="address"] [data-address-fields] > .field { gap: 4px; }
+  .sl-mobile-exact-min { display: grid; gap: 4px; margin: 10px 0; font-size: 13px; color: #424245; }
+  .sl-mobile-exact-min input { box-sizing: border-box; width: 100%; min-height: 48px; border: 1px solid #d2d2d7; border-radius: 11px; padding: 10px 12px; }
+  .sl-mobile-connection { margin: 8px 0 16px; padding: 12px; border-radius: 10px; border: 1px solid #e7c681; background: #fff8e8; color: #725016; font-size: 14px; overflow-wrap: anywhere; }
+}
+
+/* R4: immediate touch feedback, without changing native click or submit handlers. */
+@media (max-width: 900px) and (hover: none) and (pointer: coarse) {
+  :is(#root,dialog[open]:not(:has(form[data-form="change-password"]))) :is(button,a[data-nav]):not(:disabled):not([aria-disabled="true"]) {
+    touch-action: manipulation;
+  }
+  :is(#root,dialog[open]:not(:has(form[data-form="change-password"]))) :is(button,a[data-nav]):not(:disabled):not([aria-disabled="true"]):is(.sl-mobile-pressed):not([data-action="sl-login-back"]) {
+    /* Do not delay the pressed state until a transition finishes. */
+    opacity: .72 !important;
+    transition-property: none !important;
+  }
+  /* Avoid animating a large clip and blurring an entire scrolling workspace. */
+  .final-store-header:not(.admin-store-header) :is(.store-mega,.shop-search-panel) {
+    clip-path: none;
+    transition: opacity 140ms ease-out;
+  }
+  .final-store-header:not(.admin-store-header) :is(.store-mega,.shop-search-panel).store-panel-closing {
+    clip-path: none;
+    opacity: 0;
+    transition: opacity 120ms ease-in;
+  }
+  .final-store-header:not(.admin-store-header) :is(.store-mega-inner,.shop-search-inner) {
+    transition: opacity 100ms ease-out, transform 140ms ease-out;
+  }
+  .seller-store-header:not(.admin-store-header):has(#store-mega:not([hidden]):not(.store-panel-closing))+.seller-full-shell {
+    filter: none;
+    /* Keep the existing pointer-event shield. */
+    transition: none;
+  }
+  .apple-shop .shop-reveal { animation-duration: 160ms; }
+  @media (prefers-reduced-motion: reduce) {
+    .final-store-header:not(.admin-store-header) :is(.store-mega,.shop-search-panel,.store-mega-inner,.shop-search-inner) { transition: none; }
+    .apple-shop .shop-reveal { animation: none; }
+  }
+}
+@media (max-width: 900px) and (hover: none) and (pointer: coarse) {
+ .admin-full-shell .admin-category-section .admin-card-grid > .admin-record:not([hidden]) {
+   content-visibility: auto;
+   contain-intrinsic-size: auto 430px;
+ }
+}
+
+/* R5: show an honest pending state for slow native actions. Never intercept taps. */
+@media (max-width: 900px) and (hover: none) and (pointer: coarse) {
+  .sl-mobile-working {
+    position: fixed; z-index: 10000; top: max(8px, env(safe-area-inset-top)); left: 50%;
+    transform: translateX(-50%); display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border: 1px solid #d2d2d7; border-radius: 999px;
+    background: #fff; color: #1d1d1f; font-size: 13px; line-height: 1.4;
+    box-shadow: 0 2px 12px #0002; pointer-events: none; white-space: nowrap;
+  }
+  .sl-mobile-working::before {
+    content: ''; width: 12px; height: 12px; border: 2px solid #d2d2d7;
+    border-top-color: #424245; border-radius: 50%; animation: sl-mobile-working-spin .8s linear infinite;
+  }
+  @keyframes sl-mobile-working-spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .sl-mobile-working::before { animation: none; } }
+}
+
+/* R7: bounded mobile listing layout and no full-page fade on local rerenders. */
+@media (max-width: 900px) and (hover: none) and (pointer: coarse) {
+  .sl-mobile-listing-pager:not([hidden]) {display:flex; align-items:center; justify-content:space-between; gap:8px; margin:8px 0 12px;}
+  .sl-mobile-listing-pager[hidden] {display:none;}
+  .sl-mobile-listing-pager button {min-height:44px; padding:8px 12px;}
+  .sl-mobile-listing-pager span {font-size:13px; color:#424245; text-align:center;}
+  #root.sl-account-loaded>header, #root.sl-account-loaded>.shell,
+  .sl-market .sl-config-reveal {animation:none;}
+}
